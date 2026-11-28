@@ -1,11 +1,22 @@
-# Prompt for Claude (web + Canva): build the SAPA Remaja AI semifinal proposal
+# Prompt for Claude (web + Canva): turn our ColdTrack copy into the SAPA Remaja AI semifinal proposal
 
-> Copy everything below the line into Claude on the web (with the Canva connector enabled).
-> Upload the screenshots in `docs/proposal-assets/` to Canva first, or attach them to the chat.
+> **How to use:** paste everything below the line into Claude on the web with the Canva connector enabled.
+>
+> Before you start, upload these images to the Canva design (Uploads):
+> - **Figures:** `docs/proposal-assets/figures/`, 7 PNGs: fig1–fig7.
+> - **App screenshots:** `docs/proposal-assets/`: welcome, beranda, checkin, refleksi, dukungan, staffdetail, riwayat, privasi, beranda-sudah-checkin.
 
 ---
 
-You are helping my team build our **STACK 2026 semifinal proposal** directly in **Canva**. Create a new Canva document design (A4 portrait, multi-page) and fill it with the content below. Write the final text in **English**.
+I have a Canva document that is a **copy of our previous proposal "ColdTrack AI – Proposal COMPFEST 18"**. Its colours, layout and text are still ColdTrack's. Please **edit that existing design in place** and turn it into our **STACK 2026 semifinal proposal for "SAPA Remaja AI"**. Keep ColdTrack's good structure (clean section headers, tables, quote and decision boxes, the "evidence-based decisions" style), but **change all content, colours and the page count** as described below. The final text must be in **English**.
+
+## Step 0: what to do with the ColdTrack copy
+1. Open the design and list its pages with a one-line summary of each, so we both know what is there.
+2. **Remove all ColdTrack content.** Nothing about cold chain, reefer trucks, vaccines, telemetry, GRU/XGBoost, Time-to-Breach, COMPFEST, "AI for Backbone Economy", or Indonesian body text may remain. Reuse the layouts, not the words.
+3. **Reduce to at most 10 content pages**, plus cover, references and declaration. ColdTrack had about 20 pages: merge or delete pages and keep only the layouts we need.
+4. **Recolour everything** to the SAPA palette below: page backgrounds, header bars, table headers, accent shapes, icons, chart colours and text colours. Afterwards, check every page for leftover ColdTrack colours.
+5. Replace ColdTrack's footer ("ColdTrack AI — Proposal COMPFEST 18") with **"SAPA Remaja AI — STACK 2026 Semifinal Proposal"** and the page number.
+6. Remove ColdTrack's images and diagrams. Replace them with our figures and screenshots, as mapped in the "Figure placement" list.
 
 ## Hard rules from the competition
 - Deliver a PDF-ready document of **max 10 content pages**. The cover, references and signed declaration do **not** count toward the 10.
@@ -25,7 +36,7 @@ You are helping my team build our **STACK 2026 semifinal proposal** directly in 
 - The product is **not** a diagnostic tool. Never write that it detects, predicts or diagnoses depression, anxiety or any mental disorder. Use wording like "notices changes in a student's own self-reported patterns", "supports reflection" and "connects to human support".
 - The camera feature gives an **expression-resemblance estimate that the user confirms or corrects**. Never call it "emotion detection" or "depression detection".
 
-## Visual style (inspired by our previous proposal "ColdTrack AI")
+## Visual style (keep ColdTrack's structure, change the look)
 The writing style is evidence-based. Every claim has a number or a source. Use small tables for data, a short "Evidence-based decisions" box where we changed course because of a finding, and an explicit limitations box. The tone is calm, precise and professional. Avoid hype words.
 
 **Brand palette:**
@@ -47,6 +58,22 @@ The writing style is evidence-based. Every claim has a number or a source. Use s
 - **Tables:** white cards with rounded corners and a light border (#E1E4D0).
 - **Screenshots:** in phone-shaped frames with rounded corners and a short caption under each.
 - Keep it airy. No stock photos of sad teenagers, no brain or medical clip-art.
+
+
+## Figure placement (all files are ready; do not redraw them)
+
+| File | Where | Caption |
+|---|---|---|
+| `fig6-user-journey.png` | Section 3, full width | Main user journey: always started by the student |
+| `fig4-pattern-reflection-example.png` | Section 3 or 4 (pattern reflection) | Pattern reflection compares a student only with their own earlier answers (synthetic example) |
+| `fig5-architecture.png` | Section 4, full width | System architecture: camera ML runs on-device, AI never triggers referrals |
+| `fig1-model-accuracy.png` | Section 4 (expression model) | Expression-resemblance model accuracy, internal vs external test |
+| `fig2-recall-per-expression.png` | Section 4, next to fig1 or below it | Recall per expression on unseen people |
+| `fig3-confusion-matrix.png` | Section 4 or an appendix-style half page | Confusion matrix, external test |
+| `fig7-key-numbers.png` | Section 5 (current progress) or page 2 as a "highlights" strip | Prototype at a glance |
+| Screenshots in phone frames | Section 3 (2–3 phones per row): `welcome`, `beranda`, `checkin`, `refleksi`, `dukungan`; Section 4 or 6: `staffdetail`, `privasi` | Short captions such as "Check-in: skippable, once a day" |
+
+If space is tight, priority order is: fig6, fig5, fig1, fig4, fig2, screenshots, fig7, fig3.
 
 ---
 
@@ -255,8 +282,11 @@ Screenshots to place here: `welcome.png`, `beranda.png`, `checkin.png`, `refleks
 ---
 
 ## How to work
-1. Start with the cover and a page plan that fits within 10 content pages. Show me the plan before filling everything in.
-2. Build page by page in Canva using the palette and components above.
-3. After each section, tell me the estimated page count so far.
-4. Ask me to upload screenshots when you reach Sections 3 and 4.
-5. At the end, list every **[FILL]** placeholder that is still empty.
+1. Do **Step 0** first and show me the page inventory and your proposed new page plan (which old page becomes which new section) before editing.
+2. Edit page by page: replace the text, recolour, and insert figures and screenshots.
+3. After each section, report the running content-page count. The limit is 10, excluding cover, references and declaration.
+4. Final check:
+   - no ColdTrack words, colours or images remain;
+   - every table and figure has a caption;
+   - the text is in English;
+   - list every **[FILL]** placeholder that is still empty.
