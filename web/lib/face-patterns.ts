@@ -44,7 +44,7 @@ export function observe(b: Blendshapes): Observation[] {
 }
 
 /** Feelings are named by the USER (only when they say the suggestion doesn't fit). */
-export const FEELINGS = ["Lelah", "Cemas", "Sedih", "Bingung", "Biasa saja", "Tenang", "Senang"] as const;
+export const FEELINGS = ["Lelah", "Cemas", "Sedih", "Kesal", "Bingung", "Biasa saja", "Tenang", "Senang"] as const;
 
 export interface NextStep {
   text: string;
@@ -58,7 +58,7 @@ export function nextSteps(feeling: string | null, obsKey: Observation["key"] | n
   const steps: NextStep[] = [];
   if (f === "lelah" || obsKey === "eyes_narrow")
     steps.push({ text: "Istirahat sejenak bisa membantu. Catat tidurmu lewat check-in hari ini.", href: "/check-in", cta: "Buka check-in" });
-  if (f === "cemas" || f === "bingung" || obsKey === "brow_down")
+  if (f === "cemas" || f === "bingung" || f === "kesal" || obsKey === "brow_down")
     steps.push({ text: "Coba tarik napas 4 detik, tahan 4 detik, hembuskan 6 detik. Ulangi 3 kali." });
   if (f === "sedih")
     steps.push({ text: "Menuliskan apa yang terjadi kadang membantu. Kamu juga bisa ngobrol dengan guru BK.", href: "/dukungan", cta: "Cari dukungan" });

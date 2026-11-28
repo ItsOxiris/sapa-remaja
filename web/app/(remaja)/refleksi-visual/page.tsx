@@ -12,6 +12,7 @@ import { Icon } from "@/components/icons";
 import { Button, Card, ErrorBox, Notice, PageTitle } from "@/components/ui";
 import { api } from "@/lib/api";
 import { BLOCK_REASON } from "@/lib/copy";
+import { EXPRESSION_TO_FEELING, MIN_CONFIDENCE, loadExpressionModel, predict, type ExpressionModel, type Prediction } from "@/lib/expression-model";
 import { FEELINGS, nextSteps, observe, type Blendshapes, type Observation } from "@/lib/face-patterns";
 import { useSession } from "@/lib/session";
 
@@ -30,6 +31,9 @@ export default function RefleksiVisual() {
   const [stats, setStats] = useState({ points: 0, fps: 0 });
   const [progress, setProgress] = useState(0);
   const [obs, setObs] = useState<Observation[]>([]);
+  const [pred, setPred] = useState<Prediction[] | null>(null);
+  const [modelAcc, setModelAcc] = useState<number | null>(null);
+  const modelRef = useRef<ExpressionModel | null>(null);
   const [verdict, setVerdict] = useState<"fits" | "not" | null>(null);
   const [feeling, setFeeling] = useState<string | null>(null);
   const [own, setOwn] = useState("");
@@ -71,6 +75,7 @@ export default function RefleksiVisual() {
     setError(null);
     setPhase("loading");
     try {
+      modelRef.current = await loadExpressionModel();
       const vision = await import("@mediapipe/tasks-vision");
       const fileset = await vision.FilesetResolver.forVisionTasks("/mediapipe/wasm");
       landmarkerRef.current = await vision.FaceLandmarker.createFromOptions(fileset, {
@@ -191,6 +196,8 @@ export default function RefleksiVisual() {
     stop(); // camera off; raw scores are discarded — only the text observation is kept on screen
     setError(null);
     setObs(observe(mean));
+    setPred(modelRef.current ? predict(modelRef.current, mean) : null);
+    setModelAcc(modelRef.current?.metrics.external_accuracy ?? null);
     setVerdict(null);
     setFeeling(null);
     setPhase("result");
@@ -204,7 +211,8 @@ export default function RefleksiVisual() {
     const lines = [
       "Refleksi visual",
       `Pengamatan kamera: ${obs.map((o) => o.seen).join(" ")}`,
-      verdict === "fits" ? "Saran pertanyaan terasa cocok." : `Kurang cocok. Perasaanku: ${feeling ?? (own.trim() || "-")}`,
+      pred && pred[0].p >= MIN_CONFIDENCE ? `Perkiraan ekspresi: ${pred[0].label} (${Math.round(pred[0].p * 100)}%)` : "Perkiraan ekspresi: tidak jelas",
+      verdict === "fits" ? "Aku menandai: cocok." : `Aku menandai: kurang cocok. Perasaanku: ${feeling ?? (own.trim() || "-")}`,
       `Pertanyaan: ${main?.prompt ?? ""}`,
       "",
       text.trim(),
@@ -279,19 +287,44 @@ export default function RefleksiVisual() {
 
   if (phase === "result") {
     const main = obs[0];
-    const steps = verdict ? nextSteps(verdict === "not" ? feeling ?? own : null, verdict === "fits" ? main?.key ?? null : null) : [];
+    const top = pred?.[0];
+    const confident = !!top && top.p >= MIN_CONFIDENCE;
+    const confirmedFeeling = verdict === "fits" ? (confident ? EXPRESSION_TO_FEELING[top!.key] : null) : feeling ?? own;
+    const steps = verdict ? nextSteps(confirmedFeeling, verdict === "fits" ? main?.key ?? null : null) : [];
     return (
       <div className="space-y-4">
         {header}
         <section className="relative overflow-hidden rounded-[28px] bg-ink-900 p-6 text-white shadow-lift">
           <div className="pointer-events-none absolute -right-20 -top-20 h-40 w-40 rounded-full border-[18px] border-sun-500/90" aria-hidden />
           <p className="relative inline-flex items-center gap-1.5 rounded-full bg-white/10 px-3 py-1 text-xs font-semibold text-sun-500">
-            <Icon name="target" size={13} /> Yang terlihat oleh kamera
+            <Icon name="sparkle" size={13} /> Perkiraan mesin
           </p>
-          <ul className="relative mt-3 space-y-1.5">
-            {obs.map((o) => <li key={o.key} className="text-lg font-bold leading-snug">{o.seen}</li>)}
-          </ul>
-          <p className="relative mt-4 text-xs text-white/60">Ini pengamatan gerakan wajah, bukan tebakan perasaanmu. Gambar sudah dibuang.</p>
+          {confident ? (
+            <>
+              <p className="relative mt-3 text-sm text-white/70">Ekspresimu tampak mirip</p>
+              <p className="relative text-3xl font-extrabold capitalize tracking-tight text-sun-500">{top!.label}</p>
+              <div className="relative mt-3 space-y-1.5">
+                {pred!.slice(0, 3).map((p) => (
+                  <div key={p.key} className="flex items-center gap-2 text-xs">
+                    <span className="w-16 capitalize text-white/80">{p.label}</span>
+                    <span className="h-1.5 flex-1 rounded-full bg-white/15"><span className="block h-1.5 rounded-full bg-sun-500" style={{ width: `${Math.round(p.p * 100)}%` }} /></span>
+                    <span className="w-9 text-right tabular-nums text-white/80">{Math.round(p.p * 100)}%</span>
+                  </div>
+                ))}
+              </div>
+            </>
+          ) : (
+            <p className="relative mt-3 text-lg font-bold leading-snug">Ekspresimu tidak cukup jelas mirip ekspresi tertentu.</p>
+          )}
+          <div className="relative mt-4 rounded-2xl bg-white/5 p-3">
+            <p className="text-[11px] font-semibold uppercase tracking-wider text-white/50">Yang terlihat oleh kamera</p>
+            <ul className="mt-1 space-y-0.5 text-sm text-white/90">{obs.map((o) => <li key={o.key}>{o.seen}</li>)}</ul>
+          </div>
+          <p className="relative mt-3 text-[11px] leading-relaxed text-white/55">
+            Ini perkiraan dari ekspresi wajah, bukan perasaanmu yang sebenarnya. Wajah tidak selalu menunjukkan isi hati.
+            {modelAcc != null ? ` Akurasi model pada foto uji: ${Math.round(modelAcc * 100)}%; ekspresi seperti sedih, marah, dan takut paling sering keliru.` : ""} Gambar sudah dibuang.
+            <span className="mt-1 block text-white/40">Model dilatih dengan dataset Facial Emotion Recognition (fahadullaha, Kaggle, CC BY 4.0).</span>
+          </p>
         </section>
 
         <Card>
@@ -299,7 +332,7 @@ export default function RefleksiVisual() {
           <p className="mt-2 text-xl font-bold leading-snug">{main?.prompt}</p>
           {verdict === null && (
             <>
-              <p className="mt-4 text-sm text-ink-700">Apakah saran ini cocok dengan yang kamu rasakan?</p>
+              <p className="mt-4 text-sm text-ink-700">{confident ? "Apakah perkiraan ini cocok dengan yang kamu rasakan?" : "Apakah saran ini cocok untukmu hari ini?"}</p>
               <div className="mt-3 grid grid-cols-2 gap-2">
                 <Button onClick={() => setVerdict("fits")}><Icon name="check" size={16} /> Cocok</Button>
                 <Button variant="secondary" onClick={() => setVerdict("not")}>Kurang cocok</Button>
@@ -321,7 +354,7 @@ export default function RefleksiVisual() {
                 placeholder="atau tulis sendiri…" className="mt-2 w-full rounded-2xl border border-sand-300 bg-sand-50 px-4 py-2.5 text-sm" />
             </div>
           )}
-          {verdict === "fits" && <p className="mt-4 rounded-2xl bg-sea-50 p-3 text-sm font-semibold text-sea-700">Terima kasih. Kamu menandai saran ini cocok.</p>}
+          {verdict === "fits" && <p className="mt-4 rounded-2xl bg-sea-50 p-3 text-sm font-semibold text-sea-700">Terima kasih. Kamu menandai ini cocok.</p>}
         </Card>
 
         {verdict && (verdict === "fits" || feeling || own.trim()) && (
