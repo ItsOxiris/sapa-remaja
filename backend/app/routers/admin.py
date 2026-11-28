@@ -81,8 +81,7 @@ def create_org(body: OrgIn, request: Request, db: Session = Depends(get_db), adm
         p = db.get(Organisation, body.catchment_puskesmas_id)
         if p is None or p.kind != "puskesmas":
             raise AppError(422, "invalid_catchment", "Puskesmas wilayah tidak valid.")
-    name = body.name if "(DEMO)" in body.name else f"{body.name} (DEMO)"
-    o = Organisation(name=name, kind=body.kind, is_synthetic=True,
+    o = Organisation(name=body.name, kind=body.kind, is_synthetic=True,
                      catchment_puskesmas_id=body.catchment_puskesmas_id if body.kind == "school" else None)
     db.add(o)
     db.flush()
@@ -106,7 +105,7 @@ def invite_staff(body: StaffInviteIn, request: Request, db: Session = Depends(ge
         raise AppError(422, "invalid_org", "Organisasi tidak sesuai dengan peran.")
     if db.scalar(select(User).where(User.handle == body.handle)):
         raise AppError(409, "duplicate", "Handle sudah dipakai.")
-    u = User(handle=body.handle, display_name=f"{body.display_name} (DEMO)", role=body.role, org_id=org.id,
+    u = User(handle=body.handle, display_name=body.display_name, role=body.role, org_id=org.id,
              is_synthetic=True)
     db.add(u)
     db.flush()
@@ -213,4 +212,4 @@ def metrics(db: Session = Depends(get_db), _: User = Depends(admin_only)):
     blocked = db.scalar(select(func.count()).select_from(AuditEvent).where(
         AuditEvent.action.in_(("ai.pattern.blocked", "ai.journal_nlp.blocked", "ai.visual.blocked")))) or 0
     return {"synthetic_checkins": sup(checkins), "referrals": sup(refs), "gated_ai_attempts_blocked": sup(blocked),
-            "notice": "Data DEMO sintetis. Keterlibatan aplikasi bukan ukuran kesejahteraan."}
+            "notice": "Keterlibatan aplikasi bukan ukuran kesejahteraan siswa."}

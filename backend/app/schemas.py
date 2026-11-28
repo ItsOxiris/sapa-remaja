@@ -104,6 +104,11 @@ class CheckInOut(ORM):
     is_synthetic: bool
 
 
+class TodayCheckInOut(BaseModel):
+    checkin: CheckInOut | None
+    next_available_at: UTCDateTime
+
+
 # ---------- journal ----------
 JournalText = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=5000)]
 
@@ -196,6 +201,7 @@ class SupportOptionOut(BaseModel):
     is_synthetic: bool
     contact_verified: bool
     response_expectation: str | None
+    open_referral_id: str | None = None
 
 
 class SupportOptionsOut(BaseModel):

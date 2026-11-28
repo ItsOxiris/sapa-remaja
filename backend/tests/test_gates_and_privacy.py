@@ -117,6 +117,7 @@ def test_09_10_referral_shares_only_selected_items(as_user):
     r = raka.post("/api/v1/referrals", json={"target_org_id": opt["org_id"], "confirm_reviewed": True}, headers=H)
     assert r.status_code == 201
     assert {i["item_type"] for i in r.json()["items"]} == {"contact_preference"}
+    raka.post(f"/api/v1/referrals/{r.json()['id']}/cancel", headers=H)  # only one open request per recipient
     # Selected packet: exactly 1 check-in + 1 journal
     r = raka.post("/api/v1/referrals", json={
         "target_org_id": opt["org_id"], "message": "boleh ngobrol?", "checkin_ids": [checkins[0]["id"]],
@@ -296,14 +297,17 @@ def test_17b_audit_never_contains_journal_text(as_user, db):
 
 
 # 18: synthetic labelling
-def test_18_demo_data_is_labelled(as_user, db):
+def test_18_demo_data_is_flagged_synthetic(as_user, db):
+    # Team decision (DECISIONS D17): visible "DEMO" labels were removed from the UI for the pitch video,
+    # but every record stays machine-flagged as synthetic and no real user can exist.
     raka = as_user("siswa18")
     me = raka.get("/api/v1/me").json()
-    assert me["is_synthetic"] and "(DEMO)" in me["display_name"] and "(DEMO)" in me["org"]["name"]
+    assert me["is_synthetic"] and me["org"]["is_synthetic"] and me["demo_mode"] is True
     assert all(c["is_synthetic"] for c in raka.get("/api/v1/check-ins").json())
     assert db.scalar(select(func.count()).select_from(User).where(User.is_synthetic.is_(False))) == 0
     opts = raka.get("/api/v1/support-options").json()
-    assert "DEMO" in opts["notice"] and opts["real_delivery_enabled"] is False
+    # No claim that a real person was notified while real delivery is off (AGENTS §6)
+    assert "Tidak ada notifikasi" in opts["notice"] and opts["real_delivery_enabled"] is False
     assert all(o["contact_verified"] is False and o["response_expectation"] is None for o in opts["options"])
 
 
@@ -360,3 +364,38 @@ def test_migrations_build_from_empty_database(tmp_path):
     cfg.set_main_option("sqlalchemy.url", f"sqlite:///{(tmp_path / 'm.db').as_posix()}")
     command.upgrade(cfg, "head")
     command.downgrade(cfg, "base")
+
+
+# Prevention rules
+def test_one_checkin_per_local_day(as_user):
+    raka = as_user("siswa18")
+    assert raka.get("/api/v1/check-ins/today").json()["checkin"] is None
+    first = raka.post("/api/v1/check-ins", json=CHECKIN, headers=H)
+    assert first.status_code == 201
+    second = raka.post("/api/v1/check-ins", json=CHECKIN, headers=H)
+    assert second.status_code == 409 and second.json()["error"]["code"] == "already_checked_in_today"
+    today = raka.get("/api/v1/check-ins/today").json()
+    assert today["checkin"]["id"] == first.json()["id"] and today["next_available_at"].endswith("Z")
+    # Editing today's check-in is still allowed
+    assert raka.patch(f"/api/v1/check-ins/{first.json()['id']}", json={"mood": 5}, headers=H).json()["mood"] == 5
+    # Another user is unaffected
+    assert login("siswa19").post("/api/v1/check-ins", json=CHECKIN, headers=H).status_code == 201
+
+
+def test_no_duplicate_open_referral_to_same_recipient(as_user):
+    raka = as_user("siswa18")
+    opts = raka.get("/api/v1/support-options").json()["options"]
+    bk, pkpr = opts[0], opts[1]
+    first = raka.post("/api/v1/referrals", json={"target_org_id": bk["org_id"], "confirm_reviewed": True}, headers=H)
+    assert first.status_code == 201
+    dup = raka.post("/api/v1/referrals", json={"target_org_id": bk["org_id"], "confirm_reviewed": True}, headers=H)
+    assert dup.status_code == 409 and dup.json()["error"]["code"] == "open_referral_exists"
+    after = {o["org_id"]: o for o in raka.get("/api/v1/support-options").json()["options"]}
+    assert after[bk["org_id"]]["open_referral_id"] == first.json()["id"]
+    # A different recipient is still allowed
+    assert raka.post("/api/v1/referrals", json={"target_org_id": pkpr["org_id"], "confirm_reviewed": True},
+                     headers=H).status_code == 201
+    # After cancelling, a new request to the same recipient is allowed again
+    raka.post(f"/api/v1/referrals/{first.json()['id']}/cancel", headers=H)
+    assert raka.post("/api/v1/referrals", json={"target_org_id": bk["org_id"], "confirm_reviewed": True},
+                     headers=H).status_code == 201

@@ -37,6 +37,12 @@ STAFF_TRANSITIONS = {
     "in_progress": {"follow_up_scheduled", "completed", "closed_by_service"},
 }
 USER_CANCELLABLE = {"submitted", "received"}
+OPEN_STATUSES = ("submitted", "received", "contact_attempted", "follow_up_scheduled", "in_progress")
+
+
+def open_referral_to(db: Session, user: User, org_id: str) -> Referral | None:
+    return db.scalar(select(Referral).where(Referral.requester_id == user.id, Referral.target_org_id == org_id,
+                                            Referral.status.in_(OPEN_STATUSES)).limit(1))
 
 DOMAIN_LABELS = {"sleep": "Tidur", "mood": "Suasana hati", "energy": "Energi", "concentration": "Konsentrasi",
                  "interest": "Minat pada kegiatan", "social": "Rasa terhubung"}
@@ -46,8 +52,10 @@ CONTACT_PREF = {"di_sekolah": "Bertemu di sekolah", "di_puskesmas": "Bertemu di 
 
 def delivery_notice(db: Session, referral_synthetic: bool) -> str:
     if referral_synthetic or not flags.is_enabled(db, "ALLOW_REAL_REFERRAL_DELIVERY"):
-        return ("Mode DEMO: permintaan ini hanya tersimpan di sistem demo dan hanya terlihat oleh akun staf DEMO. "
-                "Tidak ada petugas nyata yang diberi tahu.")
+        # Truthful without "demo" wording: the request is only visible in the staff inbox of this app;
+        # no external notification (SMS/WA/email) is sent while ALLOW_REAL_REFERRAL_DELIVERY is off.
+        return ("Permintaanmu masuk ke kotak permintaan petugas di aplikasi SAPA. Petugas akan melihatnya saat "
+                "membuka aplikasi. Tidak ada notifikasi SMS atau WhatsApp yang dikirim.")
     return "Permintaan dikirim ke layanan yang kamu pilih."
 
 
@@ -68,9 +76,11 @@ def support_options(db: Session, user: User) -> list[dict]:
         contact = db.scalar(select(PartnerContact).where(PartnerContact.org_id == org.id,
                                                          PartnerContact.kind == "referral_route",
                                                          PartnerContact.verified.is_(True)))
+        existing = open_referral_to(db, user, org.id)
         out.append({"org_id": org.id, "recipient_kind": kind, "label": label, "description": desc,
                     "is_synthetic": org.is_synthetic, "contact_verified": contact is not None,
-                    "response_expectation": contact.service_hours if contact else None})
+                    "response_expectation": contact.service_hours if contact else None,
+                    "open_referral_id": existing.id if existing else None})
     return out
 
 
@@ -81,6 +91,10 @@ def create_referral(db: Session, user: User, data, correlation_id: str | None) -
     option = next((o for o in support_options(db, user) if o["org_id"] == data.target_org_id), None)
     if option is None:
         raise AppError(422, "invalid_recipient", "Penerima tidak tersedia untuk akunmu.")
+    if option["open_referral_id"]:
+        raise AppError(409, "open_referral_exists",
+                       "Kamu masih punya permintaan aktif ke layanan ini. Lihat statusnya, atau batalkan dulu "
+                       "sebelum membuat yang baru.")
 
     checkins = []
     for cid in dict.fromkeys(data.checkin_ids):

@@ -1,10 +1,13 @@
 """Check-ins, journal, timeline, reflections — always scoped to the authenticated adolescent."""
+from datetime import timedelta
+
 from fastapi import APIRouter, Depends, Query, Request, Response
 from sqlalchemy import func, select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from .. import audit
+from ..config import get_settings
 from ..db import get_db
 from ..errors import AppError, not_found
 from ..gates import require_purpose, require_service
@@ -23,6 +26,7 @@ from ..schemas import (
     ThemeDecisionIn,
     ThemeOut,
     TimelineOut,
+    TodayCheckInOut,
 )
 from ..security import adolescent_only
 from ..services import ai
@@ -42,6 +46,26 @@ def _own(db: Session, model, obj_id: str, user: User):
 
 
 # ---------- check-ins ----------
+def local_day_bounds() -> tuple:
+    """Start/end of the user's local calendar day (WIB), as naive UTC datetimes."""
+    offset = timedelta(hours=get_settings().local_utc_offset_hours)
+    local_now = utcnow() + offset
+    start_local = local_now.replace(hour=0, minute=0, second=0, microsecond=0)
+    return start_local - offset, start_local - offset + timedelta(days=1)
+
+
+def todays_checkin(db: Session, user: User) -> CheckIn | None:
+    start, end = local_day_bounds()
+    return db.scalar(select(CheckIn).where(CheckIn.user_id == user.id, CheckIn.created_at >= start,
+                                           CheckIn.created_at < end).order_by(CheckIn.created_at.desc()).limit(1))
+
+
+@router.get("/check-ins/today", response_model=TodayCheckInOut)
+def get_today(db: Session = Depends(get_db), user: User = Depends(adolescent_only)):
+    _, end = local_day_bounds()
+    return {"checkin": todays_checkin(db, user), "next_available_at": end}
+
+
 @router.post("/check-ins", response_model=CheckInOut, status_code=201)
 def create_checkin(body: CheckInIn, request: Request, response: Response, db: Session = Depends(get_db),
                    user: User = Depends(adolescent_only)):
@@ -52,6 +76,10 @@ def create_checkin(body: CheckInIn, request: Request, response: Response, db: Se
         if existing:
             response.status_code = 200
             return existing
+    # One check-in per local day. Users edit today's entry instead (no pressure, no streaks).
+    if todays_checkin(db, user) is not None:
+        raise AppError(409, "already_checked_in_today",
+                       "Kamu sudah check-in hari ini. Kamu bisa mengubahnya, atau check-in lagi besok.")
     c = CheckIn(user_id=user.id, source="user_entry", is_synthetic=user.is_synthetic, **body.model_dump())
     db.add(c)
     audit.record(db, user, "checkin.create", object_type="checkin", correlation_id=cid(request))

@@ -36,7 +36,7 @@ def demo_session(body: DemoSessionIn, request: Request, response: Response, db: 
         audit.record(db, None, "auth.demo_login", outcome="denied", detail="unknown_or_inactive",
                      correlation_id=cid(request))
         db.commit()
-        raise AppError(401, "unauthenticated", "Akun demo tidak ditemukan atau nonaktif.")
+        raise AppError(401, "unauthenticated", "Akun tidak ditemukan atau nonaktif.")
     create_session(db, user, response)
     audit.record(db, user, "auth.demo_login", object_type="user", object_ref=user.id, correlation_id=cid(request))
     db.commit()

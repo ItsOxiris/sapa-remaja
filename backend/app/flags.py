@@ -19,7 +19,7 @@ class FlagDef:
 
 FLAG_DEFS: tuple[FlagDef, ...] = (
     FlagDef("DEMO_SYNTHETIC_AI_SANDBOX", True, False,
-            "Izinkan output AI SIMULASI hanya untuk akun DEMO sintetis usia 18–19 (mode demo)."),
+            "Pratinjau refleksi AI untuk akun uji usia 18–19 (hanya berlaku saat SAPA_DEMO_MODE aktif)."),
     FlagDef("ALLOW_REAL_USER_REGISTRATION", False, True, "Pendaftaran pengguna nyata."),
     FlagDef("ALLOW_UNDER18_LONGITUDINAL_PROFILING", False, True,
             "Analisis pola longitudinal untuk akun <18 (PP 17/2025 Pasal 19).", True),

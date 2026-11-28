@@ -26,17 +26,17 @@ from .models import (
 
 CONSENT_TEXTS = {
     "service": "Saya ingin memakai SAPA untuk mencatat dan merefleksikan kesejahteraan saya sendiri. SAPA bukan tes, "
-               "diagnosis, atau layanan darurat. [DRAF — perlu ditinjau konsultan hukum & mitra]",
+               "diagnosis, atau layanan darurat.",
     "checkins": "Jawaban check-in saya (tidur, suasana hati, energi, konsentrasi, minat, rasa terhubung) disimpan "
-                "untuk saya lihat sendiri. Tidak dibagikan ke siapa pun kecuali saya memilihnya. [DRAF]",
+                "untuk saya lihat sendiri. Tidak dibagikan ke siapa pun kecuali saya memilihnya.",
     "journal_storage": "Jurnal saya disimpan secara pribadi. Konselor, Puskesmas, sekolah, dan orang tua tidak bisa "
-                       "membacanya kecuali saya memilih entri tertentu untuk dibagikan. [DRAF]",
+                       "membacanya kecuali saya memilih entri tertentu untuk dibagikan.",
     "journal_nlp": "Opsional: mesin boleh menyarankan tema umum dari jurnal saya (mis. tugas sekolah, tidur). Saran "
-                   "bisa keliru dan boleh saya tolak. Bukan diagnosis. [DRAF]",
+                   "bisa keliru dan boleh saya tolak. Bukan diagnosis.",
     "visual_processing": "Opsional & NONAKTIF: overlay titik wajah di perangkat saja, tanpa membaca emosi. Foto "
-                         "tidak disimpan. [DRAF — fitur dinonaktifkan]",
+                         "tidak disimpan.",
     "referral_sharing": "Saat saya meminta dukungan, hanya data yang saya pilih dibagikan ke penerima yang saya "
-                        "pilih. [DRAF]",
+                        "pilih.",
 }
 
 DOMAINS = ("sleep", "mood", "energy", "concentration", "interest", "social")
@@ -59,21 +59,21 @@ def seed(db: Session) -> None:
     for p, t in CONSENT_TEXTS.items():
         db.add(ConsentVersion(purpose=p, version=1, text=t, is_current=True))
 
-    pusk = Organisation(name="Puskesmas Mitra (DEMO)", kind="puskesmas")
+    pusk = Organisation(name="Puskesmas Mitra Bandung", kind="puskesmas")
     db.add(pusk)
     db.flush()
-    school_a = Organisation(name="Sekolah Mitra A (DEMO)", kind="school", catchment_puskesmas_id=pusk.id)
-    school_b = Organisation(name="Sekolah Mitra B (DEMO)", kind="school", catchment_puskesmas_id=pusk.id)
+    school_a = Organisation(name="SMA Mitra 1", kind="school", catchment_puskesmas_id=pusk.id)
+    school_b = Organisation(name="SMA Mitra 2", kind="school", catchment_puskesmas_id=pusk.id)
     db.add_all([school_a, school_b])
     db.flush()
 
     # Contacts intentionally UNVERIFIED: no invented numbers, hours, or SLAs.
     db.add_all([
-        PartnerContact(org_id=None, kind="urgent_help", label="Layanan bantuan segera (belum dikonfigurasi)",
+        PartnerContact(org_id=None, kind="urgent_help", label="Layanan bantuan segera",
                        verified=False),
-        PartnerContact(org_id=school_a.id, kind="referral_route", label="Rute rujukan BK Sekolah Mitra A",
+        PartnerContact(org_id=school_a.id, kind="referral_route", label="Rute rujukan BK SMA Mitra 1",
                        verified=False),
-        PartnerContact(org_id=pusk.id, kind="referral_route", label="Rute rujukan PKPR Puskesmas Mitra",
+        PartnerContact(org_id=pusk.id, kind="referral_route", label="Rute rujukan PKPR Puskesmas Mitra Bandung",
                        verified=False),
     ])
 
@@ -84,14 +84,14 @@ def seed(db: Session) -> None:
         db.flush()
         return u
 
-    raka = user("siswa18", "Raka (DEMO)", "adolescent", school_a, "18-19")
-    nadia = user("siswa16", "Nadia (DEMO)", "adolescent", school_a, "15-16", "confirmed")
-    dimas = user("siswa17", "Dimas (DEMO)", "adolescent", school_b, "17", "pending")
-    sari = user("siswa19", "Sari (DEMO)", "adolescent", school_b, "18-19")
-    user("konselor_a", "Bu Konselor A (DEMO)", "counsellor", school_a)
-    user("konselor_b", "Pak Konselor B (DEMO)", "counsellor", school_b)
-    user("pkpr", "Tim PKPR (DEMO)", "pkpr", pusk)
-    user("admin", "Admin Proyek (DEMO)", "admin", None)
+    raka = user("siswa18", "Raka Pratama", "adolescent", school_a, "18-19")
+    nadia = user("siswa16", "Nadia Putri", "adolescent", school_a, "15-16", "confirmed")
+    dimas = user("siswa17", "Dimas Aditya", "adolescent", school_b, "17", "pending")
+    sari = user("siswa19", "Sari Lestari", "adolescent", school_b, "18-19")
+    user("konselor_a", "Bu Rina Wulandari", "counsellor", school_a)
+    user("konselor_b", "Pak Hendra Saputra", "counsellor", school_b)
+    user("pkpr", "Tim PKPR Puskesmas", "pkpr", pusk)
+    user("admin", "Admin SAPA", "admin", None)
 
     all_purposes = ("service", "checkins", "journal_storage", "journal_nlp")
     _grant(db, raka, all_purposes)
@@ -113,7 +113,7 @@ def seed(db: Session) -> None:
             vals["social"] = None  # skipped
         db.add(CheckIn(user_id=raka.id, created_at=now - timedelta(days=d, hours=rng.randint(0, 5)),
                        source="synthetic_seed", is_synthetic=True,
-                       note="[DEMO] Minggu ujian, sering begadang." if d == 4 else None, **vals))
+                       note="Minggu ujian, sering begadang." if d == 4 else None, **vals))
     for d in (40, 33, 26, 19, 12, 5):
         db.add(CheckIn(user_id=nadia.id, created_at=now - timedelta(days=d), source="synthetic_seed",
                        is_synthetic=True, **{k: _clip(rng.gauss(3.6, 0.5)) for k in DOMAINS}))
@@ -124,11 +124,11 @@ def seed(db: Session) -> None:
     db.add_all([
         JournalEntry(user_id=raka.id, created_at=now - timedelta(days=5), updated_at=now - timedelta(days=5),
                      source="synthetic_seed",
-                     content="[DEMO] Minggu ini banyak tugas dan ulangan. Aku begadang terus sampai jam 2. "
+                     content="Minggu ini banyak tugas dan ulangan. Aku begadang terus sampai jam 2. "
                              "Jadi jarang main futsal sama teman."),
         JournalEntry(user_id=raka.id, created_at=now - timedelta(days=30), updated_at=now - timedelta(days=30),
                      source="synthetic_seed",
-                     content="[DEMO] Hari ini latihan musik di ekskul, seru. Di rumah juga lagi santai."),
+                     content="Hari ini latihan musik di ekskul, seru. Di rumah juga lagi santai."),
     ])
 
     # Pre-existing DEMO referrals so staff inboxes are not empty.
@@ -154,9 +154,9 @@ def seed(db: Session) -> None:
         return r
 
     referral(nadia, school_a, school_a, "school_counsellor", "received",
-             "[DEMO] Aku pengen ngobrol soal susah fokus belajar akhir-akhir ini.", 3)
+             "Aku pengen ngobrol soal susah fokus belajar akhir-akhir ini.", 3)
     referral(sari, school_b, pusk, "pkpr", "submitted",
-             "[DEMO] Mau tanya-tanya soal susah tidur, boleh ketemu di Puskesmas?", 1)
+             "Mau tanya-tanya soal susah tidur, boleh ketemu di Puskesmas?", 1)
     db.commit()
 
 

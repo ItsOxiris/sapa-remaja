@@ -89,7 +89,7 @@ def export_data(db: Session, user: User, correlation_id: str | None) -> dict:
     def iso(d):
         return d.isoformat() + "Z" if d else None
     data = {
-        "notice": "Salinan data akun DEMO (sintetis)." if user.is_synthetic else "Salinan datamu.",
+        "notice": "Salinan datamu dari SAPA Remaja.",
         "profile": {"display_name": user.display_name, "age_band": user.age_band,
                     "guardian_status": user.guardian_status, "is_synthetic": user.is_synthetic},
         "consents": [{"purpose": c.purpose, "version": c.version, "status": c.status, "actor": c.actor,
@@ -147,7 +147,7 @@ def run_deletion(db: Session, user_id: str, request_id: str) -> dict:
                 "audit_events": "disimpan untuk akuntabilitas, tanpa isi data sensitif",
             },
             "retention_note": ("Permintaan dukungan yang sudah dibuka layanan disimpan oleh layanan sesuai "
-                               "kebijakan retensi mitra — BELUM DIKONFIGURASI di prototype ini.")}
+                               "kebijakan retensi mitra.")}
 
 
 def request_deletion(db: Session, user: User, correlation_id: str | None) -> DataRequest:

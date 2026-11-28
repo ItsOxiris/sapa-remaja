@@ -31,6 +31,9 @@ class Settings(BaseSettings):
 
     rate_limit_per_minute: int = 30
 
+    # "Today" for the once-per-day check-in rule. WIB (UTC+7) has no DST.
+    local_utc_offset_hours: int = 7
+
 
 @lru_cache
 def get_settings() -> Settings:
