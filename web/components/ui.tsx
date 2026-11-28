@@ -4,13 +4,13 @@ import type { ButtonHTMLAttributes, ReactNode } from "react";
 
 type Variant = "primary" | "secondary" | "ghost" | "quiet" | "accent";
 const VARIANTS: Record<Variant, string> = {
-  primary: "bg-sapa text-white shadow-md shadow-sea-600/25 hover:brightness-105 active:scale-[0.98] disabled:bg-sea-100 disabled:text-sea-700 disabled:shadow-none",
-  accent: "bg-sapa-soft text-ink-900 shadow-sm hover:brightness-105 active:scale-[0.98] disabled:opacity-50",
-  secondary: "bg-white text-ink-900 ring-1 ring-sand-300 hover:ring-sea-600 hover:text-sea-700 disabled:opacity-50",
-  ghost: "bg-transparent text-sea-700 hover:bg-sea-50 disabled:opacity-50",
-  quiet: "bg-sand-100 text-ink-700 hover:bg-sand-200 disabled:opacity-50",
+  primary: "bg-[#20283b] text-white hover:bg-[#38435d] active:scale-[0.99] disabled:bg-[#e7e5e0] disabled:text-[#777b83] disabled:shadow-none",
+  accent: "bg-[#dcd5f1] text-[#29243d] hover:bg-[#cfc5eb] active:scale-[0.99] disabled:opacity-50",
+  secondary: "bg-transparent text-[#38435d] ring-1 ring-[#d7d4cc] hover:bg-white hover:ring-[#a99ae0] disabled:opacity-50",
+  ghost: "bg-transparent text-[#62558f] hover:bg-[#eeebf5] disabled:opacity-50",
+  quiet: "bg-[#eeece6] text-[#38435d] hover:bg-[#e4e1d9] disabled:opacity-50",
 };
-const BTN = "inline-flex min-h-11 items-center justify-center gap-2 rounded-full px-5 py-2.5 text-sm font-semibold transition-all duration-200 disabled:cursor-not-allowed";
+const BTN = "inline-flex min-h-11 items-center justify-center gap-2 rounded-md px-5 py-2.5 text-sm font-semibold transition-all duration-200 disabled:cursor-not-allowed";
 
 export function Button({ variant = "primary", className = "", ...props }: ButtonHTMLAttributes<HTMLButtonElement> & { variant?: Variant }) {
   return <button {...props} className={`${BTN} ${VARIANTS[variant]} ${className}`} />;
@@ -25,7 +25,7 @@ export function LinkButton({ href, variant = "primary", className = "", children
 }
 
 export function Card({ children, className = "" }: { children: ReactNode; className?: string }) {
-  return <section className={`rounded-[24px] bg-white p-5 shadow-card ring-1 ring-sand-200/70 ${className}`}>{children}</section>;
+  return <section className={`rounded-xl border border-[#e2dfd7] bg-[#fbfaf7] p-5 shadow-[0_5px_20px_-18px_rgba(32,40,59,.35)] ${className}`}>{children}</section>;
 }
 
 export function Badge({ children, tone = "sand" }: { children: ReactNode; tone?: "sand" | "sea" | "dusk" | "sun" | "navy" }) {
@@ -36,7 +36,7 @@ export function Badge({ children, tone = "sand" }: { children: ReactNode; tone?:
     sun: "bg-sun-100 text-sun-800",
     navy: "bg-ink-900 text-white",
   };
-  return <span className={`inline-flex items-center gap-1 whitespace-nowrap rounded-full px-2.5 py-0.5 text-xs font-semibold ${tones[tone]}`}>{children}</span>;
+  return <span className={`inline-flex items-center gap-1 whitespace-nowrap rounded-md px-2.5 py-0.5 text-xs font-semibold ${tones[tone]}`}>{children}</span>;
 }
 
 /** Distinguishes machine-generated content from user entries (PRD FR-026). */
@@ -57,7 +57,7 @@ export function Notice({ children, tone = "sea", title }: { children: ReactNode;
     sand: "bg-sand-100 text-ink-700",
   };
   return (
-    <div className={`rounded-[20px] p-4 text-sm ${tones[tone]}`} role="note">
+    <div className={`rounded-lg border border-[#e2dfd7] p-4 text-sm ${tones[tone]}`} role="note">
       {title && <p className="mb-1 font-semibold">{title}</p>}
       <div className="leading-relaxed">{children}</div>
     </div>
@@ -90,7 +90,7 @@ export function ErrorBox({ message, onRetry }: { message: string; onRetry?: () =
 
 export function Empty({ title, children }: { title: string; children?: ReactNode }) {
   return (
-    <div className="rounded-[24px] border-2 border-dashed border-sand-300 bg-white/50 p-6 text-center">
+    <div className="rounded-lg border border-dashed border-[#d7d4cc] bg-white/40 p-6 text-center">
       <p className="font-semibold text-ink-700">{title}</p>
       {children && <div className="mt-1 text-sm text-ink-500">{children}</div>}
     </div>
