@@ -184,3 +184,23 @@ body { background-attachment: initial; color: #20283b; }
 .sapa-orb-active{animation:sapa-breath 8s ease-in-out infinite}
 @keyframes sapa-breath{0%,100%{transform:scale(.84)}50%{transform:scale(1.16)}}
 @media(prefers-reduced-motion:reduce){.sapa-orb-active{animation:none}.sapa-premium-action:active{transform:none}}
+
+.sapa-loading,.sapa-splash{background:linear-gradient(145deg,#eae4fc,#e4f2fa 65%,#f5efff)}
+.sapa-splash{min-height:100dvh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:20px}
+.sapa-loading-orb{display:block;width:28px;height:28px;border-radius:50%;background:radial-gradient(circle at 30% 20%,#fff,#b8a7ed 45%,#75b7d7);box-shadow:0 0 0 7px #a99ae022;animation:sapa-breath 3s ease-in-out infinite}
+.sapa-splash-orb{width:94px;height:94px;margin-bottom:18px}
+.sapa-skeleton{background:linear-gradient(100deg,#dcd5f3 20%,#f8f5ff 48%,#dce7f7 75%);background-size:220% 100%;animation:sapa-shimmer 1.8s ease-in-out infinite}
+@keyframes sapa-shimmer{to{background-position:-220% 0}}
+.sapa-panel{box-shadow:0 12px 36px -26px #51438c50}
+.sapa-staff-shell{min-height:100dvh;background:linear-gradient(155deg,#eae6f8,#f5f7fc 50%,#eaf2f6)}
+.sapa-page-enter{animation:reveal .32s ease both}
+.sapa-premium-shell nav{padding-bottom:max(16px,env(safe-area-inset-bottom))}
+.sapa-premium-shell nav a,.sapa-interactive,.sapa-premium-shell button,.sapa-staff-shell button,.sapa-staff-shell a{transition:background-color .2s,color .2s,transform .2s,box-shadow .2s}
+.sapa-premium-shell button:not(:disabled):active,.sapa-staff-shell button:not(:disabled):active{transform:scale(.97)}
+@media(hover:hover) and (prefers-reduced-motion:no-preference){
+.sapa-premium-shell a:hover svg,.sapa-premium-shell button:not(:disabled):hover svg,.sapa-staff-shell a:hover svg{transform:translateY(-2px) scale(1.08)}
+.sapa-premium-shell a svg,.sapa-premium-shell button svg,.sapa-staff-shell a svg,.check-face{transition:transform .2s ease}
+.sapa-premium-shell label:hover .check-face{transform:scale(1.12)}
+.sapa-interactive:not(:disabled):hover{transform:translateY(-1px);box-shadow:0 6px 16px #5c4b9218}
+}
+@media(prefers-reduced-motion:reduce){.sapa-loading-orb,.sapa-skeleton,.sapa-page-enter{animation:none!important}}
