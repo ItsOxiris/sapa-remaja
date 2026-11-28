@@ -133,3 +133,39 @@ button {
 .bg-sapa[aria-disabled="true"] {
   background-image: none;
 }
+
+
+/* ── SAPA visual refresh ─────────────────────────────────────────────── */
+:root {
+  --sapa-page: #f7f6fc;
+  --sapa-paper: #ffffff;
+  --sapa-line: #e8e5f3;
+  --sapa-muted: #737891;
+  --sapa-radius: 28px;
+}
+html { background: var(--sapa-page); }
+body {
+  background:
+    radial-gradient(65rem 32rem at 0% -8%, rgb(156 145 232 / .15), transparent 62%),
+    radial-gradient(54rem 28rem at 100% 0%, rgb(89 187 212 / .11), transparent 58%),
+    var(--sapa-page);
+  background-attachment: fixed;
+}
+::selection { background: #dcd6ff; color: #141b35; }
+.sapa-shell { width: min(100% - 2.5rem, 1180px); margin-inline: auto; }
+.sapa-surface {
+  border: 1px solid rgb(226 221 247 / .85);
+  background: rgb(255 255 255 / .92);
+  box-shadow: 0 12px 36px -24px rgb(32 27 77 / .28);
+}
+.sapa-eyebrow { color: #6c5fd6; font-size: .72rem; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; }
+.sapa-display { font-size: clamp(2.15rem, 5vw, 3.7rem); line-height: 1.06; letter-spacing: -.055em; font-weight: 800; }
+.sapa-muted { color: var(--sapa-muted); }
+.sapa-focus-ring:focus-visible { outline: 3px solid #247a93; outline-offset: 3px; }
+@media (min-width: 768px) {
+  .sapa-desktop-grid { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(280px, .8fr); gap: 1.25rem; align-items: start; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .sapa-hover { transition: transform .22s ease, box-shadow .22s ease, border-color .22s ease; }
+  .sapa-hover:hover { transform: translateY(-3px); box-shadow: 0 18px 42px -24px rgb(32 27 77 / .34); }
+}
