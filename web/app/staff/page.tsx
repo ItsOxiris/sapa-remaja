@@ -24,10 +24,10 @@ export default function StaffInbox() {
 
   return (
     <div>
-      <PageTitle title="Permintaan dukungan" subtitle="Hanya permintaan yang ditujukan ke layanan Anda, berisi data yang dipilih sendiri oleh remaja." />
+      <p className="sapa-eyebrow mb-2">Ruang kerja petugas</p><PageTitle title="Permintaan dukungan" subtitle="Hanya permintaan yang ditujukan ke layanan Anda, berisi data yang dipilih sendiri oleh remaja." />
       {summary && (
-        <div className="mb-5 grid grid-cols-2 gap-3 sm:max-w-sm">
-          <div className="rounded-2xl bg-white p-4 ring-1 ring-sand-200">
+        <div className="mb-5 grid grid-cols-2 gap-4 sm:max-w-xl">
+          <div className="rounded-[26px] bg-gradient-to-br from-[#e8e2fb] to-[#faf8ff] p-6 ring-1 ring-white shadow-card">
             <p className="text-3xl font-bold">{summary.open}</p>
             <p className="text-xs text-ink-500">Perlu tindak lanjut</p>
           </div>
@@ -49,7 +49,7 @@ export default function StaffInbox() {
       {!rows && !error && <Loading />}
       {rows?.length === 0 && <Empty title="Tidak ada permintaan">Belum ada permintaan dengan status ini.</Empty>}
       {rows && rows.length > 0 && (
-        <div className="overflow-hidden rounded-3xl bg-white ring-1 ring-sand-200">
+        <div className="overflow-x-auto rounded-3xl bg-white/90 ring-1 ring-sand-200 shadow-card">
           <table className="w-full text-left text-sm">
             <thead className="bg-sand-100 text-xs uppercase tracking-wider text-ink-500">
               <tr>
@@ -62,7 +62,7 @@ export default function StaffInbox() {
             </thead>
             <tbody className="divide-y divide-sand-200">
               {rows.map((r) => (
-                <tr key={r.id}>
+                <tr key={r.id} className="transition-colors hover:bg-sand-50">
                   <td className="px-4 py-3 font-semibold">
                     {r.requester_label}
                   </td>
@@ -70,7 +70,7 @@ export default function StaffInbox() {
                   <td className="px-4 py-3 text-ink-500">{r.item_count}</td>
                   <td className="px-4 py-3"><Badge tone="sea">{r.status_label}</Badge></td>
                   <td className="px-4 py-3 text-right">
-                    <Link href={`/staff/rujukan/${r.id}`} className="font-semibold text-sea-700 underline">Buka</Link>
+                    <Link href={`/staff/rujukan/${r.id}`} className="inline-flex rounded-full bg-sea-50 px-4 py-2 font-semibold text-sea-900 hover:bg-sea-100">Buka</Link>
                   </td>
                 </tr>
               ))}
