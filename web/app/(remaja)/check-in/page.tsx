@@ -25,10 +25,10 @@ function ScaleInput({ domain, value, onChange }: { domain: Domain; value: number
         <span className="text-xs font-bold uppercase tracking-wider text-ink-500">{c.label}</span>
       </div>
       <legend className="sr-only">{c.question}</legend>
-      <p className="mt-4 text-xl font-bold leading-snug text-ink-900" aria-hidden>
+      <p className="mt-5 text-2xl font-extrabold leading-snug tracking-tight text-ink-900 md:text-[28px]" aria-hidden>
         {c.question}
       </p>
-      <div className="mt-6 grid grid-cols-5 gap-2" role="radiogroup" aria-label={c.label}>
+      <div className="mt-7 grid grid-cols-5 gap-2" role="radiogroup" aria-label={c.label}>
         {SCALE.map((n) => {
           const checked = value === n;
           return (
@@ -184,18 +184,18 @@ export default function CheckInPage() {
 
   return (
     <div>
-      <div className="mb-4 flex items-center justify-between">
-        <h1 className="text-xl font-bold">{editing ? "Ubah check-in hari ini" : "Check-in"}</h1>
+      <div className="mb-6 flex items-center justify-between">
+        <div><p className="sapa-eyebrow">Satu langkah kecil untuk dirimu</p><h1 className="mt-1 text-2xl font-extrabold tracking-tight">{editing ? "Ubah check-in hari ini" : "Check-in"}</h1></div>
         <Link href="/beranda" className="rounded-full px-3 py-1.5 text-sm font-medium text-ink-500 hover:bg-sand-100">Batal</Link>
       </div>
-      <div className="mb-5 flex gap-1.5" aria-hidden>
+      <div className="mb-6 flex gap-2" aria-hidden>
         {STEPS.map((s, idx) => (
-          <span key={s} className={`h-1.5 flex-1 rounded-full transition-colors ${idx <= i ? "bg-sea-500" : "bg-sand-200"}`} />
+          <span key={s} className={`h-2 flex-1 rounded-full transition-colors ${idx <= i ? "bg-sea-500" : "bg-sand-200"}`} />
         ))}
       </div>
       <p className="sr-only" aria-live="polite">Langkah {i + 1} dari {STEPS.length}</p>
 
-      <Card className="p-6">
+      <Card className="!rounded-[30px] !p-6 md:!p-9">
         {isDomain(step) && <ScaleInput domain={step} value={vals[step]} onChange={(v) => setVals((s) => ({ ...s, [step]: v }))} />}
 
         {step === "note" && (
@@ -210,7 +210,7 @@ export default function CheckInPage() {
             </p>
             <p className="mt-2 text-xs text-ink-500">Boleh dijawab, boleh menulis hal lain. Catatan ini hanya untukmu.</p>
             <textarea id="note" value={note} onChange={(e) => setNote(e.target.value)} maxLength={1000} rows={4}
-              className="mt-3 w-full rounded-2xl border border-sand-300 bg-sand-50 p-3 text-sm" />
+              className="mt-4 w-full rounded-2xl border border-sand-300 bg-[#faf9ff] p-4 text-[15px] leading-7 transition focus:border-sea-500 focus:bg-white focus:outline-none focus:ring-4 focus:ring-sea-50" />
           </div>
         )}
 
