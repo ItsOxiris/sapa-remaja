@@ -3,6 +3,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { ServiceBlocked } from "@/components/blocked";
+import { Icon } from "@/components/icons";
 import { Badge, Button, Card, Empty, ErrorBox, Loading, Notice, PageTitle } from "@/components/ui";
 import { api } from "@/lib/api";
 import { DOMAIN_COPY, fmtDate, fmtDateTime } from "@/lib/copy";
@@ -153,9 +154,9 @@ export default function Dukungan() {
           <p className="text-xs font-semibold uppercase tracking-wider text-ink-500">Yang TIDAK dibagikan</p>
           <p className="mt-1 text-sm text-ink-700">Check-in, jurnal, dan refleksi lain milikmu, termasuk saran dari mesin.</p>
         </Card>
-        {opts && <Notice tone="sun">{opts.notice}</Notice>}
+        {opts && <Notice tone="sand">{opts.notice}</Notice>}
         <Notice tone="sand">
-          Belum ada jaminan waktu respons dari layanan. Kalau kamu dalam bahaya sekarang, lihat <Link href="/bantuan" className="font-semibold underline">Bantuan</Link>.
+          Petugas membalas sesuai jam layanan mereka. Kalau kamu dalam bahaya sekarang, lihat <Link href="/bantuan" className="font-semibold underline">Bantuan</Link>.
         </Notice>
         <label className="flex items-start gap-2 text-sm">
           <input type="checkbox" checked={confirmed} onChange={(e) => setConfirmed(e.target.checked)} className="mt-0.5 h-4 w-4 accent-sea-600" />
@@ -183,17 +184,23 @@ export default function Dukungan() {
             <li key={o.org_id}>
               <Card>
                 <div className="flex flex-wrap items-center gap-1.5">
-                  {o.is_synthetic && <Badge tone="sun">DEMO</Badge>}
-                  {!o.contact_verified && <Badge>Kontak belum diverifikasi mitra</Badge>}
+                  <Badge tone={o.recipient_kind === "pkpr" ? "dusk" : "sea"}>{o.recipient_kind === "pkpr" ? "Puskesmas" : "Sekolah"}</Badge>
                 </div>
                 <p className="mt-2 font-semibold">{o.label}</p>
                 <p className="mt-1 text-sm text-ink-500">{o.description}</p>
-                <p className="mt-1 text-xs text-ink-500">
-                  {o.response_expectation ?? "Waktu respons belum ditetapkan oleh layanan."}
-                </p>
-                <Button className="mt-3" onClick={() => { setTarget(o.org_id); setStep("compose"); }}>
-                  Minta dukungan di sini
-                </Button>
+                {o.response_expectation && <p className="mt-1 text-xs text-ink-500">{o.response_expectation}</p>}
+                {o.open_referral_id ? (
+                  <div className="mt-3 flex flex-wrap items-center gap-3 rounded-2xl bg-sea-50 p-3">
+                    <p className="flex-1 text-sm text-sea-900">Kamu sudah punya permintaan aktif ke layanan ini.</p>
+                    <Link href={`/dukungan/${o.open_referral_id}`} className="inline-flex items-center gap-1.5 text-sm font-semibold text-sea-700">
+                      Lihat status <Icon name="arrow" size={15} />
+                    </Link>
+                  </div>
+                ) : (
+                  <Button className="mt-3" onClick={() => { setTarget(o.org_id); setStep("compose"); }}>
+                    Minta dukungan di sini
+                  </Button>
+                )}
               </Card>
             </li>
           ))}

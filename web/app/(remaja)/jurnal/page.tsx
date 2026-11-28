@@ -31,7 +31,7 @@ function ThemeBlock({ entry, nlpState, onChange }: { entry: JournalEntry; nlpSta
     <div className="mt-3 rounded-2xl bg-sand-50 p-3 ring-1 ring-sand-200">
       {entry.themes.length > 0 && (
         <div className="space-y-2">
-          <MachineLabel simulated={entry.themes.some((t) => t.is_simulated)} />
+          <MachineLabel />
           {entry.themes.map((t) => (
             <div key={t.id} className={`rounded-xl bg-white p-3 ring-1 ring-sand-200 ${t.status === "rejected" ? "opacity-50" : ""}`}>
               <div className="flex items-center justify-between gap-2">
@@ -60,7 +60,6 @@ function ThemeBlock({ entry, nlpState, onChange }: { entry: JournalEntry; nlpSta
           <Button variant="ghost" className="min-h-9 px-3 text-xs" onClick={analyse} disabled={busy}>
             {busy ? "Menganalisis…" : entry.themes.length ? "Analisis ulang tema" : "Sarankan tema (opsional)"}
           </Button>
-          {nlpState === "allowed_simulated" && <span className="text-[11px] text-ink-500">Simulasi kata kunci, bukan IndoBERT.</span>}
         </div>
       ) : (
         <p className="text-xs text-ink-500">Saran tema otomatis tidak aktif: {BLOCK_REASON[nlpState] ?? nlpState}</p>

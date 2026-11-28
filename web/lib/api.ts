@@ -76,6 +76,7 @@ export const api = {
   createCheckIn: (v: CheckInValues & { note?: string | null; client_request_id?: string }) =>
     post<CheckIn>("/check-ins", v),
   checkIns: (limit = 30) => get<CheckIn[]>(`/check-ins?limit=${limit}`),
+  todayCheckIn: () => get<{ checkin: CheckIn | null; next_available_at: string }>("/check-ins/today"),
   updateCheckIn: (id: string, v: CheckInValues & { note?: string | null }) => patch<CheckIn>(`/check-ins/${id}`, v),
   deleteCheckIn: (id: string) => del(`/check-ins/${id}`),
   // journal

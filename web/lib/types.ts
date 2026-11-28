@@ -134,6 +134,7 @@ export interface SupportOption {
   is_synthetic: boolean;
   contact_verified: boolean;
   response_expectation: string | null;
+  open_referral_id: string | null;
 }
 
 export interface SupportOptions {

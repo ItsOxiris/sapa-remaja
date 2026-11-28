@@ -64,7 +64,6 @@ export function StatusHeader({ r }: { r: Referral }) {
   return (
     <div>
       <div className="flex flex-wrap gap-1.5">
-        {r.is_synthetic && <Badge tone="sun">DEMO</Badge>}
         <Badge tone="sea">{r.status_label}</Badge>
       </div>
       <h1 className="mt-2 text-2xl font-bold tracking-tight">{r.target_org_name}</h1>

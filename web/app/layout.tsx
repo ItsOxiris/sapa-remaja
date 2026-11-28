@@ -8,12 +8,12 @@ const jakarta = Plus_Jakarta_Sans({ variable: "--font-jakarta", subsets: ["latin
 // Neutral title on every page: no sensitive information in tab titles (MASTER_PROMPT §11).
 export const metadata: Metadata = {
   title: "SAPA Remaja",
-  description: "Prototype refleksi kesejahteraan dan rujukan sukarela. Data sintetis. Bukan diagnosis.",
+  description: "Refleksi kesejahteraan remaja dan dukungan dari guru BK & Puskesmas. Bukan diagnosis.",
   manifest: "/manifest.webmanifest",
   icons: { icon: "/icon.svg", apple: "/icon.svg" },
 };
 
-export const viewport: Viewport = { themeColor: "#1f766f", width: "device-width", initialScale: 1 };
+export const viewport: Viewport = { themeColor: "#001f3f", width: "device-width", initialScale: 1 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (

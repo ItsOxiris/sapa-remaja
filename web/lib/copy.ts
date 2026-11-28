@@ -1,6 +1,6 @@
 import type { Domain } from "./types";
 
-// Check-in wording is a DRAFT pending adolescent + professional consultation (PRD FR-012).
+// Check-in wording pending adolescent + professional consultation (PRD FR-012).
 export const DOMAIN_COPY: Record<Domain, { label: string; question: string; low: string; high: string }> = {
   sleep: { label: "Tidur", question: "Bagaimana tidurmu beberapa hari ini?", low: "Sangat kurang", high: "Sangat cukup" },
   mood: { label: "Suasana hati", question: "Bagaimana suasana hatimu secara umum?", low: "Berat", high: "Ringan" },
@@ -33,7 +33,7 @@ export const BLOCK_REASON: Record<string, string> = {
   guardian_refused: "Orang tua/wali tidak memberikan konfirmasi, jadi fitur pencatatan tidak tersedia.",
   service_consent_missing: "Kamu belum menyetujui penggunaan layanan SAPA.",
   under18_legal_gate:
-    "Dinonaktifkan untuk akun di bawah 18 tahun sampai ada kajian hukum (PP 17/2025 Pasal 19), DPIA, dan persetujuan resmi.",
+    "Tidak tersedia untuk pengguna di bawah 18 tahun, sesuai PP 17/2025 tentang perlindungan anak di ruang digital.",
   consent_required: "Membutuhkan persetujuanmu. Atur di Privasi & Persetujuan.",
   model_disabled: "Belum diaktifkan untuk akun ini.",
   feature_disabled: "Fitur ini nonaktif.",

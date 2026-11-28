@@ -1,38 +1,41 @@
 "use client";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { ServiceBlocked } from "@/components/blocked";
-import { Button, Card, ErrorBox, Notice } from "@/components/ui";
-import { api } from "@/lib/api";
-import { DOMAIN_COPY, SCALE } from "@/lib/copy";
+import { DOMAIN_ICON, DOMAIN_TINT, Icon } from "@/components/icons";
+import { Button, Card, ErrorBox, Loading, Notice } from "@/components/ui";
+import { api, ApiError } from "@/lib/api";
+import { DOMAIN_COPY, SCALE, fmtDateTime } from "@/lib/copy";
 import { useSession } from "@/lib/session";
-import { DOMAINS, type CheckInValues, type Domain } from "@/lib/types";
+import { DOMAINS, type CheckIn, type CheckInValues, type Domain } from "@/lib/types";
 
-type Step = Domain | "note" | "review" | "done";
+type Step = Domain | "note" | "review";
 const STEPS: Step[] = [...DOMAINS, "note", "review"];
+const isDomain = (s: Step): s is Domain => (DOMAINS as readonly string[]).includes(s);
 
-function ScaleInput({
-  domain,
-  value,
-  onChange,
-}: {
-  domain: Domain;
-  value: number | null | undefined;
-  onChange: (v: number) => void;
-}) {
+function ScaleInput({ domain, value, onChange }: { domain: Domain; value: number | null | undefined; onChange: (v: number) => void }) {
   const c = DOMAIN_COPY[domain];
   return (
     <fieldset>
-      <legend className="text-lg font-semibold leading-snug text-ink-900">{c.question}</legend>
-      <div className="mt-5 grid grid-cols-5 gap-2" role="radiogroup" aria-label={c.label}>
+      <div className="flex items-center gap-3">
+        <span className={`flex h-12 w-12 items-center justify-center rounded-2xl ${DOMAIN_TINT[domain]}`}>
+          <Icon name={DOMAIN_ICON[domain]} size={24} />
+        </span>
+        <span className="text-xs font-bold uppercase tracking-wider text-ink-500">{c.label}</span>
+      </div>
+      <legend className="sr-only">{c.question}</legend>
+      <p className="mt-4 text-xl font-bold leading-snug text-ink-900" aria-hidden>
+        {c.question}
+      </p>
+      <div className="mt-6 grid grid-cols-5 gap-2" role="radiogroup" aria-label={c.label}>
         {SCALE.map((n) => {
           const checked = value === n;
           return (
             <label
               key={n}
-              className={`flex aspect-square cursor-pointer items-center justify-center rounded-2xl text-lg font-bold ring-1 transition has-[:focus-visible]:outline has-[:focus-visible]:outline-3 has-[:focus-visible]:outline-dusk-500 ${
-                checked ? "bg-sea-600 text-white ring-sea-600" : "bg-white text-ink-700 ring-sand-300 hover:ring-sea-500"
+              className={`flex aspect-square cursor-pointer flex-col items-center justify-center rounded-2xl text-xl font-bold ring-1 transition-all has-[:focus-visible]:outline has-[:focus-visible]:outline-3 has-[:focus-visible]:outline-dusk-500 ${
+                checked ? "scale-105 bg-sea-600 text-white shadow-md shadow-sea-600/30 ring-sea-600" : "bg-white text-ink-700 ring-sand-300 hover:ring-sea-500"
               }`}
             >
               <input
@@ -49,26 +52,68 @@ function ScaleInput({
           );
         })}
       </div>
-      <div className="mt-2 flex justify-between text-xs text-ink-500">
-        <span>1 = {c.low}</span>
-        <span>5 = {c.high}</span>
+      <div className="mt-2 flex justify-between text-xs font-medium text-ink-500">
+        <span>← {c.low}</span>
+        <span>{c.high} →</span>
       </div>
     </fieldset>
+  );
+}
+
+function AlreadyToday({ today, onEdit }: { today: CheckIn; onEdit: () => void }) {
+  return (
+    <div className="space-y-4">
+      <Card className="text-center">
+        <span className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-sea-50 text-sea-600">
+          <Icon name="check" size={28} />
+        </span>
+        <h1 className="mt-3 text-xl font-bold">Kamu sudah check-in hari ini</h1>
+        <p className="mt-1 text-sm text-ink-500">
+          Tersimpan {fmtDateTime(today.created_at)}. Check-in bisa dilakukan sekali sehari. Kalau ada yang ingin diubah,
+          kamu bisa memperbarui jawaban hari ini.
+        </p>
+        <ul className="mt-5 grid grid-cols-3 gap-2 text-left">
+          {DOMAINS.map((d) => (
+            <li key={d} className="rounded-2xl bg-sand-50 p-3 ring-1 ring-sand-200">
+              <span className={`inline-flex h-7 w-7 items-center justify-center rounded-lg ${DOMAIN_TINT[d]}`}>
+                <Icon name={DOMAIN_ICON[d]} size={15} />
+              </span>
+              <p className="mt-1.5 text-[11px] text-ink-500">{DOMAIN_COPY[d].label}</p>
+              <p className="text-lg font-bold">{today[d] ?? <span className="text-sm font-normal text-ink-500">dilewati</span>}</p>
+            </li>
+          ))}
+        </ul>
+        {today.note && <p className="mt-3 rounded-2xl bg-sand-50 p-3 text-left text-sm italic text-ink-700">“{today.note}”</p>}
+        <div className="mt-5 flex flex-col gap-2">
+          <Button onClick={onEdit}><Icon name="pencil" size={16} /> Ubah jawaban hari ini</Button>
+          <Link href="/riwayat" className="py-2 text-sm font-semibold text-sea-700">Lihat riwayat</Link>
+        </div>
+      </Card>
+      <p className="text-center text-xs text-ink-500">Besok kamu bisa check-in lagi, kalau mau. Tidak ada target, tidak apa-apa kalau terlewat.</p>
+    </div>
   );
 }
 
 export default function CheckInPage() {
   const { me } = useSession();
   const router = useRouter();
+  const [today, setToday] = useState<CheckIn | null | undefined>(undefined);
+  const [editing, setEditing] = useState<CheckIn | null>(null);
   const [i, setI] = useState(0);
   const [vals, setVals] = useState<CheckInValues>({});
   const [note, setNote] = useState("");
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [done, setDone] = useState(false);
+  const [done, setDone] = useState<"created" | "updated" | null>(null);
   const requestId = useMemo(() => `ci-${crypto.randomUUID()}`, []);
+  const allowed = !!me.capabilities?.checkins;
 
-  if (!me.capabilities?.checkins) {
+  useEffect(() => {
+    if (!allowed) return;
+    api.todayCheckIn().then((t) => setToday(t.checkin)).catch((e) => setError(e.message));
+  }, [allowed]);
+
+  if (!allowed) {
     return (
       <div className="space-y-4">
         <h1 className="text-2xl font-bold">Check-in</h1>
@@ -82,6 +127,33 @@ export default function CheckInPage() {
       </div>
     );
   }
+  if (today === undefined && !error) return <Loading />;
+
+  function startEdit(c: CheckIn) {
+    setEditing(c);
+    setVals(Object.fromEntries(DOMAINS.map((d) => [d, c[d]])));
+    setNote(c.note ?? "");
+    setI(0);
+  }
+
+  if (done) {
+    return (
+      <Card className="relative overflow-hidden text-center">
+        <div className="absolute inset-x-0 top-0 h-24 bg-gradient-to-b from-sea-50 to-transparent" aria-hidden />
+        <span className="relative mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-sea-600 text-white shadow-lg shadow-sea-600/30">
+          <Icon name="check" size={30} />
+        </span>
+        <h1 className="relative mt-4 text-xl font-bold">{done === "created" ? "Tersimpan. Terima kasih sudah meluangkan waktu." : "Jawaban hari ini sudah diperbarui."}</h1>
+        <p className="mt-2 text-sm text-ink-500">Check-in ini hanya bisa kamu lihat sendiri.</p>
+        <div className="mt-6 flex flex-col gap-2">
+          <Button onClick={() => router.push("/refleksi")}>Lihat refleksi pola</Button>
+          <Button variant="ghost" onClick={() => router.push("/beranda")}>Kembali ke beranda</Button>
+        </div>
+      </Card>
+    );
+  }
+
+  if (today && !editing) return <AlreadyToday today={today} onEdit={() => startEdit(today)} />;
 
   const step = STEPS[i];
   const answered = DOMAINS.filter((d) => vals[d] != null).length;
@@ -90,123 +162,83 @@ export default function CheckInPage() {
     setSaving(true);
     setError(null);
     try {
-      await api.createCheckIn({ ...vals, note: note.trim() || null, client_request_id: requestId });
-      setDone(true);
+      if (editing) {
+        await api.updateCheckIn(editing.id, { ...vals, note: note.trim() || null });
+        setDone("updated");
+      } else {
+        await api.createCheckIn({ ...vals, note: note.trim() || null, client_request_id: requestId });
+        setDone("created");
+      }
     } catch (e) {
+      if (e instanceof ApiError && e.code === "already_checked_in_today") {
+        const t = await api.todayCheckIn().catch(() => null);
+        setToday(t?.checkin ?? null);
+      }
       setError(e instanceof Error ? e.message : "Gagal menyimpan.");
     } finally {
       setSaving(false);
     }
   }
 
-  if (done) {
-    return (
-      <Card className="text-center">
-        <p className="text-4xl" aria-hidden>🌊</p>
-        <h1 className="mt-2 text-xl font-bold">Tersimpan. Terima kasih sudah meluangkan waktu.</h1>
-        <p className="mt-2 text-sm text-ink-500">Check-in ini hanya bisa kamu lihat sendiri di Riwayat.</p>
-        <div className="mt-5 flex flex-col gap-2">
-          <Button onClick={() => router.push("/riwayat")}>Lihat riwayat</Button>
-          <Button variant="ghost" onClick={() => router.push("/beranda")}>Kembali ke beranda</Button>
-        </div>
-      </Card>
-    );
-  }
-
   return (
     <div>
       <div className="mb-4 flex items-center justify-between">
-        <h1 className="text-xl font-bold">Check-in</h1>
-        <Link href="/beranda" className="rounded-xl px-3 py-2 text-sm text-ink-500 hover:bg-sand-100">
-          Batal
-        </Link>
+        <h1 className="text-xl font-bold">{editing ? "Ubah check-in hari ini" : "Check-in"}</h1>
+        <Link href="/beranda" className="rounded-full px-3 py-1.5 text-sm font-medium text-ink-500 hover:bg-sand-100">Batal</Link>
       </div>
-      <div className="mb-5" aria-hidden>
-        <div className="h-1.5 rounded-full bg-sand-200">
-          <div className="h-1.5 rounded-full bg-sea-500 transition-all" style={{ width: `${((i + 1) / STEPS.length) * 100}%` }} />
-        </div>
+      <div className="mb-5 flex gap-1.5" aria-hidden>
+        {STEPS.map((s, idx) => (
+          <span key={s} className={`h-1.5 flex-1 rounded-full transition-colors ${idx <= i ? "bg-sea-500" : "bg-sand-200"}`} />
+        ))}
       </div>
-      <p className="mb-3 text-xs font-semibold uppercase tracking-wider text-ink-500" aria-live="polite">
-        Langkah {i + 1} dari {STEPS.length}
-      </p>
+      <p className="sr-only" aria-live="polite">Langkah {i + 1} dari {STEPS.length}</p>
 
-      <Card>
-        {DOMAINS.includes(step as Domain) && (
-          <ScaleInput
-            domain={step as Domain}
-            value={vals[step as Domain]}
-            onChange={(v) => setVals((s) => ({ ...s, [step]: v }))}
-          />
-        )}
+      <Card className="p-6">
+        {isDomain(step) && <ScaleInput domain={step} value={vals[step]} onChange={(v) => setVals((s) => ({ ...s, [step]: v }))} />}
 
         {step === "note" && (
           <div>
-            <label htmlFor="note" className="text-lg font-semibold">
-              Ada yang ingin kamu tambahkan? <span className="font-normal text-ink-500">(opsional)</span>
+            <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-sand-100 text-ink-700"><Icon name="pencil" size={22} /></span>
+            <label htmlFor="note" className="mt-4 block text-xl font-bold">
+              Ada yang ingin kamu tambahkan? <span className="text-base font-normal text-ink-500">(opsional)</span>
             </label>
             <p className="mt-1 text-sm text-ink-500">Misalnya “minggu ujian”. Catatan ini hanya untukmu.</p>
-            <textarea
-              id="note"
-              value={note}
-              onChange={(e) => setNote(e.target.value)}
-              maxLength={1000}
-              rows={4}
-              className="mt-3 w-full rounded-2xl border border-sand-300 bg-sand-50 p-3 text-sm"
-            />
+            <textarea id="note" value={note} onChange={(e) => setNote(e.target.value)} maxLength={1000} rows={4}
+              className="mt-3 w-full rounded-2xl border border-sand-300 bg-sand-50 p-3 text-sm" />
           </div>
         )}
 
         {step === "review" && (
           <div>
-            <h2 className="text-lg font-semibold">Periksa sebelum disimpan</h2>
+            <h2 className="text-xl font-bold">Periksa sebelum disimpan</h2>
             <p className="mt-1 text-sm text-ink-500">Ini catatan refleksi pribadi, bukan tes kesehatan.</p>
-            <dl className="mt-4 divide-y divide-sand-200">
+            <ul className="mt-4 space-y-2">
               {DOMAINS.map((d, idx) => (
-                <div key={d} className="flex items-center justify-between py-2.5">
-                  <dt className="text-sm text-ink-700">{DOMAIN_COPY[d].label}</dt>
-                  <dd className="flex items-center gap-3">
-                    <span className="text-sm font-semibold">{vals[d] ?? <span className="font-normal text-ink-500">dilewati</span>}</span>
-                    <button onClick={() => setI(idx)} className="text-xs font-semibold text-sea-700 underline">
-                      Ubah
-                    </button>
-                  </dd>
-                </div>
+                <li key={d} className="flex items-center gap-3 rounded-2xl bg-sand-50 p-3">
+                  <span className={`flex h-9 w-9 items-center justify-center rounded-xl ${DOMAIN_TINT[d]}`}><Icon name={DOMAIN_ICON[d]} size={18} /></span>
+                  <span className="flex-1 text-sm font-medium">{DOMAIN_COPY[d].label}</span>
+                  <span className="text-base font-bold">{vals[d] ?? <span className="text-sm font-normal text-ink-500">dilewati</span>}</span>
+                  <button onClick={() => setI(idx)} className="text-xs font-semibold text-sea-700 underline" aria-label={`Ubah ${DOMAIN_COPY[d].label}`}>Ubah</button>
+                </li>
               ))}
-              <div className="py-2.5">
-                <dt className="text-sm text-ink-700">Catatan</dt>
-                <dd className="mt-1 text-sm">{note.trim() || <span className="text-ink-500">—</span>}</dd>
-              </div>
-            </dl>
-            {answered === 0 && (
-              <Notice tone="sand">Semua pertanyaan dilewati. Kamu tetap boleh menyimpan atau membatalkan.</Notice>
-            )}
+            </ul>
+            <p className="mt-3 text-sm"><span className="text-ink-500">Catatan:</span> {note.trim() || "—"}</p>
+            {answered === 0 && <div className="mt-3"><Notice tone="sand">Semua pertanyaan dilewati. Kamu tetap boleh menyimpan atau membatalkan.</Notice></div>}
             {error && <div className="mt-3"><ErrorBox message={error} /></div>}
           </div>
         )}
       </Card>
 
       <div className="mt-4 flex items-center justify-between gap-2">
-        <Button variant="quiet" onClick={() => setI((x) => Math.max(0, x - 1))} disabled={i === 0}>
-          Kembali
-        </Button>
+        <Button variant="quiet" onClick={() => setI((x) => Math.max(0, x - 1))} disabled={i === 0}>Kembali</Button>
         {step === "review" ? (
-          <Button onClick={submit} disabled={saving}>
-            {saving ? "Menyimpan…" : "Simpan check-in"}
-          </Button>
+          <Button onClick={submit} disabled={saving}>{saving ? "Menyimpan…" : editing ? "Simpan perubahan" : "Simpan check-in"}</Button>
         ) : (
           <div className="flex gap-2">
-            {DOMAINS.includes(step as Domain) && (
-              <Button
-                variant="ghost"
-                onClick={() => {
-                  setVals((s) => ({ ...s, [step]: null }));
-                  setI((x) => x + 1);
-                }}
-              >
-                Lewati
-              </Button>
+            {isDomain(step) && (
+              <Button variant="ghost" onClick={() => { setVals((s) => ({ ...s, [step]: null })); setI((x) => x + 1); }}>Lewati</Button>
             )}
-            <Button onClick={() => setI((x) => x + 1)}>Lanjut</Button>
+            <Button onClick={() => setI((x) => x + 1)}>Lanjut <Icon name="arrow" size={16} /></Button>
           </div>
         )}
       </div>

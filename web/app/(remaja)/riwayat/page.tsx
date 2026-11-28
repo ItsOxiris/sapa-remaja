@@ -1,7 +1,7 @@
 "use client";
 import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
-import { Badge, Button, Card, Empty, ErrorBox, Loading, PageTitle } from "@/components/ui";
+import { Button, Card, Empty, ErrorBox, Loading, PageTitle } from "@/components/ui";
 import { api } from "@/lib/api";
 import { DOMAIN_COPY, fmtDateTime } from "@/lib/copy";
 import { DOMAINS, type CheckIn, type Timeline } from "@/lib/types";
@@ -67,7 +67,6 @@ export default function Riwayat() {
               <div className="flex items-center justify-between gap-2">
                 <p className="text-sm font-semibold">{it.kind === "checkin" ? "Check-in" : "Jurnal"}</p>
                 <div className="flex items-center gap-1.5">
-                  <Badge>{it.origin === "synthetic_seed" ? "Data sintetis" : "Diisi olehmu"}</Badge>
                   <span className="text-xs text-ink-500">{fmtDateTime(it.created_at)}</span>
                 </div>
               </div>

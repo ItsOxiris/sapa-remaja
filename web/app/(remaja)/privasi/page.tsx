@@ -145,7 +145,7 @@ export default function Privasi() {
           <Button variant="quiet" onClick={deleteAll}>Hapus akun & data</Button>
         </div>
         <p className="mt-2 text-xs text-ink-500">
-          Kebijakan retensi final menunggu pengesahan konsultan hukum dan mitra. Ini perilaku prototipe.
+          Penghapusan bersifat permanen dan tidak bisa dibatalkan.
         </p>
       </Card>
     </div>

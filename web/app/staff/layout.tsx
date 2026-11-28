@@ -1,14 +1,13 @@
 "use client";
 import Link from "next/link";
 import type { ReactNode } from "react";
-import { DemoRibbon, Logo } from "@/components/ui";
+import { Logo } from "@/components/ui";
 import { SessionProvider, useSession } from "@/lib/session";
 
 function Shell({ children }: { children: ReactNode }) {
   const { me, logout } = useSession();
   return (
     <div className="min-h-screen">
-      <DemoRibbon />
       <header className="border-b border-sand-200 bg-white">
         <div className="mx-auto flex max-w-5xl items-center justify-between px-5 py-3">
           <Link href="/staff" className="flex items-center gap-3">

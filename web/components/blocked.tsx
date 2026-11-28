@@ -18,9 +18,6 @@ export function ServiceBlocked({ me }: { me: Me }) {
           <Link href="/privasi" className="font-semibold underline">Privasi</Link>.
         </p>
       )}
-      <p className="mt-2 text-xs opacity-80">
-        Alur persetujuan wali untuk usia 15–17 masih menunggu pengesahan konsultan hukum dan institusi (PP 17/2025 Pasal 9).
-      </p>
     </Notice>
   );
 }

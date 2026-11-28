@@ -1,28 +1,36 @@
 @import "tailwindcss";
 
-/* Calm, non-clinical palette: sea teal + warm sand. No red/amber/green status semantics. */
+/* SAPA brand palette — based on MP076:
+   Praxeti White #F6F7ED · First Colors of Spring #DBE64C · Midnight Mirage #001F3F
+   Mantis #74C365 · Picture Book Green #00804C · Nuit Blanche #1E488F
+   Token names are semantic roles (kept stable so components don't change):
+   sea = primary green · sand = warm neutrals · ink = navy text · dusk = blue · sun = lime.
+   Checked pairs (WCAG): white/green 5.0 · navy/praxeti 15.3 · muted/praxeti 5.5 · navy/lime 12.2 ·
+   white/blue 8.8 · blue-700/blue-100 9.4 · olive/lime-100 7.5. No red/amber/green status semantics. */
 @theme {
-  --color-sand-50: #fcfaf6;
-  --color-sand-100: #f6f1e8;
-  --color-sand-200: #ebe2d3;
-  --color-sand-300: #d9ccb6;
-  --color-ink-900: #18262b;
-  --color-ink-700: #33474e;
-  --color-ink-500: #5b6f76;
-  --color-sea-50: #ecf7f6;
-  --color-sea-100: #d3eeeb;
-  --color-sea-200: #a7dcd6;
-  --color-sea-500: #2a8f86;
-  --color-sea-600: #1f766f;
-  --color-sea-700: #175d58;
-  --color-sea-900: #0e3b38;
-  --color-dusk-100: #ece9f7;
-  --color-dusk-500: #6a5fb3;
-  --color-dusk-700: #4a3f8f;
-  --color-sun-100: #fdf0dc;
-  --color-sun-500: #d9902b;
-  --color-sun-800: #7a4b0c;
+  --color-sand-50: #f6f7ed;
+  --color-sand-100: #eef0e1;
+  --color-sand-200: #e1e4d0;
+  --color-sand-300: #c9ceb4;
+  --color-ink-900: #001f3f;
+  --color-ink-700: #23395a;
+  --color-ink-500: #56657a;
+  --color-sea-50: #e9f4ee;
+  --color-sea-100: #cfe8da;
+  --color-sea-200: #a3d3b8;
+  --color-sea-500: #74c365;
+  --color-sea-600: #00804c;
+  --color-sea-700: #006a3f;
+  --color-sea-900: #003d24;
+  --color-dusk-100: #e6edf8;
+  --color-dusk-500: #1e488f;
+  --color-dusk-700: #173a73;
+  --color-sun-100: #f2f5c8;
+  --color-sun-500: #dbe64c;
+  --color-sun-800: #4a5200;
   --font-sans: var(--font-jakarta), ui-sans-serif, system-ui, sans-serif;
+  --shadow-card: 0 1px 2px rgb(0 31 63 / 0.04), 0 10px 28px -14px rgb(0 31 63 / 0.18);
+  --shadow-lift: 0 2px 4px rgb(0 31 63 / 0.05), 0 18px 40px -16px rgb(0 31 63 / 0.28);
 }
 
 :root {
@@ -32,12 +40,30 @@
 body {
   background: var(--color-sand-50);
   color: var(--color-ink-900);
+  -webkit-tap-highlight-color: transparent;
+}
+
+button,
+summary,
+select,
+[role="button"],
+label:has(input[type="radio"]),
+label:has(input[type="checkbox"]) {
+  cursor: pointer;
+}
+button:disabled {
+  cursor: not-allowed;
+}
+
+a,
+button {
+  touch-action: manipulation;
 }
 
 :focus-visible {
   outline: 3px solid var(--color-dusk-500);
   outline-offset: 2px;
-  border-radius: 6px;
+  border-radius: 8px;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -48,9 +74,9 @@ body {
   }
 }
 
-.wave-bg {
+.brand-bg {
   background:
-    radial-gradient(120% 60% at 0% 0%, var(--color-sea-100) 0%, transparent 60%),
-    radial-gradient(90% 50% at 100% 10%, var(--color-dusk-100) 0%, transparent 55%),
+    radial-gradient(70% 45% at 100% 0%, rgb(219 230 76 / 0.35) 0%, transparent 60%),
+    radial-gradient(60% 40% at 0% 15%, rgb(30 72 143 / 0.10) 0%, transparent 60%),
     var(--color-sand-50);
 }

@@ -16,7 +16,7 @@ function ObservationCard({ o, checkins, onChange }: { o: Observation; checkins: 
   }
   return (
     <Card>
-      <MachineLabel simulated={o.is_simulated} />
+      <MachineLabel />
       <p className="mt-3 text-base leading-relaxed text-ink-900">{o.message}</p>
       <dl className="mt-3 grid grid-cols-2 gap-2 text-xs">
         <div className="rounded-xl bg-sand-50 p-2">
@@ -34,7 +34,7 @@ function ObservationCard({ o, checkins, onChange }: { o: Observation; checkins: 
           <OwnTrend key={d.key} checkins={checkins} domain={d.key} baselineMean={d.baseline_mean} windowStart={o.window_start} />
         ))}
         <p className="text-[11px] text-ink-500">
-          Garis putus-putus = rata-rata jawabanmu sebelumnya. Area ungu = check-in terbaru yang dibahas. Tanggal tanpa
+          Garis putus-putus = rata-rata jawabanmu sebelumnya. Area biru = check-in terbaru yang dibahas. Tanggal tanpa
           check-in tidak dihitung sebagai apa pun.
         </p>
       </div>
@@ -92,7 +92,6 @@ export default function Refleksi() {
           ) : (
             <Notice tone={data.status === "unavailable" ? "sand" : "sea"}>
               <span className="mb-1 flex flex-wrap gap-1.5">
-                {data.is_simulated && <Badge tone="sun">SIMULASI DEMO</Badge>}
                 <Badge>{data.history.checkins} check-in tercatat</Badge>
               </span>
               {data.message}
@@ -115,12 +114,12 @@ export default function Refleksi() {
       <Card>
         <div className="flex items-center justify-between">
           <p className="font-semibold">Refleksi visual</p>
-          <Badge>Nonaktif</Badge>
+          <Badge>Belum tersedia</Badge>
         </div>
         <p className="mt-1 text-sm text-ink-500">
-          Eksperimen MediaPipe (overlay titik wajah di perangkat) dimatikan sampai ada kajian hukum, etika, dan privasi.
-          Wajah tidak bisa menunjukkan perasaanmu yang sebenarnya, jadi SAPA tidak akan pernah membaca emosi dari foto.
-          Kamu tidak perlu foto untuk memakai SAPA.
+          Fitur foto belum tersedia. Kalau nanti hadir, sifatnya opsional dan hanya diproses di perangkatmu. Wajah tidak
+          bisa menunjukkan perasaanmu yang sebenarnya, jadi SAPA tidak akan pernah membaca emosi dari foto. Kamu tidak
+          perlu foto untuk memakai SAPA.
         </p>
         <Button variant="quiet" className="mt-3" onClick={tryVisual}>Cek status fitur</Button>
         {visualMsg && <p className="mt-2 text-sm text-ink-700" role="status">Server: {visualMsg}</p>}

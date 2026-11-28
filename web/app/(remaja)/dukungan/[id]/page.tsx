@@ -32,10 +32,10 @@ export default function ReferralStatus() {
     <div className="space-y-4">
       <Link href="/dukungan" className="text-sm font-semibold text-sea-700">← Semua permintaan</Link>
       <StatusHeader r={r} />
-      <Notice tone="sun">{r.delivery_notice}</Notice>
+      <Notice tone="sand">{r.delivery_notice}</Notice>
       <StatusHistory r={r} />
       <SharePacket r={r} />
-      <p className="text-xs text-ink-500">Versi persetujuan berbagi: v{r.consent_version}. Tercatat di jejak audit.</p>
+      <p className="text-xs text-ink-500">Dibagikan dengan persetujuan berbagi v{r.consent_version}. Setiap akses petugas tercatat.</p>
       {["submitted", "received"].includes(r.status) && (
         <Button variant="quiet" onClick={cancel}>Batalkan permintaan</Button>
       )}

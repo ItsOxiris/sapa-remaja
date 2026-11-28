@@ -1,50 +1,92 @@
 "use client";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import type { ReactNode } from "react";
-import { DemoRibbon, Logo } from "@/components/ui";
+import { useEffect, useRef, useState, type ReactNode } from "react";
+import { Icon } from "@/components/icons";
+import { Logo } from "@/components/ui";
 import { SessionProvider, useSession } from "@/lib/session";
 
 const NAV = [
-  { href: "/beranda", label: "Beranda", icon: "M3 11l9-7 9 7v9a1 1 0 01-1 1h-5v-6H9v6H4a1 1 0 01-1-1z" },
-  { href: "/check-in", label: "Check-in", icon: "M12 3v18M3 12h18" },
-  { href: "/jurnal", label: "Jurnal", icon: "M5 4h11l3 3v13H5zM8 9h8M8 13h8M8 17h5" },
-  { href: "/riwayat", label: "Riwayat", icon: "M12 7v5l3 2M21 12a9 9 0 11-18 0 9 9 0 0118 0z" },
-  { href: "/dukungan", label: "Dukungan", icon: "M12 21s-7-4.5-7-10a4 4 0 017-2.6A4 4 0 0119 11c0 5.5-7 10-7 10z" },
-];
+  { href: "/beranda", label: "Beranda", icon: "home" },
+  { href: "/check-in", label: "Check-in", icon: "plus" },
+  { href: "/jurnal", label: "Jurnal", icon: "book" },
+  { href: "/riwayat", label: "Riwayat", icon: "clock" },
+  { href: "/dukungan", label: "Dukungan", icon: "heart" },
+] as const;
+
+function AccountMenu() {
+  const { me, logout } = useSession();
+  const [open, setOpen] = useState(false);
+  const ref = useRef<HTMLDivElement>(null);
+  const path = usePathname();
+  useEffect(() => setOpen(false), [path]);
+  useEffect(() => {
+    const close = (e: MouseEvent) => ref.current && !ref.current.contains(e.target as Node) && setOpen(false);
+    const esc = (e: KeyboardEvent) => e.key === "Escape" && setOpen(false);
+    document.addEventListener("mousedown", close);
+    document.addEventListener("keydown", esc);
+    return () => {
+      document.removeEventListener("mousedown", close);
+      document.removeEventListener("keydown", esc);
+    };
+  }, []);
+  return (
+    <div className="relative" ref={ref}>
+      <button
+        onClick={() => setOpen((o) => !o)}
+        aria-expanded={open}
+        aria-haspopup="menu"
+        aria-label="Menu akun"
+        className="flex h-10 w-10 items-center justify-center rounded-full bg-sea-600 text-sm font-bold text-white ring-2 ring-white"
+      >
+        {me.display_name.charAt(0)}
+      </button>
+      {open && (
+        <div role="menu" className="absolute right-0 top-12 z-30 w-60 overflow-hidden rounded-2xl bg-white shadow-xl ring-1 ring-sand-200">
+          <div className="border-b border-sand-200 px-4 py-3">
+            <p className="text-sm font-semibold">{me.display_name}</p>
+            <p className="text-xs text-ink-500">{me.org?.name} · usia {me.age_band}</p>
+          </div>
+          <Link role="menuitem" href="/privasi" className="flex items-center gap-3 px-4 py-3 text-sm hover:bg-sand-50">
+            <Icon name="shield" size={18} className="text-sea-600" /> Privasi & Persetujuan
+          </Link>
+          <Link role="menuitem" href="/refleksi" className="flex items-center gap-3 px-4 py-3 text-sm hover:bg-sand-50">
+            <Icon name="chart" size={18} className="text-sea-600" /> Refleksi pola
+          </Link>
+          <button role="menuitem" onClick={logout} className="flex w-full items-center gap-3 px-4 py-3 text-left text-sm text-ink-700 hover:bg-sand-50">
+            <Icon name="logout" size={18} className="text-ink-500" /> Keluar
+          </button>
+        </div>
+      )}
+    </div>
+  );
+}
 
 function Shell({ children }: { children: ReactNode }) {
   const path = usePathname();
-  const { me, logout } = useSession();
   return (
-    <div className="min-h-screen pb-24">
-      <DemoRibbon />
-      <header className="sticky top-0 z-20 border-b border-sand-200 bg-sand-50/90 backdrop-blur">
-        <div className="mx-auto flex max-w-xl items-center justify-between px-5 py-3">
+    <div className="min-h-screen pb-28">
+      <header className="sticky top-0 z-20 border-b border-sand-200/70 bg-sand-50/85 backdrop-blur-md">
+        <div className="mx-auto flex max-w-xl items-center justify-between px-5 py-2.5">
           <Link href="/beranda" aria-label="Beranda">
             <Logo />
           </Link>
-          <nav className="flex items-center gap-1 text-sm" aria-label="Menu akun">
-            <Link href="/bantuan" className="rounded-xl px-3 py-2 font-semibold text-sea-700 hover:bg-sea-50">
-              Bantuan
+          <div className="flex items-center gap-2">
+            <Link
+              href="/bantuan"
+              className="flex h-10 items-center gap-1.5 rounded-full bg-white px-3.5 text-sm font-semibold text-dusk-700 ring-1 ring-sand-200 hover:ring-dusk-500"
+            >
+              <Icon name="lifebuoy" size={18} /> Bantuan
             </Link>
-            <Link href="/privasi" className="rounded-xl px-3 py-2 text-ink-700 hover:bg-sand-100">
-              Privasi
-            </Link>
-            <button onClick={logout} className="rounded-xl px-3 py-2 text-ink-500 hover:bg-sand-100">
-              Keluar
-            </button>
-          </nav>
+            <AccountMenu />
+          </div>
         </div>
       </header>
-      <main id="main" className="mx-auto max-w-xl px-5 pt-6">
+      <main id="main" className="mx-auto max-w-xl px-5 pt-5">
         {children}
       </main>
-      <nav
-        aria-label="Navigasi utama"
-        className="fixed inset-x-0 bottom-0 z-20 border-t border-sand-200 bg-white/95 pb-[env(safe-area-inset-bottom)] backdrop-blur"
-      >
-        <ul className="mx-auto grid max-w-xl grid-cols-5">
+      <nav aria-label="Navigasi utama" className="fixed inset-x-0 bottom-0 z-20 px-3 pb-[max(env(safe-area-inset-bottom),12px)]">
+        <ul className="mx-auto grid max-w-md grid-cols-5 rounded-3xl bg-white/95 p-1.5 shadow-lg shadow-ink-900/10 ring-1 ring-sand-200 backdrop-blur">
           {NAV.map((n) => {
             const active = path === n.href || path.startsWith(n.href + "/");
             return (
@@ -52,11 +94,11 @@ function Shell({ children }: { children: ReactNode }) {
                 <Link
                   href={n.href}
                   aria-current={active ? "page" : undefined}
-                  className={`flex flex-col items-center gap-1 py-2.5 text-[11px] font-semibold ${active ? "text-sea-700" : "text-ink-500"}`}
+                  className={`flex flex-col items-center gap-0.5 rounded-2xl py-2 text-[11px] font-semibold transition-colors ${
+                    active ? "bg-sea-50 text-sea-700" : "text-ink-500 hover:text-ink-700"
+                  }`}
                 >
-                  <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
-                    <path d={n.icon} />
-                  </svg>
+                  <Icon name={n.icon} size={21} />
                   {n.label}
                 </Link>
               </li>
@@ -64,7 +106,6 @@ function Shell({ children }: { children: ReactNode }) {
           })}
         </ul>
       </nav>
-      <span className="sr-only">Masuk sebagai {me.display_name}</span>
     </div>
   );
 }

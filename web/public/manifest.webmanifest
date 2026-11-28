@@ -1,11 +1,11 @@
 {
-  "name": "SAPA Remaja (Prototype)",
+  "name": "SAPA Remaja",
   "short_name": "SAPA",
-  "description": "Prototype refleksi kesejahteraan & rujukan sukarela. Data sintetis.",
+  "description": "Refleksi kesejahteraan remaja & dukungan dari guru BK dan Puskesmas.",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#fcfaf6",
-  "theme_color": "#1f766f",
+  "background_color": "#f6f7ed",
+  "theme_color": "#001f3f",
   "lang": "id",
   "icons": [
     { "src": "/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }

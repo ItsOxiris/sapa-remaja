@@ -13,7 +13,7 @@ const TABS = [
   ["staf", "Pengguna & Peran"],
   ["persetujuan", "Persetujuan"],
   ["kontak", "Kontak Dukungan"],
-  ["demo", "Demo: Wali"],
+  ["demo", "Konfirmasi Wali"],
   ["audit", "Audit Log"],
   ["retensi", "Retensi"],
 ] as const;
@@ -59,7 +59,7 @@ function Overview() {
   return (
     <Section title="Ringkasan operasional" sub="Angka agregat saja. Kelompok kecil (<5) disembunyikan. Tidak ada peringkat sekolah atau siswa.">
       <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
-        <Kpi label="Check-in sintetis" value={m.data.synthetic_checkins} />
+        <Kpi label="Check-in tercatat" value={m.data.synthetic_checkins} />
         <Kpi label="Permintaan dukungan" value={m.data.referrals} />
         <Kpi label="Akses AI yang diblokir gerbang" value={m.data.gated_ai_attempts_blocked} />
         <Kpi label="Flag aktif" value={`${on}/${f.data.length}`} />
@@ -146,7 +146,7 @@ function Orgs() {
   }
   const nameOf = (id: string | null) => data?.find((o: AdminOrg) => o.id === id)?.name ?? "—";
   return (
-    <Section title="Organisasi" sub="Sekolah mitra dan Puskesmas (wilayah kerja). Hanya konfigurasi DEMO; nama mitra nyata belum ditetapkan.">
+    <Section title="Organisasi" sub="Sekolah mitra dan Puskesmas beserta wilayah kerjanya.">
       {error && <ErrorBox message={error} />}
       <Card className="p-0">
         <table className="w-full text-left text-sm">
@@ -157,7 +157,7 @@ function Orgs() {
         </table>
       </Card>
       <Card>
-        <p className="font-semibold">Tambah organisasi demo</p>
+        <p className="font-semibold">Tambah organisasi</p>
         <div className="mt-2 grid gap-2 sm:grid-cols-4">
           <input aria-label="Nama" placeholder="Nama" value={name} onChange={(e) => setName(e.target.value)} className="rounded-lg border border-sand-300 p-2 text-sm sm:col-span-2" />
           <select aria-label="Jenis" value={kind} onChange={(e) => setKind(e.target.value as "school" | "puskesmas")} className="rounded-lg border border-sand-300 p-2 text-sm"><option value="school">Sekolah</option><option value="puskesmas">Puskesmas</option></select>
@@ -204,7 +204,7 @@ function StaffTab() {
         </table>
       </Card>
       <Card>
-        <p className="font-semibold">Undang petugas demo</p>
+        <p className="font-semibold">Undang petugas</p>
         <div className="mt-2 grid gap-2 sm:grid-cols-4">
           <input aria-label="Handle" placeholder="handle (a-z, 0-9, _)" value={f.handle} onChange={(e) => setF({ ...f, handle: e.target.value })} className="rounded-lg border border-sand-300 p-2 text-sm" />
           <input aria-label="Nama" placeholder="Nama tampilan" value={f.display_name} onChange={(e) => setF({ ...f, display_name: e.target.value })} className="rounded-lg border border-sand-300 p-2 text-sm" />
@@ -279,7 +279,7 @@ function Contacts() {
 function GuardianDemo() {
   const { data, error, load } = useLoad(api.demoAdolescents);
   return (
-    <Section title="Demo: status persetujuan wali" sub="Pengganti sementara untuk alur verifikasi wali yang belum disahkan (PP 17/2025 Pasal 9). Hanya untuk akun sintetis di bawah 18. Tidak menampilkan data kesejahteraan.">
+    <Section title="Konfirmasi wali" sub="Catat hasil verifikasi orang tua/wali yang dilakukan sekolah untuk pengguna di bawah 18 tahun (PP 17/2025 Pasal 9). Tidak menampilkan data kesejahteraan.">
       {error && <ErrorBox message={error} />}
       <ul className="space-y-2">
         {data?.filter((u) => u.age_band !== "18-19").map((u) => (
@@ -338,18 +338,18 @@ function Audit() {
 
 function Retention() {
   const rows = [
-    ["Check-in", "BELUM DITETAPKAN", "Dihapus saat pengguna menghapus akun"],
-    ["Jurnal & saran tema", "BELUM DITETAPKAN", "Dihapus saat pengguna menghapus akun; saran tema dihapus saat persetujuan NLP ditarik"],
-    ["Paket rujukan (sudah dibuka layanan)", "Mengikuti kebijakan mitra (BELUM DITETAPKAN)", "Dilepas dari akun saat akun dihapus"],
-    ["Catatan persetujuan", "Mengikuti ketentuan hukum (BELUM DITETAPKAN)", "Disimpan sebagai bukti"],
-    ["Audit log", "BELUM DITETAPKAN", "Tidak berisi data sensitif"],
-    ["Foto / data wajah", "Tidak disimpan sama sekali", "Fitur nonaktif"],
+    ["Check-in", "Menunggu kebijakan mitra", "Dihapus saat pengguna menghapus akun"],
+    ["Jurnal & saran tema", "Menunggu kebijakan mitra", "Dihapus saat pengguna menghapus akun; saran tema dihapus saat persetujuan NLP ditarik"],
+    ["Paket rujukan (sudah dibuka layanan)", "Mengikuti kebijakan mitra", "Dilepas dari akun saat akun dihapus"],
+    ["Catatan persetujuan", "Mengikuti ketentuan hukum", "Disimpan sebagai bukti"],
+    ["Audit log", "Menunggu kebijakan mitra", "Tidak berisi data sensitif"],
+    ["Foto / data wajah", "Tidak disimpan sama sekali", "Fitur foto belum tersedia"],
   ];
   return (
-    <Section title="Konfigurasi retensi" sub="Prototipe: jangka waktu retensi menunggu keputusan konsultan hukum dan mitra (PRD Open Decision #9).">
+    <Section title="Konfigurasi retensi" sub="Jangka waktu retensi ditetapkan bersama mitra dan konsultan hukum.">
       <Card className="p-0">
         <table className="w-full text-left text-sm">
-          <thead className="bg-sand-100 text-xs uppercase text-ink-500"><tr><th className="p-3">Data</th><th className="p-3">Periode</th><th className="p-3">Perilaku prototipe</th></tr></thead>
+          <thead className="bg-sand-100 text-xs uppercase text-ink-500"><tr><th className="p-3">Data</th><th className="p-3">Periode</th><th className="p-3">Perilaku sistem</th></tr></thead>
           <tbody className="divide-y divide-sand-200">{rows.map((r) => <tr key={r[0]}>{r.map((c, i) => <td key={i} className={`p-3 ${i ? "text-ink-500" : "font-semibold"}`}>{c}</td>)}</tr>)}</tbody>
         </table>
       </Card>

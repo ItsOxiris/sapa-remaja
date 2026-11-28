@@ -64,7 +64,7 @@ export default function StaffInbox() {
               {rows.map((r) => (
                 <tr key={r.id}>
                   <td className="px-4 py-3 font-semibold">
-                    {r.requester_label} {r.is_synthetic && <Badge tone="sun">DEMO</Badge>}
+                    {r.requester_label}
                   </td>
                   <td className="px-4 py-3 text-ink-500">{fmtDateTime(r.created_at)}</td>
                   <td className="px-4 py-3 text-ink-500">{r.item_count}</td>

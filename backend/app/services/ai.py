@@ -16,9 +16,9 @@ from ..models import CheckIn, JournalEntry, JournalThemeSuggestion, ModelRun, Pa
 _executor = ThreadPoolExecutor(max_workers=2)
 
 BLOCK_TEXT = {
-    "under18_legal_gate": ("Refleksi pola otomatis dinonaktifkan untuk akun di bawah 18 tahun sampai ada kajian "
-                           "hukum PP 17/2025 Pasal 19, DPIA, dan persetujuan resmi. Riwayatmu tetap bisa kamu "
-                           "lihat secara kronologis."),
+    "under18_legal_gate": ("Refleksi pola otomatis tidak tersedia untuk pengguna di bawah 18 tahun, sesuai PP 17/2025 "
+                           "tentang perlindungan anak di ruang digital. Riwayatmu tetap bisa kamu lihat secara "
+                           "kronologis kapan saja."),
     "consent_required": "Fitur ini membutuhkan persetujuanmu. Kamu bisa mengaturnya di Privasi & Persetujuan.",
     "model_disabled": "Fitur analisis otomatis belum diaktifkan untuk akun ini.",
     "not_applicable": "Tidak tersedia untuk peran ini.",

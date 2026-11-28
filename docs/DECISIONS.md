@@ -17,6 +17,10 @@
 | D13 | Staff see the requester's **display name + age band** in referrals. | Fully anonymous referrals | The service needs to contact the person. This is disclosed on the review screen. Pending partner policy (Open Decision #8). |
 | D14 | Next.js `cacheComponents` disabled; private pages are client-rendered. | Server components with caching | Avoids any server-side caching of per-user data. |
 | D15 | Port **3100** for the web app. | 3000 | Port 3000 is used by another local project on the development machine. |
+| D17 | **Visible "DEMO / synthetic" labels removed from the UI** at the team's request (pitch video should look like the real product). Every record is still flagged `is_synthetic` in the database and API, demo login still requires `SAPA_DEMO_MODE=true`, and `test_18` checks both. | Keep the labels (PRD FR-002) | **Deviation from PRD FR-002.** Restore the labels, or keep the system offline, before any real-person testing. The video narration must still say that this is a prototype using synthetic data. |
+| D18 | **One check-in per local (WIB) day.** A second check-in returns 409 `already_checked_in_today`, and the UI offers to edit today's entry instead. | Unlimited check-ins | Keeps the baseline clean, with one point per day. The copy avoids streak or pressure wording. |
+| D19 | **One open referral per recipient.** A duplicate returns 409 `open_referral_exists`, and the UI links to the existing request. | Allow duplicates | Prevents accidental double submissions and duplicated staff workload. The user can cancel the open request and send a new one. |
+| D20 | **Visual style based on the MP076 palette** (Praxeti White, lime, Midnight navy, Mantis, green, Nuit Blanche). Contrast pairs were checked against WCAG AA. | Earlier teal/sand palette | Lime is used only for accents and highlights, never as a status colour. |
 | D16 | **No real partner contacts, hotline numbers or SLAs.** The team's proposed Healing119.id crisis route is recorded here only, pending partner verification. | Show it in the UI | AGENTS §2 forbids unverified contacts in the UI. |
 
 ## Open decisions (from PRD §19), still unresolved

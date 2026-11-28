@@ -46,10 +46,10 @@ Open **http://localhost:3100** → *Masuk ke demo* → pick an account.
 
 | Account | Who | What it demonstrates |
 |---|---|---|
-| `siswa18` | Raka, 18–19, Sekolah Mitra A | Full consent; 10 weeks of check-ins with a recent drop in sleep/energy/mood → **simulated** reflection |
-| `siswa16` | Nadia, 15–16 | Guardian confirmed; AI reflection **blocked by the under-18 legal gate** |
-| `siswa17` | Dimas, 17 | Guardian confirmation **pending** → recording blocked (Art. 9 pathway) |
-| `siswa19` | Sari, 18–19, Sekolah Mitra B | Little history → no trend is fabricated |
+| `siswa18` | Raka Pratama, 18–19, SMA Mitra 1 | Full consent; 10 weeks of check-ins with a recent drop in sleep/energy/mood → **simulated** reflection |
+| `siswa16` | Nadia Putri, 15–16 | Guardian confirmed; AI reflection **blocked by the under-18 legal gate** |
+| `siswa17` | Dimas Aditya, 17 | Guardian confirmation **pending** → recording blocked (Art. 9 pathway) |
+| `siswa19` | Sari Lestari, 18–19, SMA Mitra 2 | Little history → no trend is fabricated |
 | `konselor_a` / `konselor_b` | School counsellors | See only their own school's referrals |
 | `pkpr` | Puskesmas PKPR team | Sees only PKPR referrals from schools in its catchment |
 | `admin` | Project operator | Flags, orgs, staff, consent versions, contacts, audit — **no journal access** |
@@ -91,3 +91,11 @@ docs/               architecture, decisions, model cards, security & privacy, re
 - [docs/SECURITY_PRIVACY.md](docs/SECURITY_PRIVACY.md) — threat model, data map, retention
 - [docs/RELEASE_GATES.md](docs/RELEASE_GATES.md) — feature-flag matrix, blockers, approvals still needed
 - [AGENTS.md](AGENTS.md) · [docs/PRD.md](docs/PRD.md) · [docs/MASTER_PROMPT.md](docs/MASTER_PROMPT.md) — source specifications
+
+## Rules worth showing in the demo
+
+- **One check-in per day (WIB).** After checking in, the app offers *"Ubah jawaban hari ini"* instead of a new check-in (server returns 409 otherwise).
+- **One open support request per recipient.** The support page links to the open request's status instead of letting the user send a duplicate.
+- Before recording, reset the data with `python -m app.seed --reset` (from `backend/`) so Raka has a fresh day.
+
+> The UI intentionally shows no "DEMO" labels (team decision, see `docs/DECISIONS.md` D17). All data is still synthetic and flagged `is_synthetic` in the database.
