@@ -8,10 +8,10 @@ import { SessionProvider, useSession } from "@/lib/session";
 
 const NAV = [
   { href: "/beranda", label: "Beranda", icon: "home" },
-  { href: "/jurnal", label: "Jurnal", icon: "book" },
+  { href: "/jelajahi", label: "Jelajahi", icon: "sparkle" },
   { href: "/check-in", label: "Check-in", icon: "plus", primary: true },
-  { href: "/riwayat", label: "Riwayat", icon: "clock" },
-  { href: "/dukungan", label: "Dukungan", icon: "heart" },
+  { href: "/jurnal", label: "Jurnal", icon: "book" },
+  { href: "/riwayat", label: "Perjalanan", icon: "chart" },
 ] as const;
 
 function AccountMenu() {
@@ -46,23 +46,24 @@ function AccountMenu() {
 function Shell({ children }: { children: ReactNode }) {
   const path = usePathname();
   return (
-    <div className="min-h-screen bg-[#f7f5f0] pb-24 text-[#20283b] md:pb-12">
-      <header className="sticky top-0 z-20 border-b border-[#dedbd4] bg-[#f7f5f0]/95 backdrop-blur-md">
+    <div className="sapa-premium-shell">
+      <header className="sticky top-0 z-20 border-b border-white/60 bg-[#f8f6ff]/85 backdrop-blur-md">
         <div className="sapa-editorial flex items-center justify-between py-3.5">
           <Link href="/beranda" aria-label="Beranda" className="rounded-xl"><Logo className="text-xl" /></Link>
           <div className="flex items-center gap-3">
             <Link href="/bantuan" className="inline-flex h-11 items-center gap-2 rounded-md border border-[#dedbd4] bg-transparent px-4 text-sm font-semibold text-[#4f5870] transition hover:border-[#a99ae0] hover:bg-white">
               <Icon name="lifebuoy" size={18} /><span className="hidden sm:inline">Bantuan</span>
             </Link>
+            <Link href="/dukungan" aria-label="Dukungan" className="flex h-11 items-center gap-2 rounded-full bg-white/80 px-3 text-sm font-semibold text-sea-900"><Icon name="heart" size={18}/><span className="hidden sm:inline">Dukungan</span></Link>
             <AccountMenu />
           </div>
         </div>
       </header>
       <main id="main" className="sapa-editorial pt-8 md:pt-12">{children}</main>
       <nav aria-label="Navigasi utama" className="fixed inset-x-0 bottom-0 z-20 px-3 pb-[max(env(safe-area-inset-bottom),8px)] md:bottom-5 md:px-6 md:pb-0">
-        <ul className="mx-auto grid max-w-xl grid-cols-5 items-end border border-[#dedbd4] bg-[#fbfaf7]/95 p-1.5 shadow-[0_8px_28px_-18px_rgba(32,40,59,.3)] backdrop-blur-xl md:max-w-2xl">
+        <ul className="mx-auto grid max-w-xl grid-cols-5 items-end rounded-[32px] border border-white/90 bg-white/90 p-2 shadow-[0_12px_44px_-12px_rgba(50,37,100,.3)] backdrop-blur-xl md:max-w-2xl">
           {NAV.map((n) => {
-            const active = path === n.href || path.startsWith(n.href + "/");
+            const active = path === n.href || path.startsWith(n.href + "/") || (n.href === "/riwayat" && path === "/refleksi");
             if ("primary" in n) return <li key={n.href} className="flex justify-center">
               <Link href={n.href} aria-current={active ? "page" : undefined} className="group -mt-7 flex flex-col items-center gap-1 pb-0.5 text-[11px] font-bold text-ink-900">
                 <span className={`flex h-14 w-14 items-center justify-center rounded-[20px] text-white shadow-lg shadow-sea-600/25 ring-[5px] ring-white transition duration-200 group-hover:-translate-y-1 group-active:scale-95 ${active ? "bg-ink-900" : "bg-sapa"}`}><Icon name="plus" size={28} /></span>{n.label}
