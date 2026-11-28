@@ -13,7 +13,7 @@ SAPA Remaja AI helps adolescents (15–19) reflect on changes in their **own** s
 | Frontend | Next.js 16 (App Router, TypeScript), Tailwind CSS 4, installable PWA (static-only service worker) |
 | Backend | Python 3.12, FastAPI, Pydantic v2, SQLAlchemy 2, Alembic |
 | Database | PostgreSQL 17 (Docker) · SQLite for automated tests |
-| AI (sandboxed) | scikit-learn Isolation Forest + robust-deviation check (own baseline only) · mock journal-theme analyzer behind an IndoBERT interface · MediaPipe interface (disabled) |
+| AI | scikit-learn Isolation Forest + robust-deviation check (own baseline only, fitted per user at request time) · keyword journal-theme prototype behind an IndoBERT interface · MediaPipe Face Landmarker **on-device** (landmark overlay + framing only; no emotion inference) |
 
 ## Run locally
 
@@ -61,7 +61,8 @@ Open **http://localhost:3100** → *Masuk ke demo* → pick an account.
 3. **Jurnal** → private by default → optional theme suggestion (labelled *machine-generated · SIMULASI*), accept/reject.
 4. **Dukungan** → pick Guru BK → select one journal entry → review the exact share packet → send.
 5. Sign in as `konselor_a` → the referral shows only the selected items → *Diterima* → status visible to Raka.
-6. `siswa16` → **Refleksi** shows the legal-gate state; `admin` → **Feature Flags** shows under-18 profiling 🔒 locked.
+6. `siswa18` → **Refleksi → Coba refleksi visual**: consent → camera → live 478-point MediaPipe face mesh + framing checks (on-device, nothing uploaded) → user-written reflection saved to the journal.
+7. `siswa16` → **Refleksi** shows the legal-gate state (also for visual reflection); `admin` → **Feature Flags** shows under-18 profiling 🔒 locked.
 
 ## Tests
 

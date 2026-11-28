@@ -2,6 +2,7 @@
 import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
 import { ServiceBlocked } from "@/components/blocked";
+import { Icon } from "@/components/icons";
 import { Badge, Button, Card, Empty, ErrorBox, Loading, MachineLabel, Notice, PageTitle } from "@/components/ui";
 import { api } from "@/lib/api";
 import { BLOCK_REASON, fmtDateTime } from "@/lib/copy";
@@ -28,12 +29,12 @@ function ThemeBlock({ entry, nlpState, onChange }: { entry: JournalEntry; nlpSta
   }
 
   return (
-    <div className="mt-3 rounded-2xl bg-sand-50 p-3 ring-1 ring-sand-200">
+    <div className="mt-3 border-t border-sand-200 pt-3">
       {entry.themes.length > 0 && (
-        <div className="space-y-2">
+        <div className="mb-2 space-y-2">
           <MachineLabel />
           {entry.themes.map((t) => (
-            <div key={t.id} className={`rounded-xl bg-white p-3 ring-1 ring-sand-200 ${t.status === "rejected" ? "opacity-50" : ""}`}>
+            <div key={t.id} className={`rounded-2xl bg-dusk-100/60 p-3 ${t.status === "rejected" ? "opacity-50" : ""}`}>
               <div className="flex items-center justify-between gap-2">
                 <p className="text-sm font-semibold">Tema: {t.theme_label}</p>
                 {t.status !== "pending" && <Badge tone={t.status === "accepted" ? "sea" : "sand"}>{t.status === "accepted" ? "Kamu terima" : "Kamu tolak"}</Badge>}
@@ -56,11 +57,11 @@ function ThemeBlock({ entry, nlpState, onChange }: { entry: JournalEntry; nlpSta
         </div>
       )}
       {allowed ? (
-        <div className="mt-2 flex flex-wrap items-center gap-2">
-          <Button variant="ghost" className="min-h-9 px-3 text-xs" onClick={analyse} disabled={busy}>
-            {busy ? "Menganalisis…" : entry.themes.length ? "Analisis ulang tema" : "Sarankan tema (opsional)"}
-          </Button>
-        </div>
+        <button onClick={analyse} disabled={busy}
+          className="inline-flex items-center gap-1.5 rounded-full bg-dusk-100 px-3 py-1.5 text-xs font-semibold text-dusk-700 hover:bg-dusk-100/70 disabled:opacity-60">
+          <Icon name="sparkle" size={14} />
+          {busy ? "Menganalisis…" : entry.themes.length ? "Analisis ulang tema" : "Sarankan tema (opsional)"}
+        </button>
       ) : (
         <p className="text-xs text-ink-500">Saran tema otomatis tidak aktif: {BLOCK_REASON[nlpState] ?? nlpState}</p>
       )}
@@ -160,21 +161,20 @@ export default function JurnalPage() {
           <li key={e.id}>
             <Card>
               <div className="flex items-center justify-between gap-2">
-                <p className="text-xs text-ink-500">{fmtDateTime(e.created_at)}</p>
-                <div className="flex gap-1.5">
-                  <Badge>Ditulis olehmu</Badge>
-                  <Badge tone="sea">Pribadi</Badge>
+                <p className="flex items-center gap-1.5 text-xs font-semibold text-ink-500">
+                  <Icon name="lock" size={13} /> {fmtDateTime(e.created_at)}
+                </p>
+                <div className="-mr-2 flex">
+                  <button aria-label="Ubah entri" className="flex h-9 w-9 items-center justify-center rounded-full text-ink-500 hover:bg-sand-100 hover:text-sea-700"
+                    onClick={() => { setEditing(e.id); setDraft(e.content); window.scrollTo({ top: 0, behavior: "smooth" }); }}>
+                    <Icon name="pencil" size={17} />
+                  </button>
+                  <button aria-label="Hapus entri" className="flex h-9 w-9 items-center justify-center rounded-full text-ink-500 hover:bg-sand-100" onClick={() => remove(e.id)}>
+                    <Icon name="trash" size={17} />
+                  </button>
                 </div>
               </div>
-              <p className="mt-2 whitespace-pre-wrap text-sm leading-relaxed">{e.content}</p>
-              <div className="mt-2 flex gap-3 text-xs">
-                <button className="font-semibold text-sea-700 underline" onClick={() => { setEditing(e.id); setDraft(e.content); window.scrollTo({ top: 0 }); }}>
-                  Ubah
-                </button>
-                <button className="font-semibold text-ink-500 underline" onClick={() => remove(e.id)}>
-                  Hapus
-                </button>
-              </div>
+              <p className="mt-2 whitespace-pre-wrap text-[15px] leading-relaxed">{e.content}</p>
               <ThemeBlock entry={e} nlpState={me.capabilities?.journal_nlp ?? "model_disabled"} onChange={load} />
             </Card>
           </li>

@@ -37,6 +37,8 @@ const PATHS: Record<string, string> = {
   home: "M3 11l9-7 9 7v9a1 1 0 01-1 1h-5v-6H9v6H4a1 1 0 01-1-1z",
   send: "M4 12l16-8-6 16-2.5-6.5L4 12z",
   inbox: "M3 13h5l2 3h4l2-3h5M5 5h14l2 8v6H3v-6l2-8z",
+  trash: "M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6",
+  chevron: "M9 6l6 6-6 6",
 };
 
 export function Icon({ name, className, size = 20 }: P & { name: keyof typeof PATHS }) {

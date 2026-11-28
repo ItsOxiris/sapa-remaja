@@ -47,8 +47,7 @@ export default function StaffReferral() {
     <div className="grid gap-5 lg:grid-cols-[1fr_340px]">
       <div className="space-y-4">
         <Link href="/staff" className="text-sm font-semibold text-sea-700">← Kembali ke daftar</Link>
-        <StatusHeader r={r} />
-        <p className="text-sm text-ink-500">Pemohon: <strong className="text-ink-900">{r.requester_label}</strong></p>
+        <StatusHeader r={r} staffView />
         <SharePacket r={r} staffView />
         <Notice tone="sand">
           Anda hanya melihat data yang dipilih remaja. Jurnal lain, riwayat check-in lengkap, dan keluaran AI tidak

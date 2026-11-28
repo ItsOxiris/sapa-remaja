@@ -361,11 +361,11 @@ export default function AdminPage() {
   const { me, logout } = useSession();
   const [tab, setTab] = useState<Tab>("ringkasan");
   return (
-    <div className="flex min-h-[calc(100vh-28px)] flex-col md:flex-row">
-      <aside className="bg-gradient-to-b from-sea-900 to-sea-700 text-white md:w-60 md:shrink-0">
+    <div className="flex min-h-screen flex-col md:flex-row">
+      <aside className="bg-ink-900 text-white md:sticky md:top-0 md:h-screen md:w-64 md:shrink-0">
         <div className="px-5 py-5">
-          <p className="text-lg font-bold">SAPA <span className="font-medium text-sea-200">Admin</span></p>
-          <p className="mt-0.5 text-xs text-sea-200">{me.display_name}</p>
+          <p className="text-lg font-extrabold">SAPA <span className="font-semibold text-sun-500">Admin</span></p>
+          <p className="mt-0.5 text-xs text-white/60">{me.display_name}</p>
         </div>
         <nav aria-label="Menu admin" className="flex gap-1 overflow-x-auto px-3 pb-3 md:flex-col md:overflow-visible">
           {TABS.map(([k, label]) => (
@@ -373,15 +373,15 @@ export default function AdminPage() {
               key={k}
               onClick={() => setTab(k)}
               aria-current={tab === k ? "page" : undefined}
-              className={`whitespace-nowrap rounded-xl px-3 py-2 text-left text-sm font-medium ${tab === k ? "bg-white/15 text-white" : "text-sea-100 hover:bg-white/10"}`}
+              className={`whitespace-nowrap rounded-xl px-3 py-2.5 text-left text-sm font-semibold transition-colors ${tab === k ? "bg-sun-500 text-ink-900" : "text-white/75 hover:bg-white/10 hover:text-white"}`}
             >
               {label}
             </button>
           ))}
-          <button onClick={logout} className="whitespace-nowrap rounded-xl px-3 py-2 text-left text-sm text-sea-200 hover:bg-white/10 md:mt-4">Keluar</button>
+          <button onClick={logout} className="whitespace-nowrap rounded-xl px-3 py-2.5 text-left text-sm text-white/60 hover:bg-white/10 md:mt-4">Keluar</button>
         </nav>
       </aside>
-      <main id="main" className="flex-1 p-5 md:p-8">
+      <main id="main" className="mx-auto w-full max-w-6xl flex-1 p-5 md:p-10">
         {tab === "ringkasan" && <Overview />}
         {tab === "flags" && <Flags />}
         {tab === "org" && <Orgs />}

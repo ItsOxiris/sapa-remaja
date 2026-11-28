@@ -106,43 +106,54 @@ export default function Privasi() {
       {effect && <Notice tone="sand" title="Perubahan tersimpan">{effect}</Notice>}
       {!consents && !error && <Loading />}
 
-      <ul className="space-y-3">
-        {consents?.map((c) => {
-          const canToggle = TOGGLEABLE.includes(c.purpose) && me.capabilities?.service;
-          const granted = c.state === "granted";
-          return (
-            <li key={c.purpose}>
-              <Card className="p-4">
-                <div className="flex items-start justify-between gap-3">
-                  <div>
-                    <p className="font-semibold">{PURPOSE_COPY[c.purpose].title}</p>
-                    <p className="mt-0.5 text-sm text-ink-500">{PURPOSE_COPY[c.purpose].desc}</p>
+      {consents && (
+        <section aria-labelledby="consents-h">
+          <h2 id="consents-h" className="mb-2 px-1 text-xs font-bold uppercase tracking-wider text-ink-500">Persetujuan</h2>
+          <ul className="divide-y divide-sand-200 overflow-hidden rounded-[24px] bg-white shadow-card ring-1 ring-sand-200/70">
+            {consents.map((c) => {
+              const canToggle = TOGGLEABLE.includes(c.purpose) && !!me.capabilities?.service;
+              const granted = c.state === "granted";
+              return (
+                <li key={c.purpose} className="px-4 py-3.5">
+                  <div className="flex items-start gap-3">
+                    <div className="min-w-0 flex-1">
+                      <p className="text-sm font-bold">{PURPOSE_COPY[c.purpose].title}</p>
+                      <p className="mt-0.5 text-xs leading-relaxed text-ink-500">{PURPOSE_COPY[c.purpose].desc}</p>
+                      {c.text && (
+                        <details className="mt-1 text-xs text-ink-500">
+                          <summary className="font-semibold text-sea-700">Baca teks persetujuan (v{c.current_version})</summary>
+                          <p className="mt-1 leading-relaxed">{c.text}</p>
+                        </details>
+                      )}
+                    </div>
+                    {canToggle ? (
+                      <button
+                        role="switch"
+                        aria-checked={granted}
+                        aria-label={PURPOSE_COPY[c.purpose].title}
+                        disabled={busy === c.purpose}
+                        onClick={() => change(c.purpose, !granted)}
+                        className={`relative mt-0.5 h-7 w-12 shrink-0 rounded-full transition-colors duration-200 disabled:opacity-50 ${granted ? "bg-sea-600" : "bg-sand-300"}`}
+                      >
+                        <span className={`absolute top-0.5 h-6 w-6 rounded-full bg-white shadow transition-all duration-200 ${granted ? "left-[22px]" : "left-0.5"}`} />
+                      </button>
+                    ) : (
+                      <Badge tone={granted ? "sea" : "sand"}>{CONSENT_STATE[c.state] ?? c.state}</Badge>
+                    )}
                   </div>
-                  <Badge tone={granted ? "sea" : "sand"}>{CONSENT_STATE[c.state] ?? c.state}</Badge>
-                </div>
-                {c.text && (
-                  <details className="mt-2 text-xs text-ink-500">
-                    <summary className="cursor-pointer">Teks persetujuan v{c.current_version}</summary>
-                    <p className="mt-1 leading-relaxed">{c.text}</p>
-                  </details>
-                )}
-                {canToggle && (
-                  <Button variant={granted ? "quiet" : "secondary"} className="mt-3 min-h-9 px-4 text-xs" disabled={busy === c.purpose} onClick={() => change(c.purpose, !granted)}>
-                    {granted ? "Tarik persetujuan" : "Berikan persetujuan"}
-                  </Button>
-                )}
-              </Card>
-            </li>
-          );
-        })}
-      </ul>
+                </li>
+              );
+            })}
+          </ul>
+        </section>
+      )}
 
       <Card>
         <p className="font-semibold">Datamu</p>
         <p className="mt-1 text-sm text-ink-500">Unduh salinan semua datamu, atau hapus akun beserta isinya.</p>
-        <div className="mt-3 flex flex-wrap gap-2">
-          <Button variant="secondary" onClick={exportData}>Unduh salinan data</Button>
-          <Button variant="quiet" onClick={deleteAll}>Hapus akun & data</Button>
+        <div className="mt-3 grid grid-cols-2 gap-2">
+          <Button variant="secondary" onClick={exportData}>Unduh data</Button>
+          <Button variant="quiet" onClick={deleteAll}>Hapus akun</Button>
         </div>
         <p className="mt-2 text-xs text-ink-500">
           Penghapusan bersifat permanen dan tidak bisa dibatalkan.

@@ -3,7 +3,7 @@ import { Badge, Card } from "./ui";
 import { NOTE_CATEGORIES, STATUS_LABEL, fmtDate, fmtDateTime } from "@/lib/copy";
 import type { Referral } from "@/lib/types";
 
-const ROLE: Record<string, string> = { adolescent: "Kamu / remaja", counsellor: "Guru BK", pkpr: "Tim PKPR" };
+const ROLE: Record<string, string> = { adolescent: "Remaja", counsellor: "Guru BK", pkpr: "Tim PKPR" };
 
 export function SharePacket({ r, staffView = false }: { r: Referral; staffView?: boolean }) {
   return (
@@ -60,14 +60,14 @@ export function StatusHistory({ r }: { r: Referral }) {
   );
 }
 
-export function StatusHeader({ r }: { r: Referral }) {
+export function StatusHeader({ r, staffView = false }: { r: Referral; staffView?: boolean }) {
   return (
-    <div>
-      <div className="flex flex-wrap gap-1.5">
-        <Badge tone="sea">{r.status_label}</Badge>
-      </div>
-      <h1 className="mt-2 text-2xl font-bold tracking-tight">{r.target_org_name}</h1>
-      <p className="mt-1 text-sm text-ink-700">{r.status_explanation}</p>
+    <div className="pt-1">
+      <Badge tone="sea">{r.status_label}</Badge>
+      <h1 className="mt-2.5 text-[26px] font-extrabold leading-tight tracking-tight">{staffView ? r.requester_label : r.target_org_name}</h1>
+      <p className="mt-1 text-sm text-ink-500">
+        {staffView ? `Permintaan dukungan ke ${r.target_org_name}` : r.status_explanation}
+      </p>
     </div>
   );
 }
