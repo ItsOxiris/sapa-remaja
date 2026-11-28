@@ -6,7 +6,7 @@ import { ServiceBlocked } from "@/components/blocked";
 import { DOMAIN_ICON, DOMAIN_TINT, Icon } from "@/components/icons";
 import { Button, Card, ErrorBox, Loading, Notice } from "@/components/ui";
 import { api, ApiError } from "@/lib/api";
-import { DOMAIN_COPY, SCALE, fmtDateTime } from "@/lib/copy";
+import { DOMAIN_COPY, SCALE, fmtDateTime, todayNotePrompt } from "@/lib/copy";
 import { useSession } from "@/lib/session";
 import { DOMAINS, type CheckIn, type CheckInValues, type Domain } from "@/lib/types";
 
@@ -204,7 +204,11 @@ export default function CheckInPage() {
             <label htmlFor="note" className="mt-4 block text-xl font-bold">
               Ada yang ingin kamu tambahkan? <span className="text-base font-normal text-ink-500">(opsional)</span>
             </label>
-            <p className="mt-1 text-sm text-ink-500">Misalnya “minggu ujian”. Catatan ini hanya untukmu.</p>
+            <p className="mt-3 rounded-2xl bg-sun-100 px-4 py-3 text-sm text-sun-800">
+              <span className="block text-[11px] font-bold uppercase tracking-wider opacity-80">Pemantik hari ini</span>
+              {todayNotePrompt()}
+            </p>
+            <p className="mt-2 text-xs text-ink-500">Boleh dijawab, boleh menulis hal lain. Catatan ini hanya untukmu.</p>
             <textarea id="note" value={note} onChange={(e) => setNote(e.target.value)} maxLength={1000} rows={4}
               className="mt-3 w-full rounded-2xl border border-sand-300 bg-sand-50 p-3 text-sm" />
           </div>

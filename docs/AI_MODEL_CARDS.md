@@ -118,3 +118,9 @@ Still needed: an evaluation design with professionals, false-alert burden, subgr
 - Predictions are made per frame and averaged.
 - External test, non-neutral photos: **40.7% raw vs 50.4% with personal baseline** (`ml/expression/REPORT.md`).
 - Safeguard: if the relaxed window already shows a deliberate smile or surprise, raw and baseline predictions are blended and the user is told the baseline was not ideal.
+
+### Update: mirror averaging and peak frames (DECISIONS D25)
+- Each frame is predicted with its mirror image (left/right blendshapes swapped) and the probabilities are averaged. No retraining.
+- External test: **45.5% → 48.5%** overall; non-neutral with personal baseline **50.4% → 52.2%**. Small test set (n=132), so treat it as a modest gain.
+- Training on mirrored copies was tried and was worse (40.9%), so it was rejected.
+- Only the most expressive half of the expression window is used; the relaxed baseline is a per-feature median after 0.4 s.

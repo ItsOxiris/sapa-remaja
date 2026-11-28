@@ -11,6 +11,7 @@
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Icon } from "@/components/icons";
+import { Radar } from "@/components/radar";
 import { Button, Card, ErrorBox, Notice, PageTitle } from "@/components/ui";
 import { api } from "@/lib/api";
 import { BLOCK_REASON } from "@/lib/copy";
@@ -31,11 +32,25 @@ type Checks = { face: boolean; centered: boolean; distance: "ok" | "far" | "near
 type Phase = "intro" | "loading" | "live" | "relax" | "express" | "analyzing" | "result" | "saved";
 const RELAX_MS = 2000;
 const EXPRESS_MS = 3000;
+const RELAX_SETTLE_MS = 400;
+// Radar axis order: positive/neutral at the top, then around the circle.
+const RADAR_ORDER = ["happy", "surprise", "fear", "sad", "disgust", "angry", "neutral"];
+const ANALYZE_MS = 2200;
+
+/** Per-feature median: one blink or twitch in the relaxed window does not shift the baseline. */
+function median(frames: Blendshapes[]): Blendshapes {
+  const out: Blendshapes = {};
+  for (const k of Object.keys(frames[0] ?? {})) {
+    const v = frames.map((f) => f[k] ?? 0).sort((a, b) => a - b);
+    out[k] = v[Math.floor(v.length / 2)];
+  }
+  return out;
+}
 
 interface Session {
   stage: "relax" | "express";
   stageStart: number;
-  relax: { sums: Blendshapes; n: number };
+  relax: Blendshapes[];
   frames: Blendshapes[];
 }
 
@@ -162,12 +177,10 @@ export default function RefleksiVisual() {
             draw.drawConnectors(lm, part, { color: "#74C365", lineWidth: 2.2 });
           const cats: { categoryName: string; score: number }[] | undefined = res.faceBlendshapes?.[0]?.categories;
           if (sess && cats) {
-            if (sess.stage === "relax") {
-              for (const c of cats) sess.relax.sums[c.categoryName] = (sess.relax.sums[c.categoryName] ?? 0) + c.score;
-              sess.relax.n++;
-            } else {
-              sess.frames.push(Object.fromEntries(cats.map((c) => [c.categoryName, c.score])));
-            }
+            const frame: Blendshapes = Object.fromEntries(cats.map((c) => [c.categoryName, c.score]));
+            if (sess.stage === "express") sess.frames.push(frame);
+            // Skip the first moment of the relax step: people are still settling after pressing the button.
+            else if (now - sess.stageStart > RELAX_SETTLE_MS) sess.relax.push(frame);
           }
         }
         if (sess) {
@@ -211,20 +224,19 @@ export default function RefleksiVisual() {
 
   function begin() {
     setError(null);
-    sessRef.current = { stage: "relax", stageStart: performance.now(), relax: { sums: {}, n: 0 }, frames: [] };
+    sessRef.current = { stage: "relax", stageStart: performance.now(), relax: [], frames: [] };
     setProgress(0);
     setPhase("relax");
   }
 
   function finish(sess: Session) {
     sessRef.current = null;
-    if (sess.relax.n < 8 || sess.frames.length < 10) {
+    if (sess.relax.length < 8 || sess.frames.length < 10) {
       setPhase("live");
       setError("Wajahmu belum terlihat jelas selama pengamatan. Atur posisi dan cahaya, lalu coba lagi.");
       return;
     }
-    const relaxed: Blendshapes = {};
-    for (const [k, v] of Object.entries(sess.relax.sums)) relaxed[k] = v / sess.relax.n;
+    const relaxed = median(sess.relax);
     const model = modelRef.current;
     // Mean of the expression window (raw), shifted to the user's own baseline for the movement description.
     const mean: Blendshapes = {};
@@ -241,13 +253,20 @@ export default function RefleksiVisual() {
     const fp = model ? predictFrames(model, sess.frames, relaxed) : null;
     setPred(fp?.predictions ?? null);
     setBaselineWarn(!!fp?.baselineExpressive);
-    setAcc(model ? { all: model.metrics.external_accuracy, base: model.metrics.external_nonneutral_accuracy_personal_baseline } : null);
+    setAcc(
+      model
+        ? {
+            all: model.metrics.external_accuracy_mirror ?? model.metrics.external_accuracy,
+            base: model.metrics.external_nonneutral_accuracy_personal_baseline_mirror ?? model.metrics.external_nonneutral_accuracy_personal_baseline,
+          }
+        : null,
+    );
     setVerdict(null);
     setFeeling(null);
     setOwn("");
     setText("");
     setPhase("analyzing");
-    window.setTimeout(() => setPhase("result"), 1400);
+    window.setTimeout(() => setPhase("result"), ANALYZE_MS);
   }
 
   async function save() {
@@ -346,14 +365,29 @@ export default function RefleksiVisual() {
     return (
       <div className="space-y-4">
         {header}
-        <section className="flex flex-col items-center rounded-[28px] bg-ink-900 px-6 py-10 text-center text-white shadow-lift" role="status" aria-live="polite">
-          <div className="soft-pulse relative h-40 w-32 overflow-hidden rounded-3xl bg-white/5">
+        {/* Same box, same place as the camera view: the camera fades out, the face mesh stays and gets scanned. */}
+        <div className="relative overflow-hidden rounded-[28px] bg-ink-900 shadow-lift" role="status" aria-live="polite">
+          <div className="relative aspect-[3/4] w-full sm:aspect-[4/3]">
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            {meshSnap && <img src={meshSnap} alt="" className="h-full w-full -scale-x-100 object-cover" />}
+            {meshSnap && <img src={meshSnap} alt="" className="absolute inset-0 h-full w-full -scale-x-100 object-cover" />}
+            <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_center,transparent_40%,rgba(0,31,63,0.85))]" aria-hidden />
+            <div className="scan-line pointer-events-none absolute inset-x-0 top-0 h-[10%]" aria-hidden>
+              <div className="h-full w-full bg-gradient-to-b from-transparent to-sun-500/35" />
+              <div className="h-0.5 w-full bg-sun-500 shadow-[0_0_16px_4px_rgba(158,221,184,0.7)]" />
+            </div>
+            <div className="absolute inset-x-4 bottom-4 rounded-2xl bg-ink-900/85 p-4 text-white backdrop-blur">
+              <p className="text-sm font-bold">Menganalisis ekspresimu…</p>
+              <ul className="mt-2 space-y-1.5 text-xs">
+                {["Patokan dari wajah santaimu", "52 gerakan wajah dibaca", "Dicocokkan dengan model ekspresi"].map((t, i) => (
+                  <li key={t} className="tick-in flex items-center gap-2" style={{ animationDelay: `${0.3 + i * 0.6}s` }}>
+                    <span className="flex h-4 w-4 items-center justify-center rounded-full bg-sun-500 text-ink-900"><Icon name="check" size={11} /></span>
+                    {t}
+                  </li>
+                ))}
+              </ul>
+            </div>
           </div>
-          <p className="mt-5 text-lg font-bold">Membaca 52 gerakan wajah…</p>
-          <p className="mt-1 text-sm text-white/60">Dibandingkan dengan wajah santaimu sendiri</p>
-        </section>
+        </div>
       </div>
     );
   }
@@ -390,16 +424,17 @@ export default function RefleksiVisual() {
             </div>
           </div>
           {pred && (
-            <div className="relative space-y-2 px-5 pb-5">
-              {pred.slice(0, 3).map((p, i) => (
-                <div key={p.key} className="flex items-center gap-3 text-xs">
-                  <span className="w-[68px] capitalize text-white/85">{p.label}</span>
-                  <span className="h-2 flex-1 overflow-hidden rounded-full bg-white/10">
-                    <span className={`bar-grow block h-2 rounded-full ${i === 0 ? "bg-sun-500" : "bg-white/40"}`} style={{ width: `${Math.max(2, Math.round(p.p * 100))}%`, animationDelay: `${0.15 + i * 0.1}s` }} />
-                  </span>
-                  <span className="w-9 text-right font-semibold tabular-nums text-white/85">{Math.round(p.p * 100)}%</span>
-                </div>
-              ))}
+            <div className="relative mx-auto max-w-[320px] px-6 pb-5 pt-2">
+              <Radar
+                title={`Kemiripan ekspresi: ${pred.map((p) => `${p.label} ${Math.round(p.p * 100)}%`).join(", ")}`}
+                highlight={confident ? top!.key : undefined}
+                // Fixed axis order so every result has the same layout. Square-root scale (exact % in the labels)
+                // so small resemblances stay visible next to a dominant one.
+                axes={RADAR_ORDER.map((k) => {
+                  const p = pred.find((x) => x.key === k)!;
+                  return { key: k, label: p.label, value: Math.sqrt(p.p / Math.max(0.5, pred[0].p)), display: `${Math.round(p.p * 100)}%` };
+                })}
+              />
             </div>
           )}
           {baselineWarn && (

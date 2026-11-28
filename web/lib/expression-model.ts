@@ -23,6 +23,8 @@ export interface ExpressionModel {
     train_n: number;
     external_nonneutral_accuracy_raw?: number;
     external_nonneutral_accuracy_personal_baseline?: number;
+    external_accuracy_mirror?: number;
+    external_nonneutral_accuracy_personal_baseline_mirror?: number;
   };
   /** Mean blendshapes of the training set's neutral faces. */
   neutral_reference?: number[];
@@ -54,6 +56,35 @@ function average(lists: Prediction[][]): Prediction[] {
   return [...acc.values()].sort((a, b) => b.p - a.p);
 }
 
+/** The same face mirrored: every Left blendshape swapped with its Right partner. */
+export function mirror(bs: Blendshapes): Blendshapes {
+  const out: Blendshapes = {};
+  for (const [k, v] of Object.entries(bs)) out[k.replace("Left", "#").replace("Right", "Left").replace("#", "Right")] = v;
+  return out;
+}
+
+/**
+ * Predict the face and its mirror image and average them (test-time mirror averaging).
+ * External test: 45.5% -> 48.5% overall, 50.4% -> 52.2% non-neutral with the personal baseline (REPORT.md).
+ */
+export function predictMirrored(model: ExpressionModel, bs: Blendshapes): Prediction[] {
+  return average([predict(model, bs), predict(model, mirror(bs))]);
+}
+
+/** How far a frame moved away from the relaxed face (sum of absolute blendshape changes). */
+function movement(frame: Blendshapes, relaxed: Blendshapes): number {
+  let d = 0;
+  for (const [k, v] of Object.entries(frame)) if (k !== "_neutral") d += Math.abs(v - (relaxed[k] ?? 0));
+  return d;
+}
+
+/** Keep the most expressive part of the window: people need a moment to react, and expressions peak then fade. */
+export function peakFrames(frames: Blendshapes[], relaxed: Blendshapes, keep = 0.5): Blendshapes[] {
+  if (frames.length < 6) return frames;
+  const ranked = frames.map((f) => ({ f, d: movement(f, relaxed) })).sort((a, b) => b.d - a.d);
+  return ranked.slice(0, Math.max(3, Math.round(frames.length * keep))).map((r) => r.f);
+}
+
 export interface FramePrediction {
   predictions: Prediction[];
   /** true when the "relaxed" window itself already looked expressive, so the baseline is unreliable. */
@@ -61,18 +92,18 @@ export interface FramePrediction {
 }
 
 /**
- * Predict per frame against the user's own relaxed face and average the probabilities.
+ * Predict the most expressive frames against the user's own relaxed face (mirror-averaged) and average them.
  * Safeguard: if the relaxed window itself already shows a deliberate expression (the user was smiling or
  * surprised from the start), subtracting it would erase that expression, so we blend raw and baseline predictions.
  */
 export function predictFrames(model: ExpressionModel, frames: Blendshapes[], relaxed: Blendshapes): FramePrediction {
-  const relaxedTop = predict(model, relaxed)[0];
+  const relaxedTop = predictMirrored(model, relaxed)[0];
   // Only deliberate expressions count (smiling / surprised at the camera). A resting face that merely LOOKS
   // sad or tense is exactly what the personal baseline should correct, so it must not trigger the fallback.
   const baselineExpressive = (relaxedTop.key === "happy" || relaxedTop.key === "surprise") && relaxedTop.p >= 0.5;
-  const perFrame = frames.map((f) => {
-    const base = predict(model, adjustToBaseline(model, f, relaxed));
-    return baselineExpressive ? average([base, predict(model, f)]) : base;
+  const perFrame = peakFrames(frames, relaxed).map((f) => {
+    const base = predictMirrored(model, adjustToBaseline(model, f, relaxed));
+    return baselineExpressive ? average([base, predictMirrored(model, f)]) : base;
   });
   return { predictions: average(perFrame), baselineExpressive };
 }

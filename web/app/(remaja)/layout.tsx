@@ -8,8 +8,9 @@ import { SessionProvider, useSession } from "@/lib/session";
 
 const NAV = [
   { href: "/beranda", label: "Beranda", icon: "home" },
-  { href: "/check-in", label: "Check-in", icon: "plus" },
   { href: "/jurnal", label: "Jurnal", icon: "book" },
+  // Main action in the middle, like a "new post" button.
+  { href: "/check-in", label: "Check-in", icon: "plus", primary: true },
   { href: "/riwayat", label: "Riwayat", icon: "clock" },
   { href: "/dukungan", label: "Dukungan", icon: "heart" },
 ] as const;
@@ -86,9 +87,28 @@ function Shell({ children }: { children: ReactNode }) {
         {children}
       </main>
       <nav aria-label="Navigasi utama" className="fixed inset-x-0 bottom-0 z-20 px-3 pb-[max(env(safe-area-inset-bottom),12px)]">
-        <ul className="mx-auto grid max-w-md grid-cols-5 rounded-3xl bg-white/95 p-1.5 shadow-lg shadow-ink-900/10 ring-1 ring-sand-200 backdrop-blur">
+        <ul className="mx-auto grid max-w-md grid-cols-5 items-end rounded-3xl bg-white/95 p-1.5 shadow-lg shadow-ink-900/10 ring-1 ring-sand-200 backdrop-blur">
           {NAV.map((n) => {
             const active = path === n.href || path.startsWith(n.href + "/");
+            if ("primary" in n)
+              return (
+                <li key={n.href} className="flex justify-center">
+                  <Link
+                    href={n.href}
+                    aria-current={active ? "page" : undefined}
+                    className="group -mt-8 flex flex-col items-center gap-1 pb-1 text-[11px] font-semibold text-ink-900"
+                  >
+                    <span
+                      className={`flex h-14 w-14 items-center justify-center rounded-[20px] text-white shadow-lg shadow-sea-600/35 ring-4 ring-sand-50 transition-transform duration-200 group-hover:-translate-y-0.5 group-active:scale-95 ${
+                        active ? "bg-ink-900" : "bg-sea-600"
+                      }`}
+                    >
+                      <Icon name="plus" size={28} />
+                    </span>
+                    {n.label}
+                  </Link>
+                </li>
+              );
             return (
               <li key={n.href}>
                 <Link

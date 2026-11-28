@@ -34,16 +34,28 @@ test("baseline safeguard keeps an expression that was already present in the rel
   const m = {
     ...model,
     classes: ["neutral", "happy"], labels_id: ["netral", "senang"],
-    layers: [{ W: [[0, 4], [0, 0]], b: [1, 0], activation: "softmax" }],
+    // Left/right pair, as in the real 52-blendshape model, so mirror averaging is meaningful.
+    features: ["mouthSmileLeft", "mouthSmileRight"],
+    layers: [{ W: [[0, 4], [0, 4]], b: [1, 0], activation: "softmax" }],
     neutral_reference: [0, 0],
   };
-  const smile = { mouthSmileLeft: 1, browInnerUp: 0 };
+  const smile = { mouthSmileLeft: 1, mouthSmileRight: 1 };
   // Relaxed window was already smiling -> pure baseline would erase it; safeguard blends raw back in.
   const r = predictFrames(m, [smile, smile], smile);
   assert.equal(r.baselineExpressive, true);
   assert.equal(r.predictions[0].key, "happy");
   // Proper relaxed face -> baseline path, smile detected.
-  const ok = predictFrames(m, [smile], { mouthSmileLeft: 0, browInnerUp: 0 });
+  const ok = predictFrames(m, [smile], { mouthSmileLeft: 0, mouthSmileRight: 0 });
   assert.equal(ok.baselineExpressive, false);
   assert.equal(ok.predictions[0].key, "happy");
+});
+
+test("mirror swaps left/right blendshapes and peakFrames keeps the most expressive frames", async () => {
+  const { mirror, peakFrames } = await import("../lib/expression-model.ts");
+  assert.deepEqual(mirror({ mouthSmileLeft: 0.9, mouthSmileRight: 0.1, jawOpen: 0.3 }), { mouthSmileRight: 0.9, mouthSmileLeft: 0.1, jawOpen: 0.3 });
+  const relaxed = { mouthSmileLeft: 0 };
+  const frames = [0, 0, 0, 0.8, 0.9, 0.7, 0, 0].map((v) => ({ mouthSmileLeft: v }));
+  const peak = peakFrames(frames, relaxed);
+  assert.equal(peak.length, 4);
+  assert.ok(peak.slice(0, 3).every((f) => f.mouthSmileLeft >= 0.7));
 });

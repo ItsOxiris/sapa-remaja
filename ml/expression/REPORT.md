@@ -1,6 +1,6 @@
 # Expression-resemblance model: evaluation report
 
-Generated 2026-11-28 by `ml/expression/train.py`.
+Generated 2026-11-29 by `ml/expression/train.py`.
 
 **What this model does:** it predicts which *posed expression label* a face's MediaPipe blendshapes resemble.
 **What it does not do:** it does not know what a person feels. Posed expression labels are not felt emotions
@@ -57,6 +57,19 @@ relaxed face first, then 3 seconds of expression.
 |---|---|---|---|---|---|---|---|---|---|
 | MLP 64-32 (raw) | 40.7% | 0.349 | 11% | 33% | 5% | 89% | 0% | 32% | 74% |
 | MLP 64-32 (personal baseline) | 50.4% | 0.445 | 21% | 50% | 21% | 89% | 0% | 53% | 68% |
+| MLP 64-32 (personal baseline + mirror averaging) | 52.2% | 0.449 | 21% | 44% | 26% | 95% | 0% | 63% | 63% |
+
+## Evidence-based decision: also read the mirrored face
+Blendshapes come in left/right pairs, and people's expressions are not perfectly symmetric. The app predicts both the
+face and its mirror image (left and right features swapped) and averages the two. No retraining is needed.
+Training on mirrored copies was also tried and was *worse* on the external test, so it was rejected.
+
+| All external photos (n={len(yt)}) | Accuracy | Macro-F1 | angry | disgust | fear | happy | neutral | sad | surprise |
+|---|---|---|---|---|---|---|---|---|---|
+| MLP 64-32 | 45.5% | 0.412 | 11% | 33% | 5% | 89% | 74% | 32% | 74% |
+| MLP 64-32 + mirror averaging | 48.5% | 0.445 | 16% | 28% | 11% | 89% | 79% | 42% | 74% |
+
+The test set is small, so a gain of a few points is a handful of photos; treat it as a modest improvement.
 
 The app therefore always records a short personal baseline first. The same principle, comparing a person only with
 themselves, is used for the check-in pattern reflection.

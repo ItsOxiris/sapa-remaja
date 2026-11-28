@@ -4,7 +4,8 @@ import { useEffect, useState } from "react";
 import { ServiceBlocked } from "@/components/blocked";
 import { DOMAIN_ICON, Icon } from "@/components/icons";
 import { api } from "@/lib/api";
-import { DOMAIN_COPY, fmtDate } from "@/lib/copy";
+import { Radar } from "@/components/radar";
+import { DOMAIN_COPY, DOMAIN_SHORT, fmtDate } from "@/lib/copy";
 import { useSession } from "@/lib/session";
 import { DOMAINS, type CheckIn } from "@/lib/types";
 
@@ -36,15 +37,12 @@ function TodayCard({ today, canCheckIn }: { today: CheckIn | null | undefined; c
             <Icon name="check" size={14} /> Check-in hari ini tersimpan
           </span>
           <p className="mt-3 text-lg font-semibold leading-snug">Terima kasih sudah meluangkan waktu hari ini.</p>
-          <ul className="mt-4 grid grid-cols-6 gap-1.5" aria-label="Jawaban hari ini">
-            {DOMAINS.map((d) => (
-              <li key={d} className="flex flex-col items-center gap-1 rounded-2xl bg-white/10 py-2.5" title={DOMAIN_COPY[d].label}>
-                <Icon name={DOMAIN_ICON[d]} size={16} className="opacity-90" />
-                <span className="text-sm font-bold">{today[d] ?? "–"}</span>
-                <span className="sr-only">{DOMAIN_COPY[d].label}</span>
-              </li>
-            ))}
-          </ul>
+          <div className="mx-auto mt-1 max-w-[300px]">
+            <Radar
+              title={`Jawaban hari ini: ${DOMAINS.map((d) => `${DOMAIN_COPY[d].label} ${today[d] ?? "dilewati"}`).join(", ")}`}
+              axes={DOMAINS.map((d) => ({ key: d, label: DOMAIN_SHORT[d], value: (today[d] ?? 0) / 5, display: today[d] != null ? `${today[d]}/5` : "–" }))}
+            />
+          </div>
           <div className="mt-4 flex items-center justify-between gap-2">
             <p className="text-xs text-white/70">Check-in berikutnya bisa besok. Tidak ada target harian.</p>
             <Link href="/check-in" className="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-white px-4 py-2 text-sm font-semibold text-ink-900">
@@ -76,11 +74,10 @@ function TodayCard({ today, canCheckIn }: { today: CheckIn | null | undefined; c
   );
 }
 
+// Only things that are NOT already in the bottom navigation.
 const TILES = [
-  { href: "/refleksi", icon: "chart", title: "Refleksi pola", desc: "Dibandingkan dengan dirimu sendiri", tint: "bg-dusk-500 text-white" },
-  { href: "/jurnal", icon: "book", title: "Jurnal", desc: "Pribadi, hanya untukmu", tint: "bg-sun-500 text-ink-900" },
-  { href: "/riwayat", icon: "clock", title: "Riwayat", desc: "Semua catatanmu", tint: "bg-sea-600 text-white" },
-  { href: "/privasi", icon: "shield", title: "Privasi", desc: "Persetujuan & datamu", tint: "bg-ink-900 text-sun-500" },
+  { href: "/refleksi", icon: "chart", title: "Refleksi pola", desc: "Check-in terbarumu dibandingkan dengan polamu sendiri", tint: "bg-dusk-500 text-white" },
+  { href: "/refleksi-visual", icon: "target", title: "Refleksi visual", desc: "Kamera membaca ekspresimu, kamu yang menilai", tint: "bg-sun-500 text-ink-900" },
 ] as const;
 
 export default function Beranda() {
@@ -106,6 +103,7 @@ export default function Beranda() {
       <ServiceBlocked me={me} />
       <TodayCard today={today} canCheckIn={!!me.capabilities?.checkins} />
 
+      <h2 className="pt-1 text-sm font-bold text-ink-700">Refleksi</h2>
       <div className="grid grid-cols-2 gap-3">
         {TILES.map((t) => (
           <Link key={t.href} href={t.href} className="group rounded-[24px] bg-white p-4 shadow-card ring-1 ring-sand-200/70 transition duration-200 hover:-translate-y-0.5 hover:shadow-lift">
@@ -125,20 +123,6 @@ export default function Beranda() {
         </p>
       )}
 
-      <section className="flex items-start gap-4 rounded-[24px] bg-sun-100 p-5">
-        <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-ink-900 text-sun-500">
-          <Icon name="heart" size={22} />
-        </span>
-        <div>
-          <p className="font-bold text-ink-900">Ingin ngobrol dengan seseorang?</p>
-          <p className="mt-1 text-sm leading-relaxed text-ink-700">
-            Minta dukungan guru BK atau tim PKPR kapan pun. Kamu yang memilih apa yang dibagikan.
-          </p>
-          <Link href="/dukungan" className="mt-3 inline-flex items-center gap-1.5 text-sm font-bold text-sea-700 underline-offset-4 hover:underline">
-            Cari dukungan <Icon name="arrow" size={16} />
-          </Link>
-        </div>
-      </section>
     </div>
   );
 }

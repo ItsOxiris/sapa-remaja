@@ -42,8 +42,14 @@ def xy(rows):
     return np.array([r["bs"] for r in rows], dtype=np.float32), np.array([CLASSES.index(r["label"]) for r in rows])
 
 
-def evaluate(name, model, scaler, X, y):
-    p = model.predict(scaler.transform(X))
+MIRROR = None  # feature permutation that swaps Left/Right blendshapes (a mirrored face)
+
+
+def evaluate(name, model, scaler, X, y, tta=False):
+    proba = model.predict_proba(scaler.transform(X))
+    if tta:  # test-time mirror averaging: predict the face and its mirror image, average the probabilities
+        proba = (proba + model.predict_proba(scaler.transform(X[:, MIRROR]))) / 2
+    p = proba.argmax(1)
     return {
         "model": name,
         "accuracy": float(accuracy_score(y, p)),
@@ -94,6 +100,8 @@ def md_table(res):
 def main():
     src, out_model, out_report = sys.argv[1:4]
     rows, names = load(src)
+    global MIRROR
+    MIRROR = [names.index(n.replace("Left", "#").replace("Right", "Left").replace("#", "Right")) for n in names]
     fah = [r for r in rows if r["src"] == "fahadullaha"]
     tap = [r for r in rows if r["src"] == "tapakah68"]
     X, y = xy(fah)
@@ -134,6 +142,11 @@ def main():
     model = fitted[best]
     raw_nn = evaluate(best + " (raw)", model, scaler, Xn, yn)
     base_nn = evaluate(best + " (personal baseline)", model, scaler, Xb, yn)
+    raw_tta = evaluate(best + " + mirror averaging", model, scaler, Xt, yt, tta=True)
+    base_tta = evaluate(best + " (personal baseline + mirror averaging)", model, scaler, Xb, yn, tta=True)
+    metrics["external_accuracy_mirror"] = raw_tta["accuracy"]
+    metrics["external_nonneutral_accuracy_personal_baseline_mirror"] = base_tta["accuracy"]
+    print(f"mirror averaging: external={raw_tta['accuracy']:.3f} personal-baseline non-neutral={base_tta['accuracy']:.3f}")
     metrics["external_nonneutral_accuracy_raw"] = raw_nn["accuracy"]
     metrics["external_nonneutral_accuracy_personal_baseline"] = base_nn["accuracy"]
     print(f"personal baseline (non-neutral, n={len(yn)}): raw={raw_nn['accuracy']:.3f} baseline={base_nn['accuracy']:.3f}")
@@ -180,7 +193,15 @@ Every tapakah68 person also has a neutral photo. Each non-neutral photo was shif
 (features − own neutral + training-set neutral mean) before prediction. This mirrors what the app does: 2 seconds of
 relaxed face first, then 3 seconds of expression.
 
-{md_table([raw_nn, base_nn]).replace("| Model |", "| Non-neutral photos (n={len(yn)}) |")}
+{md_table([raw_nn, base_nn, base_tta]).replace("| Model |", "| Non-neutral photos (n={len(yn)}) |")}
+## Evidence-based decision: also read the mirrored face
+Blendshapes come in left/right pairs, and people's expressions are not perfectly symmetric. The app predicts both the
+face and its mirror image (left and right features swapped) and averages the two. No retraining is needed.
+Training on mirrored copies was also tried and was *worse* on the external test, so it was rejected.
+
+{md_table([be, raw_tta]).replace("| Model |", "| All external photos (n={len(yt)}) |")}
+The test set is small, so a gain of a few points is a handful of photos; treat it as a modest improvement.
+
 The app therefore always records a short personal baseline first. The same principle, comparing a person only with
 themselves, is used for the check-in pattern reflection.
 

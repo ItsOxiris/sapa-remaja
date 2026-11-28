@@ -52,7 +52,7 @@ cd ../web && npm run build && npx next start -p 3100      # http://localhost:310
 
 Tests:
 - `cd backend && .venv/Scripts/python -m pytest -q`: **29 pass**
-- `cd web && npm run lint && npx tsc --noEmit && npm test`: **9 pass**
+- `cd web && npm run lint && npx tsc --noEmit && npm test`: **11 pass**
 
 Accounts (sign in on `/masuk`):
 
@@ -89,13 +89,14 @@ Accounts (sign in on `/masuk`):
   - Training data: Kaggle `fahadullaha` (CC BY 4.0).
   - External test only: Kaggle `tapakah68` (CC BY-NC-ND, never trained on or redistributed).
   - Raw datasets live in `C:\STACK\datasets\`, outside the repo.
-  - Deployed MLP 64-32: **external accuracy 45.5%** (chance 14.3%). With the **personal baseline** (2 s relaxed face → 3 s expression, D23), non-neutral accuracy rises from 40.7% to **50.4%**. Recall: happy 89, neutral 74, surprise 74, disgust 33, sad 32, angry 11, fear 5.
+  - Deployed MLP 64-32: **external accuracy 45.5%** (chance 14.3%). With the **personal baseline** (2 s relaxed face → 3 s expression, D23), non-neutral accuracy rises from 40.7% to **50.4%**; mirror averaging + peak frames (D25) raise overall to **48.5%** and non-neutral to **52.2%**. Recall: happy 89, neutral 74, surprise 74, disgust 33, sad 32, angry 11, fear 5.
 - Design: MP076 palette. Praxeti `#F6F7ED` background, Midnight `#001F3F` navy, Soft Mint `#9EDDB8` accent (the user rejected neon lime yellow), Green `#00804C` primary, Mantis `#74C365`, Blue `#1E488F`. Font: Plus Jakarta Sans. Token names in `globals.css`: sea = green, sand = neutrals, ink = navy, dusk = blue, sun = soft mint accent.
 
 ## 6. Team decisions that override AGENTS.md / PRD (see docs/DECISIONS.md)
 - **D17:** no visible demo labels in the UI.
 - **D18:** one check-in per WIB day; editing today's entry is allowed.
 - **D19:** one open referral per recipient.
+- **D25–D27:** mirror averaging + peak frames; no streaks (rotating optional note prompt, radar of today's answers); check-in is the raised centre nav button, home shows no duplicated nav tiles.
 - **D21 / D22:** the camera shows facial-movement observations **and** an expression-resemblance estimate with confidence and accuracy, which the user validates.
   - Never say "emotion detection" or "depression detection"; say "expression resemblance".
   - No label is shown below 40% confidence.

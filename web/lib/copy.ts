@@ -97,3 +97,39 @@ const dtfTime = new Intl.DateTimeFormat("id-ID", {
 });
 export const fmtDate = (iso: string) => dtf.format(new Date(iso));
 export const fmtDateTime = (iso: string) => dtfTime.format(new Date(iso));
+
+/** Short axis labels for the check-in radar. */
+export const DOMAIN_SHORT: Record<string, string> = {
+  sleep: "Tidur",
+  mood: "Hati",
+  energy: "Energi",
+  concentration: "Fokus",
+  interest: "Minat",
+  social: "Terhubung",
+};
+
+/**
+ * Optional note prompt that changes every day. The six scored questions stay identical on purpose:
+ * pattern reflection compares today with the person's own past answers, which only works if the questions do not change.
+ */
+export const NOTE_PROMPTS = [
+  "Satu hal kecil yang bikin kamu senyum hari ini?",
+  "Apa yang paling menyita pikiranmu belakangan ini?",
+  "Siapa orang yang paling sering kamu ajak ngobrol minggu ini?",
+  "Kalau hari ini diberi judul, judulnya apa?",
+  "Apa yang membantumu tidur lebih nyenyak?",
+  "Satu hal yang ingin kamu katakan pada dirimu sendiri?",
+  "Kegiatan apa yang membuatmu lupa waktu?",
+  "Apa yang terasa lebih ringan dibanding kemarin?",
+  "Ada hal yang sedang kamu tunggu-tunggu?",
+  "Apa yang kamu butuhkan lebih banyak minggu ini?",
+  "Momen kecil yang ingin kamu ingat dari hari ini?",
+  "Apa yang membuatmu merasa didengar?",
+  "Satu hal yang berhasil kamu selesaikan, sekecil apa pun?",
+  "Kalau energimu baterai, apa yang mengisinya?",
+] as const;
+
+export function todayNotePrompt(d = new Date()) {
+  const day = Math.floor((d.getTime() + 7 * 3600_000) / 86_400_000); // WIB day number
+  return NOTE_PROMPTS[day % NOTE_PROMPTS.length];
+}
