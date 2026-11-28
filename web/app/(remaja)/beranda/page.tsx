@@ -62,7 +62,7 @@ function TodayCard({ today, canCheckIn }: { today: CheckIn | null | undefined; c
             ))}
           </div>
           {canCheckIn ? (
-            <Link href="/check-in" className="mt-5 inline-flex min-h-12 items-center gap-2 rounded-full bg-sun-500 px-6 text-sm font-bold text-ink-900 hover:brightness-95">
+            <Link href="/check-in" className="mt-5 inline-flex min-h-12 items-center gap-2 rounded-full bg-sapa-soft px-6 text-sm font-bold text-ink-900 shadow-lg shadow-sea-500/30 hover:brightness-105">
               Mulai check-in <Icon name="arrow" size={16} />
             </Link>
           ) : (

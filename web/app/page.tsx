@@ -47,7 +47,7 @@ export default function Welcome() {
             SAPA membantu kamu mencatat apa yang kamu rasakan dari waktu ke waktu dan terhubung dengan guru BK atau
             Puskesmas saat kamu mau. Bukan tes, bukan diagnosis.
           </p>
-          <Link href="/masuk" className="relative mt-6 inline-flex min-h-12 items-center gap-2 rounded-full bg-sun-500 px-6 text-[15px] font-bold text-ink-900 hover:brightness-95">
+          <Link href="/masuk" className="relative mt-6 inline-flex min-h-12 items-center gap-2 rounded-full bg-sapa-soft px-6 text-[15px] font-bold text-ink-900 shadow-lg shadow-sea-500/30 hover:brightness-105">
             Mulai sekarang <Icon name="arrow" size={18} />
           </Link>
         </section>

@@ -170,11 +170,11 @@ export default function RefleksiVisual() {
         const sess = sessRef.current;
         if (lm) {
           const FL = vision.FaceLandmarker;
-          const mesh = sess?.stage === "express" ? "rgba(116,195,101,0.6)" : "rgba(158,221,184,0.45)";
+          const mesh = sess?.stage === "express" ? "rgba(89,187,212,0.6)" : "rgba(156,145,232,0.5)";
           draw.drawConnectors(lm, FL.FACE_LANDMARKS_TESSELATION, { color: mesh, lineWidth: 0.7 });
-          draw.drawConnectors(lm, FL.FACE_LANDMARKS_FACE_OVAL, { color: "#9EDDB8", lineWidth: 2.5 });
+          draw.drawConnectors(lm, FL.FACE_LANDMARKS_FACE_OVAL, { color: "#B4ABF2", lineWidth: 2.5 });
           for (const part of [FL.FACE_LANDMARKS_LEFT_EYE, FL.FACE_LANDMARKS_RIGHT_EYE, FL.FACE_LANDMARKS_LEFT_EYEBROW, FL.FACE_LANDMARKS_RIGHT_EYEBROW, FL.FACE_LANDMARKS_LIPS])
-            draw.drawConnectors(lm, part, { color: "#74C365", lineWidth: 2.2 });
+            draw.drawConnectors(lm, part, { color: "#59BBD4", lineWidth: 2.2 });
           const cats: { categoryName: string; score: number }[] | undefined = res.faceBlendshapes?.[0]?.categories;
           if (sess && cats) {
             const frame: Blendshapes = Object.fromEntries(cats.map((c) => [c.categoryName, c.score]));
@@ -373,7 +373,7 @@ export default function RefleksiVisual() {
             <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_center,transparent_40%,rgba(0,31,63,0.85))]" aria-hidden />
             <div className="scan-line pointer-events-none absolute inset-x-0 top-0 h-[10%]" aria-hidden>
               <div className="h-full w-full bg-gradient-to-b from-transparent to-sun-500/35" />
-              <div className="h-0.5 w-full bg-sun-500 shadow-[0_0_16px_4px_rgba(158,221,184,0.7)]" />
+              <div className="h-0.5 w-full bg-sun-500 shadow-[0_0_16px_4px_rgba(156,145,232,0.7)]" />
             </div>
             <div className="absolute inset-x-4 bottom-4 rounded-2xl bg-ink-900/85 p-4 text-white backdrop-blur">
               <p className="text-sm font-bold">Menganalisis ekspresimu…</p>

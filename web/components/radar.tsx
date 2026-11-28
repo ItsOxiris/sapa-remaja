@@ -36,11 +36,11 @@ export function Radar({
   };
   const poly = (v: (i: number) => number) => axes.map((_, i) => pt(i, v(i)).join(",")).join(" ");
   const dark = tone === "dark";
-  const grid = dark ? "rgba(255,255,255,0.14)" : "rgba(0,31,63,0.12)";
-  const label = dark ? "rgba(255,255,255,0.85)" : "#001F3F";
-  const sub = dark ? "rgba(255,255,255,0.55)" : "rgba(0,31,63,0.55)";
-  const fill = dark ? "rgba(158,221,184,0.30)" : "rgba(0,128,76,0.18)";
-  const stroke = dark ? "#9EDDB8" : "#00804C";
+  const grid = dark ? "rgba(255,255,255,0.14)" : "rgba(20,27,53,0.12)";
+  const label = dark ? "rgba(255,255,255,0.85)" : "#141B35";
+  const sub = dark ? "rgba(255,255,255,0.6)" : "rgba(20,27,53,0.6)";
+  const fill = dark ? "rgba(156,145,232,0.35)" : "rgba(108,95,214,0.18)";
+  const stroke = dark ? "#B4ABF2" : "#6C5FD6";
 
   return (
     <svg viewBox={`0 0 ${size} ${size}`} overflow="visible" className={`h-auto w-full ${className}`} role="img" aria-label={title}>

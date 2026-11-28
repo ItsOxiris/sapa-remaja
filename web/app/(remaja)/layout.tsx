@@ -100,7 +100,7 @@ function Shell({ children }: { children: ReactNode }) {
                   >
                     <span
                       className={`flex h-14 w-14 items-center justify-center rounded-[20px] text-white shadow-lg shadow-sea-600/35 ring-4 ring-sand-50 transition-transform duration-200 group-hover:-translate-y-0.5 group-active:scale-95 ${
-                        active ? "bg-ink-900" : "bg-sea-600"
+                        active ? "bg-ink-900" : "bg-sapa"
                       }`}
                     >
                       <Icon name="plus" size={28} />

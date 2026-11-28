@@ -10,8 +10,9 @@ const OUT = path.join(import.meta.dirname, "figures");
 fs.mkdirSync(OUT, { recursive: true });
 const raka = JSON.parse(fs.readFileSync(process.argv[2], "utf8"));
 
-const C = { bg: "#F6F7ED", navy: "#001F3F", lime: "#9EDDB8", green: "#00804C", mantis: "#74C365", blue: "#1E488F",
-  greenLight: "#A3D3B8", grid: "#E1E4D0", muted: "#56657A", blueBand: "#E6EDF8" };
+// SAPA Remaja preset: lavender / periwinkle / violet / sky / midnight. Key names kept so the chart code is unchanged.
+const C = { bg: "#F3F0FF", navy: "#141B35", lime: "#9C91E8", green: "#6C5FD6", mantis: "#59BBD4", blue: "#247A93",
+  greenLight: "#C9C1F5", grid: "#E2DDF7", muted: "#626A86", blueBand: "#D9DFFC" };
 const FONT = `'Plus Jakarta Sans', 'Segoe UI', system-ui, sans-serif`;
 
 const page = (w, body) => `<!doctype html><html><head><meta charset="utf-8">

@@ -26,22 +26,32 @@ I have a Canva document that is a **copy of our previous proposal "ColdTrack AI 
 | `figures/fig5-architecture.png` | System architecture | [view](https://github.com/ItsOxiris/sapa-remaja/blob/main/docs/proposal-assets/figures/fig5-architecture.png) | https://raw.githubusercontent.com/ItsOxiris/sapa-remaja/main/docs/proposal-assets/figures/fig5-architecture.png |
 | `figures/fig6-user-journey.png` | Main user journey (6 steps) | [view](https://github.com/ItsOxiris/sapa-remaja/blob/main/docs/proposal-assets/figures/fig6-user-journey.png) | https://raw.githubusercontent.com/ItsOxiris/sapa-remaja/main/docs/proposal-assets/figures/fig6-user-journey.png |
 | `figures/fig7-key-numbers.png` | Prototype at a glance (key numbers) | [view](https://github.com/ItsOxiris/sapa-remaja/blob/main/docs/proposal-assets/figures/fig7-key-numbers.png) | https://raw.githubusercontent.com/ItsOxiris/sapa-remaja/main/docs/proposal-assets/figures/fig7-key-numbers.png |
-| `welcome.png` | Landing page | [view](https://github.com/ItsOxiris/sapa-remaja/blob/main/docs/proposal-assets/welcome.png) | https://raw.githubusercontent.com/ItsOxiris/sapa-remaja/main/docs/proposal-assets/welcome.png |
-| `masuk.png` | Sign-in | [view](https://github.com/ItsOxiris/sapa-remaja/blob/main/docs/proposal-assets/masuk.png) | https://raw.githubusercontent.com/ItsOxiris/sapa-remaja/main/docs/proposal-assets/masuk.png |
-| `beranda.png` | Student home | [view](https://github.com/ItsOxiris/sapa-remaja/blob/main/docs/proposal-assets/beranda.png) | https://raw.githubusercontent.com/ItsOxiris/sapa-remaja/main/docs/proposal-assets/beranda.png |
-| `beranda-sudah-checkin.png` | Home after today's check-in | [view](https://github.com/ItsOxiris/sapa-remaja/blob/main/docs/proposal-assets/beranda-sudah-checkin.png) | https://raw.githubusercontent.com/ItsOxiris/sapa-remaja/main/docs/proposal-assets/beranda-sudah-checkin.png |
-| `checkin.png` | Check-in step | [view](https://github.com/ItsOxiris/sapa-remaja/blob/main/docs/proposal-assets/checkin.png) | https://raw.githubusercontent.com/ItsOxiris/sapa-remaja/main/docs/proposal-assets/checkin.png |
-| `checkin-sekali-sehari.png` | Once-a-day check-in screen | [view](https://github.com/ItsOxiris/sapa-remaja/blob/main/docs/proposal-assets/checkin-sekali-sehari.png) | https://raw.githubusercontent.com/ItsOxiris/sapa-remaja/main/docs/proposal-assets/checkin-sekali-sehari.png |
-| `refleksi.png` | Pattern reflection screen | [view](https://github.com/ItsOxiris/sapa-remaja/blob/main/docs/proposal-assets/refleksi.png) | https://raw.githubusercontent.com/ItsOxiris/sapa-remaja/main/docs/proposal-assets/refleksi.png |
-| `jurnal.png` | Private journal | [view](https://github.com/ItsOxiris/sapa-remaja/blob/main/docs/proposal-assets/jurnal.png) | https://raw.githubusercontent.com/ItsOxiris/sapa-remaja/main/docs/proposal-assets/jurnal.png |
-| `riwayat.png` | History | [view](https://github.com/ItsOxiris/sapa-remaja/blob/main/docs/proposal-assets/riwayat.png) | https://raw.githubusercontent.com/ItsOxiris/sapa-remaja/main/docs/proposal-assets/riwayat.png |
-| `dukungan.png` | Ask for support | [view](https://github.com/ItsOxiris/sapa-remaja/blob/main/docs/proposal-assets/dukungan.png) | https://raw.githubusercontent.com/ItsOxiris/sapa-remaja/main/docs/proposal-assets/dukungan.png |
-| `privasi.png` | Privacy & consent | [view](https://github.com/ItsOxiris/sapa-remaja/blob/main/docs/proposal-assets/privasi.png) | https://raw.githubusercontent.com/ItsOxiris/sapa-remaja/main/docs/proposal-assets/privasi.png |
-| `bantuan.png` | Help | [view](https://github.com/ItsOxiris/sapa-remaja/blob/main/docs/proposal-assets/bantuan.png) | https://raw.githubusercontent.com/ItsOxiris/sapa-remaja/main/docs/proposal-assets/bantuan.png |
-| `beranda17.png` | Under-18 account (guardian pending) | [view](https://github.com/ItsOxiris/sapa-remaja/blob/main/docs/proposal-assets/beranda17.png) | https://raw.githubusercontent.com/ItsOxiris/sapa-remaja/main/docs/proposal-assets/beranda17.png |
-| `staff.png` | Staff inbox (desktop) | [view](https://github.com/ItsOxiris/sapa-remaja/blob/main/docs/proposal-assets/staff.png) | https://raw.githubusercontent.com/ItsOxiris/sapa-remaja/main/docs/proposal-assets/staff.png |
-| `staffdetail.png` | Staff referral detail (desktop) | [view](https://github.com/ItsOxiris/sapa-remaja/blob/main/docs/proposal-assets/staffdetail.png) | https://raw.githubusercontent.com/ItsOxiris/sapa-remaja/main/docs/proposal-assets/staffdetail.png |
-| `admin.png` | Admin (desktop) | [view](https://github.com/ItsOxiris/sapa-remaja/blob/main/docs/proposal-assets/admin.png) | https://raw.githubusercontent.com/ItsOxiris/sapa-remaja/main/docs/proposal-assets/admin.png |
+| `screenshots/01-welcome.png` | Landing page | [view](https://github.com/ItsOxiris/sapa-remaja/blob/main/docs/proposal-assets/screenshots/01-welcome.png) | https://raw.githubusercontent.com/ItsOxiris/sapa-remaja/main/docs/proposal-assets/screenshots/01-welcome.png |
+| `screenshots/02-masuk.png` | Sign-in | [view](https://github.com/ItsOxiris/sapa-remaja/blob/main/docs/proposal-assets/screenshots/02-masuk.png) | https://raw.githubusercontent.com/ItsOxiris/sapa-remaja/main/docs/proposal-assets/screenshots/02-masuk.png |
+| `screenshots/03-beranda.png` | Student home before today's check-in | [view](https://github.com/ItsOxiris/sapa-remaja/blob/main/docs/proposal-assets/screenshots/03-beranda.png) | https://raw.githubusercontent.com/ItsOxiris/sapa-remaja/main/docs/proposal-assets/screenshots/03-beranda.png |
+| `screenshots/04-checkin.png` | Check-in question (1–5 scale) | [view](https://github.com/ItsOxiris/sapa-remaja/blob/main/docs/proposal-assets/screenshots/04-checkin.png) | https://raw.githubusercontent.com/ItsOxiris/sapa-remaja/main/docs/proposal-assets/screenshots/04-checkin.png |
+| `screenshots/05-checkin-pemantik-harian.png` | Optional note with the rotating daily prompt (no streaks) | [view](https://github.com/ItsOxiris/sapa-remaja/blob/main/docs/proposal-assets/screenshots/05-checkin-pemantik-harian.png) | https://raw.githubusercontent.com/ItsOxiris/sapa-remaja/main/docs/proposal-assets/screenshots/05-checkin-pemantik-harian.png |
+| `screenshots/06-checkin-periksa.png` | Review before saving | [view](https://github.com/ItsOxiris/sapa-remaja/blob/main/docs/proposal-assets/screenshots/06-checkin-periksa.png) | https://raw.githubusercontent.com/ItsOxiris/sapa-remaja/main/docs/proposal-assets/screenshots/06-checkin-periksa.png |
+| `screenshots/07-checkin-tersimpan.png` | Saved confirmation | [view](https://github.com/ItsOxiris/sapa-remaja/blob/main/docs/proposal-assets/screenshots/07-checkin-tersimpan.png) | https://raw.githubusercontent.com/ItsOxiris/sapa-remaja/main/docs/proposal-assets/screenshots/07-checkin-tersimpan.png |
+| `screenshots/08-beranda-radar-hari-ini.png` | Home after check-in: radar of today's six answers | [view](https://github.com/ItsOxiris/sapa-remaja/blob/main/docs/proposal-assets/screenshots/08-beranda-radar-hari-ini.png) | https://raw.githubusercontent.com/ItsOxiris/sapa-remaja/main/docs/proposal-assets/screenshots/08-beranda-radar-hari-ini.png |
+| `screenshots/09-checkin-sekali-sehari.png` | Once-a-day check-in (edit instead of a second entry) | [view](https://github.com/ItsOxiris/sapa-remaja/blob/main/docs/proposal-assets/screenshots/09-checkin-sekali-sehari.png) | https://raw.githubusercontent.com/ItsOxiris/sapa-remaja/main/docs/proposal-assets/screenshots/09-checkin-sekali-sehari.png |
+| `screenshots/10-refleksi-pola.png` | Pattern reflection vs the student's own baseline | [view](https://github.com/ItsOxiris/sapa-remaja/blob/main/docs/proposal-assets/screenshots/10-refleksi-pola.png) | https://raw.githubusercontent.com/ItsOxiris/sapa-remaja/main/docs/proposal-assets/screenshots/10-refleksi-pola.png |
+| `screenshots/11-refleksi-visual-intro.png` | Visual reflection: 3-step explainer | [view](https://github.com/ItsOxiris/sapa-remaja/blob/main/docs/proposal-assets/screenshots/11-refleksi-visual-intro.png) | https://raw.githubusercontent.com/ItsOxiris/sapa-remaja/main/docs/proposal-assets/screenshots/11-refleksi-visual-intro.png |
+| `screenshots/12-refleksi-visual-langkah1.png` | Step 1: relaxed face = personal baseline (face mesh on-device) | [view](https://github.com/ItsOxiris/sapa-remaja/blob/main/docs/proposal-assets/screenshots/12-refleksi-visual-langkah1.png) | https://raw.githubusercontent.com/ItsOxiris/sapa-remaja/main/docs/proposal-assets/screenshots/12-refleksi-visual-langkah1.png |
+| `screenshots/13-refleksi-visual-langkah2.png` | Step 2: expression | [view](https://github.com/ItsOxiris/sapa-remaja/blob/main/docs/proposal-assets/screenshots/13-refleksi-visual-langkah2.png) | https://raw.githubusercontent.com/ItsOxiris/sapa-remaja/main/docs/proposal-assets/screenshots/13-refleksi-visual-langkah2.png |
+| `screenshots/14-refleksi-visual-menganalisis.png` | Analysing: scan over the face mesh (no photo kept) | [view](https://github.com/ItsOxiris/sapa-remaja/blob/main/docs/proposal-assets/screenshots/14-refleksi-visual-menganalisis.png) | https://raw.githubusercontent.com/ItsOxiris/sapa-remaja/main/docs/proposal-assets/screenshots/14-refleksi-visual-menganalisis.png |
+| `screenshots/15-refleksi-visual-hasil-radar.png` | Result: expression-resemblance radar with confidence | [view](https://github.com/ItsOxiris/sapa-remaja/blob/main/docs/proposal-assets/screenshots/15-refleksi-visual-hasil-radar.png) | https://raw.githubusercontent.com/ItsOxiris/sapa-remaja/main/docs/proposal-assets/screenshots/15-refleksi-visual-hasil-radar.png |
+| `screenshots/16-refleksi-visual-validasi.png` | The student corrects the estimate with their own feeling | [view](https://github.com/ItsOxiris/sapa-remaja/blob/main/docs/proposal-assets/screenshots/16-refleksi-visual-validasi.png) | https://raw.githubusercontent.com/ItsOxiris/sapa-remaja/main/docs/proposal-assets/screenshots/16-refleksi-visual-validasi.png |
+| `screenshots/17-jurnal.png` | Private journal | [view](https://github.com/ItsOxiris/sapa-remaja/blob/main/docs/proposal-assets/screenshots/17-jurnal.png) | https://raw.githubusercontent.com/ItsOxiris/sapa-remaja/main/docs/proposal-assets/screenshots/17-jurnal.png |
+| `screenshots/18-riwayat.png` | History | [view](https://github.com/ItsOxiris/sapa-remaja/blob/main/docs/proposal-assets/screenshots/18-riwayat.png) | https://raw.githubusercontent.com/ItsOxiris/sapa-remaja/main/docs/proposal-assets/screenshots/18-riwayat.png |
+| `screenshots/19-dukungan.png` | Ask for support (student chooses what to share) | [view](https://github.com/ItsOxiris/sapa-remaja/blob/main/docs/proposal-assets/screenshots/19-dukungan.png) | https://raw.githubusercontent.com/ItsOxiris/sapa-remaja/main/docs/proposal-assets/screenshots/19-dukungan.png |
+| `screenshots/20-privasi.png` | Privacy & consent | [view](https://github.com/ItsOxiris/sapa-remaja/blob/main/docs/proposal-assets/screenshots/20-privasi.png) | https://raw.githubusercontent.com/ItsOxiris/sapa-remaja/main/docs/proposal-assets/screenshots/20-privasi.png |
+| `screenshots/21-bantuan.png` | Help | [view](https://github.com/ItsOxiris/sapa-remaja/blob/main/docs/proposal-assets/screenshots/21-bantuan.png) | https://raw.githubusercontent.com/ItsOxiris/sapa-remaja/main/docs/proposal-assets/screenshots/21-bantuan.png |
+| `screenshots/22-akun-17-menunggu-wali.png` | Age 17: guardian confirmation pending, recording blocked | [view](https://github.com/ItsOxiris/sapa-remaja/blob/main/docs/proposal-assets/screenshots/22-akun-17-menunggu-wali.png) | https://raw.githubusercontent.com/ItsOxiris/sapa-remaja/main/docs/proposal-assets/screenshots/22-akun-17-menunggu-wali.png |
+| `screenshots/23-akun-16-ai-terkunci.png` | Under 18: automated reflection locked (PP 17/2025) | [view](https://github.com/ItsOxiris/sapa-remaja/blob/main/docs/proposal-assets/screenshots/23-akun-16-ai-terkunci.png) | https://raw.githubusercontent.com/ItsOxiris/sapa-remaja/main/docs/proposal-assets/screenshots/23-akun-16-ai-terkunci.png |
+| `screenshots/24-staf-kotak-masuk.png` | Guru BK inbox (desktop) | [view](https://github.com/ItsOxiris/sapa-remaja/blob/main/docs/proposal-assets/screenshots/24-staf-kotak-masuk.png) | https://raw.githubusercontent.com/ItsOxiris/sapa-remaja/main/docs/proposal-assets/screenshots/24-staf-kotak-masuk.png |
+| `screenshots/25-staf-detail-rujukan.png` | Referral detail and status workflow (desktop) | [view](https://github.com/ItsOxiris/sapa-remaja/blob/main/docs/proposal-assets/screenshots/25-staf-detail-rujukan.png) | https://raw.githubusercontent.com/ItsOxiris/sapa-remaja/main/docs/proposal-assets/screenshots/25-staf-detail-rujukan.png |
+| `screenshots/26-admin.png` | Admin configuration (desktop) | [view](https://github.com/ItsOxiris/sapa-remaja/blob/main/docs/proposal-assets/screenshots/26-admin.png) | https://raw.githubusercontent.com/ItsOxiris/sapa-remaja/main/docs/proposal-assets/screenshots/26-admin.png |
 
 ## Step 0: what to do with the ColdTrack copy
 1. Open the design and list its pages with a one-line summary of each, so we both know what is there.
@@ -76,19 +86,19 @@ The writing style is evidence-based. Every claim has a number or a source. Use s
 
 | Colour | Hex |
 |---|---|
-| Background | Praxeti White #F6F7ED |
-| Headings / dark blocks | Midnight #001F3F |
-| Accent highlight | Soft Mint #9EDDB8 (use sparingly; navy text on mint). Do NOT use neon/lime yellow. |
-| Primary | Green #00804C |
-| Secondary | Mantis #74C365 |
-| Info | Blue #1E488F |
+| Background | Lavender #F3F0FF |
+| Soft surfaces / table headers | Periwinkle #D9DFFC |
+| Headings / dark blocks | Midnight #141B35 |
+| Primary accent | Violet #9C91E8 (navy text on violet; white text only on the deeper violet #6C5FD6) |
+| Secondary accent | Sky blue #59BBD4 (navy text on sky; white text only on #247A93) |
+| Signature gradient | Violet → sky, 110°: #9C91E8 → #59BBD4 (for the cover band, CTA pills, section pills) |
 
 **Typography:** Plus Jakarta Sans (or a close geometric sans), headings bold in Midnight, body in Midnight or a dark slate.
 
 **Layout:**
-- **Cover:** Midnight background, a large lime ring in one corner, the title in white with "changes in yourself" highlighted in lime, and the team name.
-- **Section headers:** a numbered pill ("01", "02", …) in lime with navy text.
-- **Tables:** white cards with rounded corners and a light border (#E1E4D0).
+- **Cover:** Midnight background, a large violet ring in one corner, the title in white with "changes in yourself" highlighted in violet #9C91E8, and the team name.
+- **Section headers:** a numbered pill ("01", "02", …) with the violet → sky gradient and navy text.
+- **Tables:** white cards with rounded corners and a light border (#E2DDF7).
 - **Screenshots:** in phone-shaped frames with rounded corners and a short caption under each.
 - Keep it airy. No stock photos of sad teenagers, no brain or medical clip-art.
 
@@ -181,7 +191,7 @@ Add a one-line English summary and say that the plan in Section 6 answers the "v
 - Age-aware safeguards: for under-18 users, AI analysis is locked, in line with PP 17/2025 on child profiling.
 - No streaks, no ranking, and a missed check-in is never treated as a signal.
 
-Screenshots to place here: `welcome.png`, `beranda.png`, `checkin.png`, `refleksi.png`, `dukungan.png`, `staffdetail.png`.
+Screenshots to place here (from `screenshots/`): `03-beranda.png`, `05-checkin-pemantik-harian.png`, `08-beranda-radar-hari-ini.png`, `10-refleksi-pola.png`, `15-refleksi-visual-hasil-radar.png`, `19-dukungan.png`, `25-staf-detail-rujukan.png`.
 
 ### 4. Technical Design
 Repository: https://github.com/ItsOxiris/sapa-remaja. Model evaluation report: https://github.com/ItsOxiris/sapa-remaja/blob/main/ml/expression/REPORT.md

@@ -4,8 +4,8 @@ import type { ButtonHTMLAttributes, ReactNode } from "react";
 
 type Variant = "primary" | "secondary" | "ghost" | "quiet" | "accent";
 const VARIANTS: Record<Variant, string> = {
-  primary: "bg-sea-600 text-white shadow-sm hover:bg-sea-700 active:scale-[0.98] disabled:bg-sea-200 disabled:text-sea-700 disabled:shadow-none",
-  accent: "bg-sun-500 text-ink-900 shadow-sm hover:brightness-95 active:scale-[0.98] disabled:opacity-50",
+  primary: "bg-sapa text-white shadow-md shadow-sea-600/25 hover:brightness-105 active:scale-[0.98] disabled:bg-sea-100 disabled:text-sea-700 disabled:shadow-none",
+  accent: "bg-sapa-soft text-ink-900 shadow-sm hover:brightness-105 active:scale-[0.98] disabled:opacity-50",
   secondary: "bg-white text-ink-900 ring-1 ring-sand-300 hover:ring-sea-600 hover:text-sea-700 disabled:opacity-50",
   ghost: "bg-transparent text-sea-700 hover:bg-sea-50 disabled:opacity-50",
   quiet: "bg-sand-100 text-ink-700 hover:bg-sand-200 disabled:opacity-50",
@@ -110,10 +110,10 @@ export function Logo({ className = "", light = false }: { className?: string; li
   return (
     <span className={`inline-flex items-center gap-2 text-lg font-extrabold tracking-tight ${light ? "text-white" : "text-ink-900"} ${className}`}>
       <svg width="30" height="30" viewBox="0 0 32 32" aria-hidden>
-        <rect width="32" height="32" rx="10" fill="#001F3F" />
-        <path d="M6 19c3-3 5-3 8 0s5 3 8 0 4-3 5-1.5" stroke="#74C365" strokeWidth="2.6" fill="none" strokeLinecap="round" />
-        <path d="M8 24c3-2 5-2 8 0s5 2 8 0" stroke="#1E488F" strokeWidth="2.2" fill="none" strokeLinecap="round" opacity="0.9" />
-        <circle cx="16" cy="11" r="3.2" fill="#9EDDB8" />
+        <rect width="32" height="32" rx="10" fill="#141B35" />
+        <path d="M6 19c3-3 5-3 8 0s5 3 8 0 4-3 5-1.5" stroke="#9C91E8" strokeWidth="2.6" fill="none" strokeLinecap="round" />
+        <path d="M8 24c3-2 5-2 8 0s5 2 8 0" stroke="#59BBD4" strokeWidth="2.2" fill="none" strokeLinecap="round" opacity="0.9" />
+        <circle cx="16" cy="11" r="3.2" fill="#D9DFFC" />
       </svg>
       SAPA<span className={`font-semibold ${light ? "text-sun-500" : "text-sea-600"}`}>Remaja</span>
     </span>
