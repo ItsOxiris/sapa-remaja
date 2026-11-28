@@ -5,10 +5,10 @@ import { OwnTrend } from "@/components/own-trend";
 import { Icon } from "@/components/icons";
 import { Badge, Button, Card, ErrorBox, LinkButton, Loading, MachineLabel, Notice, PageTitle } from "@/components/ui";
 import { api } from "@/lib/api";
-import { fmtDate } from "@/lib/copy";
+import { DOMAIN_COPY, fmtDate } from "@/lib/copy";
 import type { CheckIn, Observation, Reflections } from "@/lib/types";
 
-function ObservationCard({ o, checkins, onChange }: { o: Observation; checkins: CheckIn[]; onChange: () => void }) {
+function ObservationCard({ o, onChange }: { o: Observation; onChange: () => void }) {
   const [busy, setBusy] = useState(false);
   async function act(a: "dismiss" | "matches" | "does_not_match") {
     setBusy(true);
@@ -30,16 +30,6 @@ function ObservationCard({ o, checkins, onChange }: { o: Observation; checkins: 
           <dd className="font-semibold capitalize">{o.uncertainty}</dd>
         </div>
       </dl>
-      <div className="mt-3 space-y-2">
-        <p className="text-xs font-semibold text-ink-700">Berdasarkan jawabanmu sendiri:</p>
-        {o.dimensions.map((d) => (
-          <OwnTrend key={d.key} checkins={checkins} domain={d.key} baselineMean={d.baseline_mean} windowStart={o.window_start} />
-        ))}
-        <p className="text-[11px] text-ink-500">
-          Garis putus-putus = rata-rata jawabanmu sebelumnya. Area biru = check-in terbaru yang dibahas. Tanggal tanpa
-          check-in tidak dihitung sebagai apa pun.
-        </p>
-      </div>
       {o.user_feedback ? (
         <p className="mt-3 text-sm text-ink-700" role="status">
           Kamu menandai: <strong>{o.user_feedback === "matches" ? "sesuai" : "tidak sesuai"}</strong>. Terima kasih.
@@ -59,6 +49,8 @@ export default function Refleksi() {
   const [data, setData] = useState<Reflections | null>(null);
   const [checkins, setCheckins] = useState<CheckIn[]>([]);
   const [error, setError] = useState<string | null>(null);
+  const [choice,setChoice]=useState("");
+  const [range,setRange]=useState<"recent"|"all">("all");
 
   const load = useCallback(() => {
     setError(null);
@@ -67,8 +59,14 @@ export default function Refleksi() {
   }, []);
   useEffect(load, [load]);
 
+  const observations=data?.status==="ok"?data.observations:[];
+  const unique=new Map<string,{o:Observation;d:Observation["dimensions"][number]}>();
+  for(const o of [...observations].sort((a,b)=>b.window_end.localeCompare(a.window_end)))for(const d of o.dimensions)if(!unique.has(d.key))unique.set(d.key,{o,d});
+  const dimensions=[...unique.values()];
+  const current=dimensions.find(x=>x.d.key===choice)??dimensions[0];
+  const visible=current&&range==="recent"?checkins.filter(c=>c.created_at.slice(0,10)>=current.o.window_start.slice(0,10)&&c.created_at.slice(0,10)<=current.o.window_end.slice(0,10)):checkins;
   return (
-    <div className="space-y-5">
+    <div className="space-y-5 mx-auto max-w-3xl">
       <PageTitle
         title="Refleksi pola"
         subtitle="SAPA membandingkan check-in terbarumu dengan polamu sendiri sebelumnya, tidak pernah dengan orang lain."
@@ -90,8 +88,9 @@ export default function Refleksi() {
               {data.message}
             </Notice>
           )}
-          {data.observations.map((o) => (
-            <ObservationCard key={o.id} o={o} checkins={checkins} onChange={load} />
+          {current&&<Card className="!p-4 sm:!p-7"><div className="flex flex-wrap items-center justify-between gap-3"><div><p className="sapa-eyebrow">Jawabanmu sendiri</p><h2 className="mt-1 text-2xl font-semibold">Perjalanan dari waktu ke waktu</h2></div><div className="flex rounded-full bg-sand-100 p-1">{(["all","recent"] as const).map(r=><button key={r} onClick={()=>setRange(r)} aria-pressed={range===r} className={`rounded-full px-3 py-2 text-xs font-medium ${range===r?"bg-white shadow-sm text-sea-900":"text-ink-500"}`}>{r==="all"?"Semua":"Terbaru"}</button>)}</div></div><div role="group" aria-label="Pilih indikator" className="my-5 flex flex-wrap gap-2">{dimensions.map(({d})=><button key={d.key} aria-pressed={current.d.key===d.key} onClick={()=>setChoice(d.key)} className={`rounded-full px-4 py-2 text-sm font-medium ${current.d.key===d.key?"bg-sea-700 text-white":"bg-sand-100 text-ink-700"}`}>{DOMAIN_COPY[d.key].label}</button>)}</div>{visible.length>=2?<OwnTrend key={`${current.d.key}-${range}`} checkins={visible} domain={current.d.key} baselineMean={current.d.baseline_mean} windowStart={current.o.window_start}/>:<p className="rounded-2xl bg-sand-50 p-5 text-sm text-ink-500">Belum cukup catatan untuk grafik ini.</p>}<p className="mt-3 text-xs text-ink-500">Garis putus-putus menunjukkan rata-rata sebelumnya. Area biru menunjukkan rentang pengamatan terbaru. Jawaban yang dilewati bukan nilai nol.</p></Card>}
+          {observations.map((o) => (
+            <ObservationCard key={o.id} o={o} onChange={load} />
           ))}
         </>
       )}
@@ -106,7 +105,7 @@ export default function Refleksi() {
               <span className="rounded-full bg-white/10 px-2 py-0.5 text-[11px] font-semibold text-sun-500">Opsional · di perangkat</span>
             </div>
             <p className="mt-1 text-sm leading-relaxed text-white/75">
-              Kamera membaca gerakan wajahmu dan memberi perkiraan ekspresi. Kamu yang memutuskan apakah cocok. Tidak ada gambar yang dikirim atau disimpan.
+              Refleksi opsional di perangkatmu. Kamu sendiri yang menafsirkan pengalamanmu. Tidak ada gambar yang dikirim atau disimpan.
             </p>
             <span className="mt-3 inline-flex items-center gap-1.5 text-sm font-semibold text-sun-500">Coba sekarang <Icon name="arrow" size={16} /></span>
           </div>
