@@ -70,6 +70,8 @@ def get_today(db: Session = Depends(get_db), user: User = Depends(adolescent_onl
 def create_checkin(body: CheckInIn, request: Request, response: Response, db: Session = Depends(get_db),
                    user: User = Depends(adolescent_only)):
     require_purpose(db, user, "checkins")
+    if all(getattr(body, d) is None for d in ("sleep", "mood", "energy", "concentration", "interest", "social")):
+        raise AppError(422, "empty_checkin", "Jawab minimal satu pertanyaan untuk menyimpan check-in.")
     if body.client_request_id:  # idempotent retry: return the existing record
         existing = db.scalar(select(CheckIn).where(CheckIn.user_id == user.id,
                                                    CheckIn.client_request_id == body.client_request_id))

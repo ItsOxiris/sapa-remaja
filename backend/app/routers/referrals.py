@@ -95,9 +95,9 @@ def staff_summary(db: Session = Depends(get_db), staff: User = Depends(staff_onl
 
 @router.post("/visual-reflection")
 def visual_reflection(db: Session = Depends(get_db), user: User = Depends(adolescent_only)):
-    """MediaPipe experiment endpoint. Disabled: the request body is never read, stored, or logged."""
-    if not flags.is_enabled(db, "ALLOW_MEDIAPIPE_VISUAL_REFLECTION"):
-        audit.record(db, user, "ai.visual.blocked", outcome="denied", detail="feature_disabled")
-        db.commit()
-        raise AppError(403, "feature_disabled", "Refleksi visual sedang nonaktif. Kamu tidak perlu foto untuk memakai SAPA.")
-    raise AppError(501, "not_implemented", "Belum tersedia.")  # pragma: no cover
+    """Server-side image processing is never offered: visual reflection runs on-device only.
+    The request body is never read, stored, or logged."""
+    audit.record(db, user, "ai.visual.server_upload_refused", outcome="denied", detail="on_device_only")
+    db.commit()
+    raise AppError(403, "feature_disabled",
+                   "Gambar tidak pernah dikirim ke server. Refleksi visual hanya diproses di perangkatmu.")

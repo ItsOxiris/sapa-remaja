@@ -227,8 +227,17 @@ def test_14_visual_reflection_disabled_and_not_logged(as_user):
         logging.getLogger("sapa").removeHandler(handler)
     assert r.status_code == 403 and r.json()["error"]["code"] == "feature_disabled"
     assert "FAKEJPEGBYTES" not in stream.getvalue()
+    # Under-18: visual consent cannot be granted at all
+    nadia = login("siswa16")
+    r = nadia.post("/api/v1/me/consents", json={"purpose": "visual_processing", "action": "grant"}, headers=H)
+    assert r.status_code == 403 and r.json()["error"]["code"] == "under18_legal_gate"
+    assert nadia.get("/api/v1/me").json()["capabilities"]["visual_reflection"] == "under18_legal_gate"
+    # Adult: needs explicit consent; even with consent the server never accepts image uploads
+    assert raka.get("/api/v1/me").json()["capabilities"]["visual_reflection"] == "consent_required"
     assert raka.post("/api/v1/me/consents", json={"purpose": "visual_processing", "action": "grant"},
-                     headers=H).status_code == 403
+                     headers=H).status_code == 200
+    assert raka.get("/api/v1/me").json()["capabilities"]["visual_reflection"] == "allowed_simulated"
+    assert raka.post("/api/v1/visual-reflection", content=b"x", headers=H).status_code == 403
 
 
 # 15: withdrawal + deletion
@@ -399,3 +408,8 @@ def test_no_duplicate_open_referral_to_same_recipient(as_user):
     raka.post(f"/api/v1/referrals/{first.json()['id']}/cancel", headers=H)
     assert raka.post("/api/v1/referrals", json={"target_org_id": bk["org_id"], "confirm_reviewed": True},
                      headers=H).status_code == 201
+
+
+def test_empty_checkin_rejected(as_user):
+    r = as_user("siswa18").post("/api/v1/check-ins", json={"note": "cuma catatan"}, headers=H)
+    assert r.status_code == 422 and r.json()["error"]["code"] == "empty_checkin"

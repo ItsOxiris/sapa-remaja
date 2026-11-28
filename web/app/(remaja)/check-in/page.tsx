@@ -157,6 +157,8 @@ export default function CheckInPage() {
 
   const step = STEPS[i];
   const answered = DOMAINS.filter((d) => vals[d] != null).length;
+  // A domain step must be answered (Lanjut) or explicitly skipped (Lewati) — never silently passed.
+  const needsAnswer = isDomain(step) && vals[step] == null;
 
   async function submit() {
     setSaving(true);
@@ -223,7 +225,7 @@ export default function CheckInPage() {
               ))}
             </ul>
             <p className="mt-3 text-sm"><span className="text-ink-500">Catatan:</span> {note.trim() || "—"}</p>
-            {answered === 0 && <div className="mt-3"><Notice tone="sand">Semua pertanyaan dilewati. Kamu tetap boleh menyimpan atau membatalkan.</Notice></div>}
+            {answered === 0 && <div className="mt-3"><Notice tone="sand">Semua pertanyaan dilewati. Jawab minimal satu pertanyaan untuk menyimpan, atau tekan Batal.</Notice></div>}
             {error && <div className="mt-3"><ErrorBox message={error} /></div>}
           </div>
         )}
@@ -232,16 +234,21 @@ export default function CheckInPage() {
       <div className="mt-4 flex items-center justify-between gap-2">
         <Button variant="quiet" onClick={() => setI((x) => Math.max(0, x - 1))} disabled={i === 0}>Kembali</Button>
         {step === "review" ? (
-          <Button onClick={submit} disabled={saving}>{saving ? "Menyimpan…" : editing ? "Simpan perubahan" : "Simpan check-in"}</Button>
+          <Button onClick={submit} disabled={saving || answered === 0}>{saving ? "Menyimpan…" : editing ? "Simpan perubahan" : "Simpan check-in"}</Button>
         ) : (
           <div className="flex gap-2">
             {isDomain(step) && (
               <Button variant="ghost" onClick={() => { setVals((s) => ({ ...s, [step]: null })); setI((x) => x + 1); }}>Lewati</Button>
             )}
-            <Button onClick={() => setI((x) => x + 1)}>Lanjut <Icon name="arrow" size={16} /></Button>
+            <Button onClick={() => setI((x) => x + 1)} disabled={needsAnswer} aria-describedby={needsAnswer ? "pick-hint" : undefined}>
+              Lanjut <Icon name="arrow" size={16} />
+            </Button>
           </div>
         )}
       </div>
+      {needsAnswer && (
+        <p id="pick-hint" className="mt-3 text-center text-xs text-ink-500">Pilih salah satu angka, atau tekan Lewati kalau tidak ingin menjawab.</p>
+      )}
     </div>
   );
 }

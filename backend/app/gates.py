@@ -99,8 +99,29 @@ class AIGate:
     reason: str | None
 
 
+def visual_available(db: Session, user: User) -> AIGate:
+    """On-device MediaPipe landmark overlay (no emotion/mental-state inference; no upload). Consent not checked here."""
+    if user.role != "adolescent":
+        return AIGate(False, False, "not_applicable")
+    if service_block_reason(db, user):
+        return AIGate(False, False, "consent_required")
+    if is_under_18(user):
+        # ALLOW_MEDIAPIPE_VISUAL_REFLECTION is hard-locked; minors stay excluded pending legal/ethics review.
+        return AIGate(False, False, "under18_legal_gate")
+    if user.is_synthetic and get_settings().demo_mode and flags.is_enabled(db, "DEMO_SYNTHETIC_AI_SANDBOX"):
+        return AIGate(True, True, None)
+    if flags.is_enabled(db, "ALLOW_MEDIAPIPE_VISUAL_REFLECTION"):
+        return AIGate(True, False, None)
+    return AIGate(False, False, "feature_disabled")
+
+
 def ai_gate(db: Session, user: User, kind: str) -> AIGate:
-    """kind: 'pattern' (Isolation Forest) | 'journal_nlp'. Server-side; no client input considered."""
+    """kind: 'pattern' (Isolation Forest) | 'journal_nlp' | 'visual'. Server-side; no client input considered."""
+    if kind == "visual":
+        base = visual_available(db, user)
+        if base.allowed and not has_consent(db, user, "visual_processing"):
+            return AIGate(False, False, "consent_required")
+        return base
     if user.role != "adolescent":
         return AIGate(False, False, "not_applicable")
     if service_block_reason(db, user):

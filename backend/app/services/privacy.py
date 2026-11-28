@@ -4,7 +4,7 @@ from sqlalchemy.orm import Session
 
 from .. import audit
 from ..errors import AppError
-from ..gates import BLOCK_MESSAGES, ai_gate, consent_state, current_version, service_block_reason
+from ..gates import BLOCK_MESSAGES, ai_gate, consent_state, current_version, service_block_reason, visual_available
 from ..models import (
     CONSENT_PURPOSES,
     CheckIn,
@@ -25,7 +25,7 @@ WITHDRAW_EFFECTS = {
     "checkins": "Check-in baru dan refleksi pola berhenti. Check-in lama tetap ada sampai kamu menghapusnya.",
     "journal_storage": "Kamu tidak bisa menulis jurnal baru. Jurnal lama tetap ada sampai kamu menghapusnya.",
     "journal_nlp": "Analisis tema berhenti dan semua saran tema yang dibuat mesin dihapus.",
-    "visual_processing": "Fitur refleksi visual tidak akan dipakai (fitur ini memang nonaktif).",
+    "visual_processing": "Kamera tidak akan dipakai untuk refleksi visual. Tidak ada data wajah yang perlu dihapus karena memang tidak pernah disimpan.",
 }
 USER_TOGGLEABLE = ("checkins", "journal_storage", "journal_nlp", "visual_processing")
 REQUIRED = {"service", "checkins"}
@@ -47,6 +47,7 @@ def capabilities(db: Session, user: User) -> dict:
     block = service_block_reason(db, user)
     pat = ai_gate(db, user, "pattern")
     nlp = ai_gate(db, user, "journal_nlp")
+    vis = ai_gate(db, user, "visual")
 
     def g(gate):
         return ("allowed_simulated" if gate.simulated else "allowed") if gate.allowed else gate.reason
@@ -55,7 +56,7 @@ def capabilities(db: Session, user: User) -> dict:
     return {"service": ok, "service_block_reason": block,
             "checkins": ok and consent_state(db, user, "checkins") == "granted",
             "journal": ok and consent_state(db, user, "journal_storage") == "granted",
-            "journal_nlp": g(nlp), "pattern_reflection": g(pat), "visual_reflection": "feature_disabled",
+            "journal_nlp": g(nlp), "pattern_reflection": g(pat), "visual_reflection": g(vis),
             "referral": ok}
 
 
@@ -68,7 +69,11 @@ def change_consent(db: Session, user: User, purpose: str, action: str, correlati
         if reason and reason != "service_consent_missing":
             raise AppError(403, reason, BLOCK_MESSAGES[reason])
         if purpose == "visual_processing":
-            raise AppError(403, "feature_disabled", "Refleksi visual sedang nonaktif dan tidak bisa disetujui.")
+            avail = visual_available(db, user)
+            if not avail.allowed:
+                raise AppError(403, avail.reason or "feature_disabled",
+                               "Refleksi visual tidak tersedia untuk akunmu." if avail.reason != "under18_legal_gate"
+                               else "Refleksi visual tidak tersedia untuk pengguna di bawah 18 tahun.")
     version = current_version(db, purpose) or 1
     db.add(ConsentRecord(user_id=user.id, purpose=purpose, version=version,
                          status="granted" if action == "grant" else "withdrawn", actor="self"))
