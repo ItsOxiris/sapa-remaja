@@ -11,7 +11,7 @@ import { useSession } from "@/lib/session";
 import { DOMAINS, type CheckIn, type CheckInValues, type Domain } from "@/lib/types";
 
 const FACES = ["😞", "🙁", "😐", "🙂", "😄"];
-const LEVELS = ["Sangat rendah", "Rendah", "Sedang", "Tinggi", "Sangat tinggi"];
+const LEVELS = ["1", "2", "3", "4", "5"];
 
 type Step = Domain | "note" | "review";
 const STEPS: Step[] = [...DOMAINS, "note", "review"];
@@ -20,25 +20,25 @@ const isDomain = (s: Step): s is Domain => (DOMAINS as readonly string[]).includ
 function ScaleInput({ domain, value, onChange }: { domain: Domain; value: number | null | undefined; onChange: (v: number) => void }) {
   const c = DOMAIN_COPY[domain];
   return (
-    <fieldset>
-      <div className="flex items-center gap-3">
+    <fieldset className="sapa-mood-question min-w-0">
+      <div className="flex items-center justify-center gap-2">
         <span className={`flex h-12 w-12 items-center justify-center rounded-2xl ${DOMAIN_TINT[domain]}`}>
           <Icon name={DOMAIN_ICON[domain]} size={24} />
         </span>
         <span className="text-xs font-bold uppercase tracking-wider text-ink-500">{c.label}</span>
       </div>
       <legend className="sr-only">{c.question}</legend>
-      <p className="mt-5 text-2xl font-extrabold leading-snug tracking-tight text-ink-900 md:text-[28px]" aria-hidden>
+      <p className="sapa-question-title mx-auto mt-6 max-w-lg text-center font-semibold text-ink-900" aria-hidden>
         {c.question}
       </p>
-      <div className="mt-7 grid grid-cols-5 gap-2" role="radiogroup" aria-label={c.label}>
+      <div className="sapa-mood-grid mt-9 grid grid-cols-5 gap-1.5 sm:gap-3" role="radiogroup" aria-label={c.label}>
         {SCALE.map((n) => {
           const checked = value === n;
           return (
             <label
               key={n}
-              className={`flex aspect-square cursor-pointer flex-col items-center justify-center rounded-[22px] text-xl font-bold ring-1 transition-all duration-200 hover:-translate-y-1 active:scale-95 has-[:focus-visible]:outline has-[:focus-visible]:outline-3 has-[:focus-visible]:outline-dusk-500 ${
-                checked ? "scale-105 bg-sea-100 text-sea-900 shadow-md shadow-sea-600/20 ring-2 ring-sea-600" : "bg-sand-50 text-ink-700 ring-sand-200 hover:bg-sea-50 hover:ring-sea-500"
+              className={`sapa-mood-choice flex min-w-0 cursor-pointer flex-col items-center justify-center rounded-[18px] font-medium ring-1 transition-all duration-200 hover:-translate-y-1 active:scale-95 has-[:focus-visible]:outline has-[:focus-visible]:outline-3 has-[:focus-visible]:outline-dusk-500 ${
+                checked ? "is-picked bg-white text-sea-900 ring-2 ring-dusk-500" : "bg-white/90 text-ink-700 ring-white hover:bg-sea-50 hover:ring-sea-300"
               }`}
             >
               <input
@@ -51,15 +51,12 @@ function ScaleInput({ domain, value, onChange }: { domain: Domain; value: number
                 aria-label={`${n} dari 5${n === 1 ? ` (${c.low})` : n === 5 ? ` (${c.high})` : ""}`}
               />
               <span className="check-face text-[clamp(1.5rem,5vw,2.7rem)] leading-none" aria-hidden>{FACES[n-1]}</span>
-              <span className="mt-2 text-center text-[9px] font-semibold leading-tight sm:text-xs">{n===1?c.low:n===5?c.high:LEVELS[n-1]}</span>
+              <span className="sr-only">{LEVELS[n-1]}</span>
             </label>
           );
         })}
       </div>
-      <div className="mt-2 flex justify-between text-xs font-medium text-ink-500">
-        <span>← {c.low}</span>
-        <span>{c.high} →</span>
-      </div>
+      <div className="mt-4 flex justify-between gap-4 text-xs font-medium text-ink-500"><span>{c.low}</span><span className="text-right">{c.high}</span></div><p className="mt-5 min-h-6 text-center text-sm font-medium text-sea-900" aria-live="polite">{value==null?"Pilih yang paling sesuai":value===1?c.low:value===5?c.high:`Pilihan ${value} dari 5`}</p>
     </fieldset>
   );
 }
@@ -188,7 +185,7 @@ export default function CheckInPage() {
   }
 
   return (
-    <div>
+    <div className="sapa-checkin mx-auto max-w-2xl">
       <div className="mb-6 flex items-center justify-between">
         <div><p className="sapa-eyebrow">Satu langkah kecil untuk dirimu</p><h1 className="mt-1 text-2xl font-extrabold tracking-tight">{editing ? "Ubah check-in hari ini" : "Check-in"}</h1></div>
         <Link href="/beranda" className="rounded-full px-3 py-1.5 text-sm font-medium text-ink-500 hover:bg-sand-100">Batal</Link>
@@ -200,7 +197,7 @@ export default function CheckInPage() {
       </div>
       <p className="sr-only" aria-live="polite">Langkah {i + 1} dari {STEPS.length}</p>
 
-      <Card className="!rounded-[30px] !p-5 md:!p-9"><div key={step} className="sapa-page-enter">
+      <Card className="sapa-checkin-panel !rounded-[32px] !p-4 sm:!p-8"><div key={step} className="sapa-page-enter">
         {isDomain(step) && <ScaleInput domain={step} value={vals[step]} onChange={(v) => setVals((s) => ({ ...s, [step]: v }))} />}
 
         {step === "note" && (
@@ -240,7 +237,7 @@ export default function CheckInPage() {
         )}
       </div></Card>
 
-      <div className="mt-4 flex items-center justify-between gap-2">
+      <div className="mt-7 flex flex-wrap items-center justify-between gap-2">
         <Button variant="quiet" onClick={() => setI((x) => Math.max(0, x - 1))} disabled={i === 0}>Kembali</Button>
         {step === "review" ? (
           <Button onClick={submit} disabled={saving || answered === 0}>{saving ? "Menyimpan…" : editing ? "Simpan perubahan" : "Simpan check-in"}</Button>
