@@ -109,8 +109,8 @@ export default function JurnalPage() {
   }
 
   return (
-    <div className="space-y-5">
-      <PageTitle title="Jurnal" subtitle="Opsional. Tulis apa saja, kapan saja." />
+    <div className="space-y-7">
+      <div className="max-w-2xl"><p className="sapa-eyebrow">Ruang pribadi</p><PageTitle title="Jurnal" subtitle="Opsional. Tulis apa saja, kapan saja." /></div>
       <Notice tone="sea" title="Siapa yang bisa membaca?">
         Hanya kamu. Isinya tidak dibagikan kepada konselor, Puskesmas, sekolah, atau orang tua, kecuali kamu sendiri
         memilih entri tertentu saat membuat permintaan dukungan. Admin sistem pun tidak bisa membacanya.
@@ -129,7 +129,7 @@ export default function JurnalPage() {
             rows={5}
             maxLength={5000}
             placeholder="Hari ini aku…"
-            className="mt-2 w-full rounded-2xl border border-sand-300 bg-sand-50 p-3 text-sm"
+            className="mt-2 min-h-40 w-full resize-y rounded-2xl border border-sand-300 bg-[#faf9ff] p-4 text-[15px] leading-7 text-ink-900 placeholder:text-ink-500/70 transition focus:border-sea-500 focus:bg-white focus:outline-none focus:ring-4 focus:ring-sea-50"
           />
           <p className="mt-1 text-xs text-ink-500">
             Disimpan tanpa analisis. Saran tema bersifat opsional dan baru jalan kalau kamu menekan tombolnya sendiri.
@@ -156,7 +156,7 @@ export default function JurnalPage() {
       {error && <ErrorBox message={error} onRetry={load} />}
       {entries === null && !error && <Loading />}
       {entries?.length === 0 && <Empty title="Belum ada entri jurnal">Jurnal sepenuhnya opsional.</Empty>}
-      <ul className="space-y-3">
+      <ul className="space-y-4">
         {entries?.map((e) => (
           <li key={e.id}>
             <Card>
@@ -174,7 +174,7 @@ export default function JurnalPage() {
                   </button>
                 </div>
               </div>
-              <p className="mt-2 whitespace-pre-wrap text-[15px] leading-relaxed">{e.content}</p>
+              <p className="mt-4 whitespace-pre-wrap text-[15px] leading-7 text-ink-800">{e.content}</p>
               <ThemeBlock entry={e} nlpState={me.capabilities?.journal_nlp ?? "model_disabled"} onChange={load} />
             </Card>
           </li>
