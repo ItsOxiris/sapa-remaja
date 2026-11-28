@@ -31,5 +31,7 @@ submission 30 Nov 2026. Video (≤2 min, English) must show user flow / early pr
 - [x] backend tests (25 pass; test_16b needs web/public/sw.js)
 - [x] web UI (adolescent / staff / admin) + PWA + static-only SW — runs on port 3100 (3000 taken by coldtrack)
 - [x] docs (README, ARCHITECTURE, DECISIONS, AI_MODEL_CARDS, SECURITY_PRIVACY, RELEASE_GATES, flag matrix)
-- [ ] push to github.com/ItsOxiris/sapa-remaja (blocked: Git libcurl blocked by Windows App Control; no SSH key). Commits authored as user, NO Claude co-author line (user request).
+- [x] pushed to github.com/ItsOxiris/sapa-remaja via SSH (remote = git@github.com:ItsOxiris/sapa-remaja.git; HTTPS libcurl is blocked). Commits authored as user, NO Claude co-author line (user request). Push after every stage.
 - Next ideas: screenshot pass in a real browser, Playwright e2e, record demo video (≤2 min, English)
+- [x] Round 2 (28 Nov): one check-in/day + one open referral/recipient (server-enforced, tested), MP076 palette restyle,
+      visible DEMO labels removed per team (DECISIONS D17). Screenshots via playwright-core + installed Edge (scratchpad).
