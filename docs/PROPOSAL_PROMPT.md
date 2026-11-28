@@ -5,7 +5,7 @@
 > **GitHub repository (public):** https://github.com/ItsOxiris/sapa-remaja
 >
 > **Where the images are:**
-> - On the laptop: `C:\STACK\sapa-remaja-ai\docs\proposal-assetsigures\` holds the 7 figures, and `C:\STACK\sapa-remaja-ai\docs\proposal-assets\` holds the 16 app screenshots.
+> - On the laptop: `C:\STACK\sapa-remaja-ai\docs\proposal-assets\figures\` holds the 7 figures, and `C:\STACK\sapa-remaja-ai\docs\proposal-assets\` holds the 16 app screenshots.
 > - On GitHub: https://github.com/ItsOxiris/sapa-remaja/tree/main/docs/proposal-assets
 >
 > Upload them to Canva (Uploads → Upload files) **before** pasting the prompt. If Claude can import an image from a URL, give it the raw links in the table below.
