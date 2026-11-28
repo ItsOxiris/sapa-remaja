@@ -10,7 +10,7 @@ const VARIANTS: Record<Variant, string> = {
   ghost: "bg-transparent text-[#62558f] hover:bg-[#eeebf5] disabled:opacity-50",
   quiet: "bg-[#eeece6] text-[#38435d] hover:bg-[#e4e1d9] disabled:opacity-50",
 };
-const BTN = "inline-flex min-h-11 items-center justify-center gap-2 rounded-md px-5 py-2.5 text-sm font-semibold transition-all duration-200 disabled:cursor-not-allowed";
+const BTN = "inline-flex min-h-11 items-center justify-center gap-2 rounded-full sapa-interactive px-5 py-2.5 text-sm font-semibold transition-all duration-200 disabled:cursor-not-allowed";
 
 export function Button({ variant = "primary", className = "", ...props }: ButtonHTMLAttributes<HTMLButtonElement> & { variant?: Variant }) {
   return <button {...props} className={`${BTN} ${VARIANTS[variant]} ${className}`} />;
@@ -25,7 +25,7 @@ export function LinkButton({ href, variant = "primary", className = "", children
 }
 
 export function Card({ children, className = "" }: { children: ReactNode; className?: string }) {
-  return <section className={`rounded-xl border border-[#e2dfd7] bg-[#fbfaf7] p-5 shadow-[0_5px_20px_-18px_rgba(32,40,59,.35)] ${className}`}>{children}</section>;
+  return <section className={`sapa-panel rounded-[26px] border border-sand-200 bg-[#fbfaff] p-5 shadow-[0_5px_20px_-18px_rgba(32,40,59,.35)] ${className}`}>{children}</section>;
 }
 
 export function Badge({ children, tone = "sand" }: { children: ReactNode; tone?: "sand" | "sea" | "dusk" | "sun" | "navy" }) {
@@ -36,7 +36,7 @@ export function Badge({ children, tone = "sand" }: { children: ReactNode; tone?:
     sun: "bg-sun-100 text-sun-800",
     navy: "bg-ink-900 text-white",
   };
-  return <span className={`inline-flex items-center gap-1 whitespace-nowrap rounded-md px-2.5 py-0.5 text-xs font-semibold ${tones[tone]}`}>{children}</span>;
+  return <span className={`inline-flex items-center gap-1 whitespace-nowrap rounded-full px-2.5 py-0.5 text-xs font-semibold ${tones[tone]}`}>{children}</span>;
 }
 
 /** Distinguishes machine-generated content from user entries (PRD FR-026). */
@@ -66,11 +66,9 @@ export function Notice({ children, tone = "sea", title }: { children: ReactNode;
 
 export function Loading({ label = "Memuat…" }: { label?: string }) {
   return (
-    <div className="space-y-3 py-2" role="status" aria-live="polite">
-      <span className="sr-only">{label}</span>
-      {[0, 1].map((i) => (
-        <div key={i} className="h-24 animate-pulse rounded-[24px] bg-sand-100" aria-hidden />
-      ))}
+    <div className="sapa-loading space-y-4 rounded-[28px] p-5" role="status" aria-live="polite">
+      <div className="flex items-center gap-3"><span className="sapa-loading-orb" aria-hidden/><span className="text-sm font-semibold text-sea-900">{label}</span></div>
+      {[0,1].map(i=><div key={i} className="sapa-skeleton h-20 rounded-[22px]" aria-hidden/>)}
     </div>
   );
 }
@@ -90,8 +88,8 @@ export function ErrorBox({ message, onRetry }: { message: string; onRetry?: () =
 
 export function Empty({ title, children }: { title: string; children?: ReactNode }) {
   return (
-    <div className="rounded-lg border border-dashed border-[#d7d4cc] bg-white/40 p-6 text-center">
-      <p className="font-semibold text-ink-700">{title}</p>
+    <div className="rounded-[26px] border border-dashed border-sand-300 bg-sand-50/70 p-8 text-center">
+      <span className="mx-auto mb-4 block h-10 w-10 rounded-full bg-gradient-to-br from-sea-200 to-dusk-100" aria-hidden/><p className="font-semibold text-ink-700">{title}</p>
       {children && <div className="mt-1 text-sm text-ink-500">{children}</div>}
     </div>
   );
