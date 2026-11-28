@@ -24,7 +24,7 @@ class Settings(BaseSettings):
     pattern_min_baseline: int = 6
     pattern_recent_window: int = 3
     pattern_contamination: float = 0.1
-    model_timeout_seconds: float = 3.0
+    model_timeout_seconds: float = 5.0
 
     # Age-17 pathway (PP 17/2025 Art. 9) — placeholder policy until counsel approves.
     guardian_policy_17: str = "confirmation_required"

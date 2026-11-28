@@ -160,6 +160,7 @@ class JournalEntry(Base):
     created_at: Mapped[datetime] = mapped_column(DateTime, default=utcnow, index=True)
     updated_at: Mapped[datetime] = mapped_column(DateTime, default=utcnow)
     visibility: Mapped[str] = mapped_column(String(20), default="private")
+    source: Mapped[str] = mapped_column(String(20), default="user_entry")  # user_entry|synthetic_seed
     is_synthetic: Mapped[bool] = mapped_column(Boolean, default=True)
 
 

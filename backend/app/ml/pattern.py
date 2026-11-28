@@ -16,6 +16,11 @@ from typing import Protocol
 
 import numpy as np
 
+try:  # imported eagerly so the first request does not pay the import cost inside the model timeout
+    from sklearn.ensemble import IsolationForest
+except ImportError:  # pragma: no cover
+    IsolationForest = None
+
 FEATURES = ("sleep", "mood", "energy", "concentration", "interest", "social")
 LABELS_ID = {
     "sleep": "tidur", "mood": "suasana hati", "energy": "energi",
@@ -69,7 +74,8 @@ class IsolationForestAnalyzer:
     model_version = "iforest-v1-synthetic-0.1"
 
     def __init__(self, min_baseline: int = 6, recent_window: int = 3, contamination: float = 0.1,
-                 random_state: int = 42):
+                 random_state: int = 42, robust_z_threshold: float = 2.5):
+        self.robust_z_threshold = robust_z_threshold
         self.min_baseline = min_baseline
         self.recent_window = recent_window
         self.contamination = contamination
@@ -80,12 +86,10 @@ class IsolationForestAnalyzer:
                              is_simulated=simulated, **kw)
 
     def analyze(self, points: list[CheckInPoint], *, simulated: bool) -> PatternResult:
-        try:
-            from sklearn.ensemble import IsolationForest
-        except ImportError as e:  # pragma: no cover
-            raise ModelUnavailable("scikit-learn not installed") from e
+        if IsolationForest is None:  # pragma: no cover
+            raise ModelUnavailable("scikit-learn not installed")
 
-        pts = sorted(points, key=lambda p: p.created_at)
+        pts =sorted(points, key=lambda p: p.created_at)
         usable = [p for p in pts if sum(v is not None for v in p.values.values()) >= MIN_ANSWERED]
         meta = {"submitted": len(pts), "usable": len(usable), "min_baseline": self.min_baseline,
                 "recent_window": self.recent_window, "features": list(FEATURES)}
@@ -106,10 +110,18 @@ class IsolationForestAnalyzer:
         model = IsolationForest(n_estimators=200, contamination=self.contamination,
                                 random_state=self.random_state)
         model.fit(Xb)
-        flagged = int((model.predict(Xr) == -1).sum())
+        if_flags = model.predict(Xr) == -1
+        # Known IF limitation: values OUTSIDE the baseline range get the same path length as boundary
+        # values (all splits lie inside the training range), so a drop from a stable 4 to 1 can be missed.
+        # Complement with a transparent robust-deviation check against the same personal baseline.
+        mad = np.median(np.abs(Xb - medians), axis=0) * 1.4826
+        robust_z = np.abs(Xr - medians) / (mad + 0.5)
+        range_flags = robust_z.max(axis=1) >= self.robust_z_threshold
+        flagged = int((if_flags | range_flags).sum())
 
         meta.update({"baseline_count": len(base), "recent_count": len(recent),
-                     "missing_fraction": round(missing_frac, 3), "recent_flagged": flagged})
+                     "missing_fraction": round(missing_frac, 3), "recent_flagged": flagged,
+                     "if_flagged": int(if_flags.sum()), "range_flagged": int(range_flags.sum())})
         window = {"window_start": recent[0].created_at, "window_end": recent[-1].created_at}
 
         # Require a sustained change (majority of recent window), not a single unusual day.
