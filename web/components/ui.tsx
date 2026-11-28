@@ -4,11 +4,11 @@ import type { ButtonHTMLAttributes, ReactNode } from "react";
 
 type Variant = "primary" | "secondary" | "ghost" | "quiet" | "accent";
 const VARIANTS: Record<Variant, string> = {
-  primary: "bg-[#20283b] text-white hover:bg-[#38435d] active:scale-[0.99] disabled:bg-[#e7e5e0] disabled:text-[#777b83] disabled:shadow-none",
+  primary: "sapa-primary active:scale-[0.98]",
   accent: "bg-[#dcd5f1] text-[#29243d] hover:bg-[#cfc5eb] active:scale-[0.99] disabled:opacity-50",
   secondary: "bg-transparent text-[#38435d] ring-1 ring-[#d7d4cc] hover:bg-white hover:ring-[#a99ae0] disabled:opacity-50",
   ghost: "bg-transparent text-[#62558f] hover:bg-[#eeebf5] disabled:opacity-50",
-  quiet: "bg-[#eeece6] text-[#38435d] hover:bg-[#e4e1d9] disabled:opacity-50",
+  quiet: "bg-sand-100 text-ink-700 hover:bg-sand-200 disabled:opacity-50",
 };
 const BTN = "inline-flex min-h-11 items-center justify-center gap-2 rounded-full sapa-interactive px-5 py-2.5 text-sm font-semibold transition-all duration-200 disabled:cursor-not-allowed";
 
@@ -98,7 +98,7 @@ export function Empty({ title, children }: { title: string; children?: ReactNode
 export function PageTitle({ title, subtitle }: { title: string; subtitle?: string }) {
   return (
     <header className="mb-5">
-      <h1 className="text-[28px] font-bold leading-tight tracking-tight text-ink-900">{title}</h1>
+      <h1 className="text-[clamp(2rem,5vw,2.8rem)] font-semibold leading-tight tracking-tight text-ink-900">{title}</h1>
       {subtitle && <p className="mt-1.5 text-sm leading-relaxed text-ink-500">{subtitle}</p>}
     </header>
   );
