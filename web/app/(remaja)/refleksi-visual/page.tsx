@@ -1,10 +1,12 @@
 "use client";
 /**
  * Visual reflection — MediaPipe Face Landmarker, ON-DEVICE ONLY.
- * 1) live 478-point mesh + framing checks; 2) a 5-second observation of facial MOVEMENT (blendshapes, averaged);
- * 3) the app describes what it saw (e.g. "alis tampak berkerut") + a reflection question — never an emotion label;
- * 4) the user confirms ("Cocok") or names their own feeling; 5) gentle next steps; 6) optional journal entry.
- * Frames, landmarks and blendshapes never leave the browser and are discarded when the camera stops.
+ * 1) live 478-point mesh + framing checks
+ * 2) 2 s relaxed face = the user's OWN baseline, then 3 s expression
+ * 3) per-frame expression-resemblance estimate on (live − own relaxed face + training neutral), averaged
+ * 4) observed facial movements as the "why", confidence, measured accuracy
+ * 5) the user confirms or names their own feeling → gentle next steps → optional journal entry (text only)
+ * Frames, landmarks and blendshapes stay in memory and are discarded; nothing is uploaded or stored.
  */
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
@@ -12,14 +14,30 @@ import { Icon } from "@/components/icons";
 import { Button, Card, ErrorBox, Notice, PageTitle } from "@/components/ui";
 import { api } from "@/lib/api";
 import { BLOCK_REASON } from "@/lib/copy";
-import { EXPRESSION_TO_FEELING, MIN_CONFIDENCE, loadExpressionModel, predict, type ExpressionModel, type Prediction } from "@/lib/expression-model";
+import {
+  EXPRESSION_TO_FEELING,
+  MIN_CONFIDENCE,
+  adjustToBaseline,
+  loadExpressionModel,
+  predictFrames,
+  type ExpressionModel,
+  type Prediction,
+} from "@/lib/expression-model";
 import { FEELINGS, nextSteps, observe, type Blendshapes, type Observation } from "@/lib/face-patterns";
 import { useSession } from "@/lib/session";
 
 type Landmark = { x: number; y: number; z: number };
 type Checks = { face: boolean; centered: boolean; distance: "ok" | "far" | "near" | null; light: "ok" | "dark" | "bright" | null };
-type Phase = "intro" | "loading" | "live" | "observing" | "result" | "saved";
-const OBSERVE_MS = 5000;
+type Phase = "intro" | "loading" | "live" | "relax" | "express" | "analyzing" | "result" | "saved";
+const RELAX_MS = 2000;
+const EXPRESS_MS = 3000;
+
+interface Session {
+  stage: "relax" | "express";
+  stageStart: number;
+  relax: { sums: Blendshapes; n: number };
+  frames: Blendshapes[];
+}
 
 export default function RefleksiVisual() {
   const { me, refresh } = useSession();
@@ -32,8 +50,9 @@ export default function RefleksiVisual() {
   const [progress, setProgress] = useState(0);
   const [obs, setObs] = useState<Observation[]>([]);
   const [pred, setPred] = useState<Prediction[] | null>(null);
-  const [modelAcc, setModelAcc] = useState<number | null>(null);
-  const modelRef = useRef<ExpressionModel | null>(null);
+  const [baselineWarn, setBaselineWarn] = useState(false);
+  const [meshSnap, setMeshSnap] = useState<string | null>(null);
+  const [acc, setAcc] = useState<{ all: number; base?: number } | null>(null);
   const [verdict, setVerdict] = useState<"fits" | "not" | null>(null);
   const [feeling, setFeeling] = useState<string | null>(null);
   const [own, setOwn] = useState("");
@@ -44,10 +63,10 @@ export default function RefleksiVisual() {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const streamRef = useRef<MediaStream | null>(null);
   const rafRef = useRef<number>(0);
+  const modelRef = useRef<ExpressionModel | null>(null);
   // eslint-disable-next-line @typescript-eslint/no-explicit-any -- MediaPipe types are loaded dynamically
   const landmarkerRef = useRef<any>(null);
-  // Observation buffer lives only in memory for the 5-second window.
-  const obsRef = useRef<{ until: number; start: number; sums: Blendshapes; n: number } | null>(null);
+  const sessRef = useRef<Session | null>(null);
 
   const stop = useCallback(() => {
     cancelAnimationFrame(rafRef.current);
@@ -55,7 +74,7 @@ export default function RefleksiVisual() {
     streamRef.current = null;
     landmarkerRef.current?.close?.();
     landmarkerRef.current = null;
-    obsRef.current = null;
+    sessRef.current = null;
     const c = canvasRef.current;
     c?.getContext("2d")?.clearRect(0, 0, c.width, c.height);
   }, []);
@@ -82,7 +101,7 @@ export default function RefleksiVisual() {
         baseOptions: { modelAssetPath: "/mediapipe/face_landmarker.task", delegate: "GPU" },
         runningMode: "VIDEO",
         numFaces: 1,
-        outputFaceBlendshapes: true, // facial MOVEMENT coefficients, described physically — never mapped to emotions
+        outputFaceBlendshapes: true,
         outputFacialTransformationMatrixes: false,
       });
       const stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "user", width: 640, height: 480 }, audio: false });
@@ -117,7 +136,7 @@ export default function RefleksiVisual() {
     const pctx = probe.getContext("2d", { willReadFrequently: true })!;
     const draw = new vision.DrawingUtils(ctx);
     let frames = 0;
-    let lastStat = 0; // set on first frame (avoids reading the clock outside the rAF callback)
+    let lastStat = 0;
     let lastVideoTime = -1;
 
     const tick = () => {
@@ -133,23 +152,37 @@ export default function RefleksiVisual() {
         const res = landmarkerRef.current.detectForVideo(video, now);
         ctx.clearRect(0, 0, canvas.width, canvas.height);
         const lm: Landmark[] | undefined = res.faceLandmarks?.[0];
-        const observing = obsRef.current;
+        const sess = sessRef.current;
         if (lm) {
           const FL = vision.FaceLandmarker;
-          const accent = observing ? "rgba(116,195,101,0.55)" : "rgba(219,230,76,0.35)";
-          draw.drawConnectors(lm, FL.FACE_LANDMARKS_TESSELATION, { color: accent, lineWidth: 0.6 });
-          draw.drawConnectors(lm, FL.FACE_LANDMARKS_FACE_OVAL, { color: "#DBE64C", lineWidth: 2.5 });
+          const mesh = sess?.stage === "express" ? "rgba(116,195,101,0.6)" : "rgba(158,221,184,0.45)";
+          draw.drawConnectors(lm, FL.FACE_LANDMARKS_TESSELATION, { color: mesh, lineWidth: 0.7 });
+          draw.drawConnectors(lm, FL.FACE_LANDMARKS_FACE_OVAL, { color: "#9EDDB8", lineWidth: 2.5 });
           for (const part of [FL.FACE_LANDMARKS_LEFT_EYE, FL.FACE_LANDMARKS_RIGHT_EYE, FL.FACE_LANDMARKS_LEFT_EYEBROW, FL.FACE_LANDMARKS_RIGHT_EYEBROW, FL.FACE_LANDMARKS_LIPS])
-            draw.drawConnectors(lm, part, { color: "#74C365", lineWidth: 2 });
+            draw.drawConnectors(lm, part, { color: "#74C365", lineWidth: 2.2 });
           const cats: { categoryName: string; score: number }[] | undefined = res.faceBlendshapes?.[0]?.categories;
-          if (observing && cats) {
-            for (const c of cats) observing.sums[c.categoryName] = (observing.sums[c.categoryName] ?? 0) + c.score;
-            observing.n++;
+          if (sess && cats) {
+            if (sess.stage === "relax") {
+              for (const c of cats) sess.relax.sums[c.categoryName] = (sess.relax.sums[c.categoryName] ?? 0) + c.score;
+              sess.relax.n++;
+            } else {
+              sess.frames.push(Object.fromEntries(cats.map((c) => [c.categoryName, c.score])));
+            }
           }
         }
-        if (observing) {
-          setProgress(Math.min(1, (now - observing.start) / OBSERVE_MS));
-          if (now >= observing.until) finishObservation();
+        if (sess) {
+          const dur = sess.stage === "relax" ? RELAX_MS : EXPRESS_MS;
+          const t = Math.min(1, (now - sess.stageStart) / dur);
+          setProgress(t);
+          if (t >= 1) {
+            if (sess.stage === "relax") {
+              sess.stage = "express";
+              sess.stageStart = now;
+              setPhase("express");
+            } else {
+              finish(sess);
+            }
+          }
         }
         frames++;
         if (now - lastStat > 400) {
@@ -176,31 +209,45 @@ export default function RefleksiVisual() {
     rafRef.current = requestAnimationFrame(tick);
   }
 
-  function beginObservation() {
-    const now = performance.now();
-    obsRef.current = { start: now, until: now + OBSERVE_MS, sums: {}, n: 0 };
+  function begin() {
+    setError(null);
+    sessRef.current = { stage: "relax", stageStart: performance.now(), relax: { sums: {}, n: 0 }, frames: [] };
     setProgress(0);
-    setPhase("observing");
+    setPhase("relax");
   }
 
-  function finishObservation() {
-    const o = obsRef.current;
-    obsRef.current = null;
-    if (!o || o.n < 10) {
+  function finish(sess: Session) {
+    sessRef.current = null;
+    if (sess.relax.n < 8 || sess.frames.length < 10) {
       setPhase("live");
       setError("Wajahmu belum terlihat jelas selama pengamatan. Atur posisi dan cahaya, lalu coba lagi.");
       return;
     }
+    const relaxed: Blendshapes = {};
+    for (const [k, v] of Object.entries(sess.relax.sums)) relaxed[k] = v / sess.relax.n;
+    const model = modelRef.current;
+    // Mean of the expression window (raw), shifted to the user's own baseline for the movement description.
     const mean: Blendshapes = {};
-    for (const [k, v] of Object.entries(o.sums)) mean[k] = v / o.n;
-    stop(); // camera off; raw scores are discarded — only the text observation is kept on screen
-    setError(null);
-    setObs(observe(mean));
-    setPred(modelRef.current ? predict(modelRef.current, mean) : null);
-    setModelAcc(modelRef.current?.metrics.external_accuracy ?? null);
+    for (const f of sess.frames) for (const [k, v] of Object.entries(f)) mean[k] = (mean[k] ?? 0) + v / sess.frames.length;
+    const shifted = model ? adjustToBaseline(model, mean, relaxed) : mean;
+    // Keep a picture of the MESH LINES only (the canvas never contains camera pixels), in memory.
+    try {
+      setMeshSnap(canvasRef.current?.toDataURL("image/png") ?? null);
+    } catch {
+      setMeshSnap(null);
+    }
+    stop(); // camera off; raw scores are discarded after this function
+    setObs(observe(shifted));
+    const fp = model ? predictFrames(model, sess.frames, relaxed) : null;
+    setPred(fp?.predictions ?? null);
+    setBaselineWarn(!!fp?.baselineExpressive);
+    setAcc(model ? { all: model.metrics.external_accuracy, base: model.metrics.external_nonneutral_accuracy_personal_baseline } : null);
     setVerdict(null);
     setFeeling(null);
-    setPhase("result");
+    setOwn("");
+    setText("");
+    setPhase("analyzing");
+    window.setTimeout(() => setPhase("result"), 1400);
   }
 
   async function save() {
@@ -227,6 +274,13 @@ export default function RefleksiVisual() {
     }
   }
 
+  function restart() {
+    setMeshSnap(null);
+    setPred(null);
+    setObs([]);
+    setPhase("intro");
+  }
+
   const header = <PageTitle title="Refleksi visual" subtitle="Kamera mengamati gerakan wajahmu, kamu yang menentukan artinya." />;
 
   if (state !== "allowed" && state !== "allowed_simulated" && state !== "consent_required") {
@@ -247,20 +301,20 @@ export default function RefleksiVisual() {
         {header}
         <Card>
           <p className="font-bold">Sebelum mulai</p>
-          <ul className="mt-3 space-y-2.5 text-sm text-ink-700">
+          <ul className="mt-3 space-y-3 text-sm text-ink-700">
             {[
               ["lock", "Gambar dari kamera diproses langsung di perangkatmu. Tidak dikirim ke server dan tidak disimpan."],
-              ["target", "Kamera mengamati gerakan wajah (misalnya alis atau senyum) selama 5 detik, lalu memberi saran pertanyaan refleksi."],
-              ["shield", "SAPA tidak menebak emosimu. Wajah tidak selalu menunjukkan isi hati, jadi kamu yang memutuskan apakah sarannya cocok."],
+              ["target", "Kamera membaca 52 gerakan wajah: 2 detik wajah santai sebagai patokan, lalu 3 detik ekspresimu."],
+              ["shield", "Hasilnya hanya perkiraan ekspresi yang mirip, bukan isi hatimu. Kamu yang memutuskan apakah cocok."],
               ["pencil", "Kamu bisa berhenti kapan saja dan menarik persetujuan di Privasi."],
             ].map(([i, t]) => (
               <li key={t} className="flex gap-3">
-                <span className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-sea-50 text-sea-700"><Icon name={i as "lock"} size={16} /></span>
-                {t}
+                <span className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-sea-50 text-sea-700"><Icon name={i as "lock"} size={16} /></span>
+                <span className="pt-1">{t}</span>
               </li>
             ))}
           </ul>
-          <label className="mt-5 flex items-start gap-2 text-sm">
+          <label className="mt-5 flex items-start gap-2.5 rounded-2xl bg-sand-50 p-3 text-sm">
             <input type="checkbox" checked={agree} onChange={(e) => setAgree(e.target.checked)} className="mt-0.5 h-4 w-4 accent-sea-600" />
             Saya mengerti dan ingin mencoba refleksi visual.
           </label>
@@ -275,12 +329,31 @@ export default function RefleksiVisual() {
     return (
       <div className="space-y-4">
         {header}
-        <Card className="text-center">
+        <Card className="reveal text-center">
           <span className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-sea-600 text-white"><Icon name="check" size={28} /></span>
           <p className="mt-3 text-lg font-bold">Refleksimu tersimpan di jurnal</p>
           <p className="mt-1 text-sm text-ink-500">Yang disimpan hanya tulisan. Tidak ada gambar atau data wajah.</p>
-          <Link href="/jurnal" className="mt-4 inline-block font-semibold text-sea-700">Buka jurnal</Link>
+          <div className="mt-5 flex flex-col gap-2">
+            <Link href="/jurnal" className="font-semibold text-sea-700">Buka jurnal</Link>
+            <button onClick={restart} className="text-sm text-ink-500 underline">Coba lagi</button>
+          </div>
         </Card>
+      </div>
+    );
+  }
+
+  if (phase === "analyzing") {
+    return (
+      <div className="space-y-4">
+        {header}
+        <section className="flex flex-col items-center rounded-[28px] bg-ink-900 px-6 py-10 text-center text-white shadow-lift" role="status" aria-live="polite">
+          <div className="soft-pulse relative h-40 w-32 overflow-hidden rounded-3xl bg-white/5">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            {meshSnap && <img src={meshSnap} alt="" className="h-full w-full -scale-x-100 object-cover" />}
+          </div>
+          <p className="mt-5 text-lg font-bold">Membaca 52 gerakan wajah…</p>
+          <p className="mt-1 text-sm text-white/60">Dibandingkan dengan wajah santaimu sendiri</p>
+        </section>
       </div>
     );
   }
@@ -294,54 +367,72 @@ export default function RefleksiVisual() {
     return (
       <div className="space-y-4">
         {header}
-        <section className="relative overflow-hidden rounded-[28px] bg-ink-900 p-6 text-white shadow-lift">
+
+        <section className="reveal relative overflow-hidden rounded-[28px] bg-ink-900 text-white shadow-lift">
           <div className="pointer-events-none absolute -right-20 -top-20 h-40 w-40 rounded-full border-[18px] border-sun-500/90" aria-hidden />
-          <p className="relative inline-flex items-center gap-1.5 rounded-full bg-white/10 px-3 py-1 text-xs font-semibold text-sun-500">
-            <Icon name="sparkle" size={13} /> Perkiraan mesin
-          </p>
-          {confident ? (
-            <>
-              <p className="relative mt-3 text-sm text-white/70">Ekspresimu tampak mirip</p>
-              <p className="relative text-3xl font-extrabold capitalize tracking-tight text-sun-500">{top!.label}</p>
-              <div className="relative mt-3 space-y-1.5">
-                {pred!.slice(0, 3).map((p) => (
-                  <div key={p.key} className="flex items-center gap-2 text-xs">
-                    <span className="w-16 capitalize text-white/80">{p.label}</span>
-                    <span className="h-1.5 flex-1 rounded-full bg-white/15"><span className="block h-1.5 rounded-full bg-sun-500" style={{ width: `${Math.round(p.p * 100)}%` }} /></span>
-                    <span className="w-9 text-right tabular-nums text-white/80">{Math.round(p.p * 100)}%</span>
-                  </div>
-                ))}
-              </div>
-            </>
-          ) : (
-            <p className="relative mt-3 text-lg font-bold leading-snug">Ekspresimu tidak cukup jelas mirip ekspresi tertentu.</p>
-          )}
-          <div className="relative mt-4 rounded-2xl bg-white/5 p-3">
-            <p className="text-[11px] font-semibold uppercase tracking-wider text-white/50">Yang terlihat oleh kamera</p>
-            <ul className="mt-1 space-y-0.5 text-sm text-white/90">{obs.map((o) => <li key={o.key}>{o.seen}</li>)}</ul>
+          <div className="relative flex gap-4 p-5 pb-4">
+            <div className="h-28 w-[84px] shrink-0 overflow-hidden rounded-2xl bg-white/5 ring-1 ring-white/10">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              {meshSnap && <img src={meshSnap} alt="Garis titik wajah (bukan foto)" className="h-full w-full -scale-x-100 object-cover" />}
+            </div>
+            <div className="min-w-0 flex-1 pt-1">
+              <p className="inline-flex items-center gap-1.5 rounded-full bg-white/10 px-2.5 py-1 text-[11px] font-semibold text-sun-500">
+                <Icon name="sparkle" size={12} /> Perkiraan mesin
+              </p>
+              {confident ? (
+                <>
+                  <p className="mt-2 text-sm text-white/70">Ekspresimu tampak mirip</p>
+                  <p className="text-[32px] font-extrabold capitalize leading-tight tracking-tight text-sun-500">{top!.label}</p>
+                </>
+              ) : (
+                <p className="mt-2 text-base font-bold leading-snug">Ekspresimu belum cukup jelas mirip ekspresi tertentu.</p>
+              )}
+            </div>
           </div>
-          <p className="relative mt-3 text-[11px] leading-relaxed text-white/55">
-            Ini perkiraan dari ekspresi wajah, bukan perasaanmu yang sebenarnya. Wajah tidak selalu menunjukkan isi hati.
-            {modelAcc != null ? ` Akurasi model pada foto uji: ${Math.round(modelAcc * 100)}%; ekspresi seperti sedih, marah, dan takut paling sering keliru.` : ""} Gambar sudah dibuang.
-            <span className="mt-1 block text-white/40">Model dilatih dengan dataset Facial Emotion Recognition (fahadullaha, Kaggle, CC BY 4.0).</span>
-          </p>
+          {pred && (
+            <div className="relative space-y-2 px-5 pb-5">
+              {pred.slice(0, 3).map((p, i) => (
+                <div key={p.key} className="flex items-center gap-3 text-xs">
+                  <span className="w-[68px] capitalize text-white/85">{p.label}</span>
+                  <span className="h-2 flex-1 overflow-hidden rounded-full bg-white/10">
+                    <span className={`bar-grow block h-2 rounded-full ${i === 0 ? "bg-sun-500" : "bg-white/40"}`} style={{ width: `${Math.max(2, Math.round(p.p * 100))}%`, animationDelay: `${0.15 + i * 0.1}s` }} />
+                  </span>
+                  <span className="w-9 text-right font-semibold tabular-nums text-white/85">{Math.round(p.p * 100)}%</span>
+                </div>
+              ))}
+            </div>
+          )}
+          {baselineWarn && (
+            <p className="relative mx-5 mb-4 rounded-2xl bg-white/5 px-3 py-2 text-[11px] leading-relaxed text-white/70">
+              Wajah santaimu tadi sudah tampak berekspresi, jadi patokannya kurang ideal. Coba ulangi dengan wajah lebih rileks di langkah 1.
+            </p>
+          )}
+          <details className="relative border-t border-white/10 px-5 py-3 text-sm">
+            <summary className="flex cursor-pointer list-none items-center justify-between text-xs font-semibold text-white/70">
+              Kenapa perkiraannya begini? <Icon name="chevron" size={14} />
+            </summary>
+            <p className="mt-2 text-[11px] font-semibold uppercase tracking-wider text-white/45">Perubahan dari wajah santaimu</p>
+            <ul className="mt-1 space-y-0.5 text-sm text-white/90">{obs.map((o) => <li key={o.key}>• {o.seen}</li>)}</ul>
+            <p className="mt-3 text-[11px] leading-relaxed text-white/50">
+              Perkiraan dari ekspresi wajah, bukan perasaanmu yang sebenarnya.
+              {acc ? ` Akurasi pada foto uji: ${Math.round(acc.all * 100)}%${acc.base ? `, naik menjadi ${Math.round(acc.base * 100)}% untuk ekspresi non-netral saat dibandingkan dengan wajah santai` : ""}.` : ""}{" "}
+              Model dilatih dengan dataset Facial Emotion Recognition (fahadullaha, Kaggle, CC BY 4.0). Gambar tidak disimpan.
+            </p>
+          </details>
         </section>
 
-        <Card>
-          <p className="text-xs font-bold uppercase tracking-wider text-ink-500">Saran pertanyaan refleksi</p>
-          <p className="mt-2 text-xl font-bold leading-snug">{main?.prompt}</p>
+        <Card className="reveal reveal-2">
+          <p className="text-xs font-bold uppercase tracking-wider text-ink-500">{confident ? "Apakah ini cocok dengan yang kamu rasakan?" : "Pertanyaan refleksi"}</p>
+          <p className="mt-2 text-lg font-bold leading-snug">{main?.prompt}</p>
           {verdict === null && (
-            <>
-              <p className="mt-4 text-sm text-ink-700">{confident ? "Apakah perkiraan ini cocok dengan yang kamu rasakan?" : "Apakah saran ini cocok untukmu hari ini?"}</p>
-              <div className="mt-3 grid grid-cols-2 gap-2">
-                <Button onClick={() => setVerdict("fits")}><Icon name="check" size={16} /> Cocok</Button>
-                <Button variant="secondary" onClick={() => setVerdict("not")}>Kurang cocok</Button>
-              </div>
-            </>
+            <div className="mt-4 grid grid-cols-2 gap-2">
+              <Button onClick={() => setVerdict("fits")}><Icon name="check" size={16} /> Cocok</Button>
+              <Button variant="secondary" onClick={() => setVerdict("not")}>Kurang cocok</Button>
+            </div>
           )}
           {verdict === "not" && (
-            <div className="mt-4">
-              <p className="text-sm font-semibold">Kalau begitu, bagaimana perasaanmu sebenarnya?</p>
+            <div className="reveal mt-4">
+              <p className="text-sm font-semibold">Bagaimana perasaanmu sebenarnya?</p>
               <div className="mt-2 flex flex-wrap gap-2" role="radiogroup" aria-label="Perasaanku">
                 {FEELINGS.map((f) => (
                   <button key={f} role="radio" aria-checked={feeling === f} onClick={() => { setFeeling(f); setOwn(""); }}
@@ -354,12 +445,16 @@ export default function RefleksiVisual() {
                 placeholder="atau tulis sendiri…" className="mt-2 w-full rounded-2xl border border-sand-300 bg-sand-50 px-4 py-2.5 text-sm" />
             </div>
           )}
-          {verdict === "fits" && <p className="mt-4 rounded-2xl bg-sea-50 p-3 text-sm font-semibold text-sea-700">Terima kasih. Kamu menandai ini cocok.</p>}
+          {verdict === "fits" && (
+            <p className="reveal mt-4 flex items-center gap-2 rounded-2xl bg-sea-50 p-3 text-sm font-semibold text-sea-700">
+              <Icon name="check" size={16} /> Terima kasih, kamu menandai ini cocok.
+            </p>
+          )}
         </Card>
 
         {verdict && (verdict === "fits" || feeling || own.trim()) && (
           <>
-            <Card>
+            <Card className="reveal">
               <p className="text-xs font-bold uppercase tracking-wider text-ink-500">Langkah kecil yang bisa dicoba</p>
               <ul className="mt-3 space-y-2">
                 {steps.map((s) => (
@@ -370,18 +465,23 @@ export default function RefleksiVisual() {
                 ))}
               </ul>
             </Card>
-            <Card>
+            <Card className="reveal reveal-1">
               <label htmlFor="refl" className="font-bold">Tulis refleksimu <span className="font-normal text-ink-500">(opsional)</span></label>
               <textarea id="refl" rows={4} maxLength={2000} value={text} onChange={(e) => setText(e.target.value)}
                 className="mt-2 w-full rounded-2xl border border-sand-300 bg-sand-50 p-3 text-sm" placeholder="Tulis dengan kata-katamu sendiri…" />
               <p className="mt-1 text-xs text-ink-500">Disimpan ke jurnal pribadimu. Hanya kamu yang bisa membacanya.</p>
               {error && <div className="mt-3"><ErrorBox message={error} /></div>}
               <div className="mt-3 flex justify-between gap-2">
-                <Button variant="quiet" onClick={() => setPhase("intro")}>Ulangi</Button>
+                <Button variant="quiet" onClick={restart}>Ulangi</Button>
                 <Button onClick={save} disabled={!text.trim() || saving || !me.capabilities?.journal}>{saving ? "Menyimpan…" : "Simpan ke jurnal"}</Button>
               </div>
             </Card>
           </>
+        )}
+        {!verdict && (
+          <div className="text-center">
+            <button onClick={restart} className="text-sm font-semibold text-ink-500 underline">Ulangi pengamatan</button>
+          </div>
         )}
       </div>
     );
@@ -394,20 +494,37 @@ export default function RefleksiVisual() {
     [checks.distance === "ok", checks.distance === "far" ? "Mendekat sedikit" : checks.distance === "near" ? "Mundur sedikit" : "Jarak pas"],
     [checks.light === "ok", checks.light === "dark" ? "Cahaya kurang" : checks.light === "bright" ? "Terlalu terang" : "Cahaya cukup"],
   ];
-  const live = phase === "live" || phase === "observing";
+  const live = phase === "live" || phase === "relax" || phase === "express";
+  const capturing = phase === "relax" || phase === "express";
+  const secondsLeft = Math.max(1, Math.ceil(((phase === "relax" ? RELAX_MS : EXPRESS_MS) * (1 - progress)) / 1000));
 
   return (
     <div className="space-y-4">
       {header}
+      {!live && (
+        <ol className="grid grid-cols-3 gap-2">
+          {[
+            ["1", "Wajah santai", "2 detik sebagai patokanmu"],
+            ["2", "Ekspresimu", "3 detik, sealami mungkin"],
+            ["3", "Kamu menilai", "Cocok atau tidak, kamu yang tentukan"],
+          ].map(([n, t, d]) => (
+            <li key={n} className="rounded-[20px] bg-white p-3 shadow-card ring-1 ring-sand-200/70">
+              <span className="flex h-7 w-7 items-center justify-center rounded-full bg-ink-900 text-xs font-bold text-sun-500">{n}</span>
+              <p className="mt-2 text-sm font-bold leading-tight">{t}</p>
+              <p className="mt-0.5 text-[11px] leading-snug text-ink-500">{d}</p>
+            </li>
+          ))}
+        </ol>
+      )}
       <div className="relative overflow-hidden rounded-[28px] bg-ink-900 shadow-lift">
-        <div className="relative aspect-[3/4] w-full sm:aspect-[4/3]">
+        <div className={`relative w-full transition-[aspect-ratio] duration-300 ${live ? "aspect-[3/4] sm:aspect-[4/3]" : "aspect-[16/10]"}`}>
           <video ref={videoRef} playsInline muted aria-label="Pratinjau kamera, hanya di perangkatmu" className="absolute inset-0 h-full w-full -scale-x-100 object-cover" />
           <canvas ref={canvasRef} aria-hidden className="absolute inset-0 h-full w-full -scale-x-100 object-cover" />
           {!live && (
             <div className="absolute inset-0 flex flex-col items-center justify-center p-8 text-center text-white">
-              <span className="flex h-16 w-16 items-center justify-center rounded-full bg-white/10 ring-1 ring-white/20"><Icon name="target" size={30} /></span>
+              <span className={`flex h-16 w-16 items-center justify-center rounded-full bg-white/10 ring-1 ring-white/20 ${phase === "loading" ? "soft-pulse" : ""}`}><Icon name="target" size={30} /></span>
               <p className="mt-4 text-lg font-bold">{phase === "loading" ? "Menyiapkan model di perangkatmu…" : "Siap ketika kamu siap"}</p>
-              <p className="mt-1 max-w-xs text-sm text-white/70">Model Face Landmarker berjalan di browser. Tidak ada gambar yang diunggah.</p>
+              <p className="mt-1 max-w-xs text-sm text-white/70">Model berjalan di browser. Tidak ada gambar yang diunggah.</p>
             </div>
           )}
           {live && (
@@ -417,10 +534,16 @@ export default function RefleksiVisual() {
               <span className="inline-flex items-center gap-1 rounded-full bg-ink-900/70 px-2.5 py-1 text-white backdrop-blur"><Icon name="lock" size={12} /> di perangkat</span>
             </div>
           )}
-          {phase === "observing" && (
-            <div className="absolute inset-x-4 bottom-4 rounded-2xl bg-ink-900/75 p-3 text-white backdrop-blur" role="status" aria-live="polite">
-              <p className="text-sm font-bold">Mengamati gerakan wajah… tetap rileks</p>
-              <div className="mt-2 h-1.5 rounded-full bg-white/20"><div className="h-1.5 rounded-full bg-sun-500 transition-all" style={{ width: `${progress * 100}%` }} /></div>
+          {capturing && (
+            <div className="absolute inset-x-4 bottom-4 flex items-center gap-4 rounded-2xl bg-ink-900/80 p-4 text-white backdrop-blur" role="status" aria-live="polite">
+              <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-sun-500 text-xl font-extrabold text-ink-900 tabular-nums">{secondsLeft}</span>
+              <div className="min-w-0 flex-1">
+                <p className="text-[11px] font-semibold uppercase tracking-wider text-white/60">Langkah {phase === "relax" ? "1" : "2"} dari 2</p>
+                <p className="text-sm font-bold">{phase === "relax" ? "Wajah santai dulu, lihat ke kamera" : "Sekarang tunjukkan ekspresimu"}</p>
+                <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-white/20">
+                  <div className="h-1.5 rounded-full bg-sun-500" style={{ width: `${progress * 100}%` }} />
+                </div>
+              </div>
             </div>
           )}
         </div>
@@ -439,6 +562,9 @@ export default function RefleksiVisual() {
               </li>
             ))}
           </ul>
+          <p className="mt-3 text-xs leading-relaxed text-ink-500">
+            Saat mulai: 2 detik wajah santai sebagai patokan, lalu 3 detik ekspresimu. SAPA membaca perubahan dari wajah santaimu sendiri.
+          </p>
         </Card>
       )}
 
@@ -447,10 +573,10 @@ export default function RefleksiVisual() {
         {phase === "live" ? (
           <>
             <Button variant="quiet" onClick={() => { stop(); setPhase("intro"); }}>Matikan</Button>
-            <Button className="flex-1" onClick={beginObservation} disabled={!checks.face}>Amati 5 detik <Icon name="arrow" size={16} /></Button>
+            <Button className="flex-1" onClick={begin} disabled={!checks.face}>Mulai pengamatan <Icon name="arrow" size={16} /></Button>
           </>
-        ) : phase === "observing" ? (
-          <Button className="flex-1" variant="quiet" onClick={() => { obsRef.current = null; setPhase("live"); }}>Batalkan</Button>
+        ) : capturing ? (
+          <Button className="flex-1" variant="quiet" onClick={() => { sessRef.current = null; setPhase("live"); }}>Batalkan</Button>
         ) : (
           <Button className="flex-1" onClick={start} disabled={phase === "loading"}>{phase === "loading" ? "Memuat…" : "Nyalakan kamera"}</Button>
         )}

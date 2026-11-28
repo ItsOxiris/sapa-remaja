@@ -48,6 +48,19 @@ Deployed model: **MLP 64-32**. It was chosen on external macro-F1 and runs in th
 | **sad** | 0 | 2 | 0 | 1 | 10 | 6 | 0 |
 | **surprise** | 0 | 1 | 1 | 0 | 0 | 3 | 14 |
 
+## Evidence-based decision: compare with the person's own relaxed face
+Every tapakah68 person also has a neutral photo. Each non-neutral photo was shifted by that person's own neutral photo
+(features − own neutral + training-set neutral mean) before prediction. This mirrors what the app does: 2 seconds of
+relaxed face first, then 3 seconds of expression.
+
+| Non-neutral photos (n={len(yn)}) | Accuracy | Macro-F1 | angry | disgust | fear | happy | neutral | sad | surprise |
+|---|---|---|---|---|---|---|---|---|---|
+| MLP 64-32 (raw) | 40.7% | 0.349 | 11% | 33% | 5% | 89% | 0% | 32% | 74% |
+| MLP 64-32 (personal baseline) | 50.4% | 0.445 | 21% | 50% | 21% | 89% | 0% | 53% | 68% |
+
+The app therefore always records a short personal baseline first. The same principle, comparing a person only with
+themselves, is used for the check-in pattern reflection.
+
 ## How to read this
 - The external accuracy is the number to quote. The internal number is not.
 - Posed photos are easier than real everyday faces. Real-world accuracy on a teenager's phone camera is expected to be **lower** and is **unmeasured**.

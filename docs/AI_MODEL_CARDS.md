@@ -111,3 +111,10 @@ Still needed: an evaluation design with professionals, false-alert burden, subgr
 - The user then marks the suggestion **Cocok**, or **Kurang cocok** and names their own feeling. Gentle next steps follow, and a support link is always offered.
 - Raw scores are discarded when the camera stops. Only text the user chooses to save goes to the journal.
 - The thresholds (0.30–0.40) are UI heuristics and are not validated.
+
+### Update: personal baseline (DECISIONS D23)
+- The live flow records 2 s of relaxed face, then 3 s of expression.
+- Features are shifted by (frame − own relaxed face + training neutral mean).
+- Predictions are made per frame and averaged.
+- External test, non-neutral photos: **40.7% raw vs 50.4% with personal baseline** (`ml/expression/REPORT.md`).
+- Safeguard: if the relaxed window already shows a deliberate smile or surprise, raw and baseline predictions are blended and the user is told the baseline was not ideal.

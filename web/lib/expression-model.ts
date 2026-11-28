@@ -14,7 +14,67 @@ export interface ExpressionModel {
   features: string[];
   scaler: { mean: number[]; scale: number[] };
   layers: { W: number[][]; b: number[]; activation: "relu" | "softmax" }[];
-  metrics: { external_accuracy: number; external_macro_f1: number; internal_accuracy: number; chance: number; external_n: number; train_n: number };
+  metrics: {
+    external_accuracy: number;
+    external_macro_f1: number;
+    internal_accuracy: number;
+    chance: number;
+    external_n: number;
+    train_n: number;
+    external_nonneutral_accuracy_raw?: number;
+    external_nonneutral_accuracy_personal_baseline?: number;
+  };
+  /** Mean blendshapes of the training set's neutral faces. */
+  neutral_reference?: number[];
+}
+
+/**
+ * Shift live features so the model reads CHANGE from the user's own relaxed face:
+ *   adjusted = live − own relaxed face + training neutral reference   (clamped to 0..1)
+ * On the external test set this raised non-neutral accuracy from 40.7% to 50.4% (ml/expression/REPORT.md).
+ */
+export function adjustToBaseline(model: ExpressionModel, live: Blendshapes, relaxed: Blendshapes): Blendshapes {
+  if (!model.neutral_reference) return live;
+  const out: Blendshapes = {};
+  model.features.forEach((f, i) => {
+    out[f] = Math.min(1, Math.max(0, (live[f] ?? 0) - (relaxed[f] ?? 0) + model.neutral_reference![i]));
+  });
+  return out;
+}
+
+function average(lists: Prediction[][]): Prediction[] {
+  const acc = new Map<string, Prediction>();
+  for (const list of lists) {
+    for (const p of list) {
+      const cur = acc.get(p.key);
+      if (cur) cur.p += p.p / lists.length;
+      else acc.set(p.key, { ...p, p: p.p / lists.length });
+    }
+  }
+  return [...acc.values()].sort((a, b) => b.p - a.p);
+}
+
+export interface FramePrediction {
+  predictions: Prediction[];
+  /** true when the "relaxed" window itself already looked expressive, so the baseline is unreliable. */
+  baselineExpressive: boolean;
+}
+
+/**
+ * Predict per frame against the user's own relaxed face and average the probabilities.
+ * Safeguard: if the relaxed window itself already shows a deliberate expression (the user was smiling or
+ * surprised from the start), subtracting it would erase that expression, so we blend raw and baseline predictions.
+ */
+export function predictFrames(model: ExpressionModel, frames: Blendshapes[], relaxed: Blendshapes): FramePrediction {
+  const relaxedTop = predict(model, relaxed)[0];
+  // Only deliberate expressions count (smiling / surprised at the camera). A resting face that merely LOOKS
+  // sad or tense is exactly what the personal baseline should correct, so it must not trigger the fallback.
+  const baselineExpressive = (relaxedTop.key === "happy" || relaxedTop.key === "surprise") && relaxedTop.p >= 0.5;
+  const perFrame = frames.map((f) => {
+    const base = predict(model, adjustToBaseline(model, f, relaxed));
+    return baselineExpressive ? average([base, predict(model, f)]) : base;
+  });
+  return { predictions: average(perFrame), baselineExpressive };
 }
 
 export interface Prediction {

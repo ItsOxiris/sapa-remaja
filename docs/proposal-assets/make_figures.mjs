@@ -10,7 +10,7 @@ const OUT = path.join(import.meta.dirname, "figures");
 fs.mkdirSync(OUT, { recursive: true });
 const raka = JSON.parse(fs.readFileSync(process.argv[2], "utf8"));
 
-const C = { bg: "#F6F7ED", navy: "#001F3F", lime: "#DBE64C", green: "#00804C", mantis: "#74C365", blue: "#1E488F",
+const C = { bg: "#F6F7ED", navy: "#001F3F", lime: "#9EDDB8", green: "#00804C", mantis: "#74C365", blue: "#1E488F",
   greenLight: "#A3D3B8", grid: "#E1E4D0", muted: "#56657A", blueBand: "#E6EDF8" };
 const FONT = `'Plus Jakarta Sans', 'Segoe UI', system-ui, sans-serif`;
 

@@ -78,7 +78,7 @@ The writing style is evidence-based. Every claim has a number or a source. Use s
 |---|---|
 | Background | Praxeti White #F6F7ED |
 | Headings / dark blocks | Midnight #001F3F |
-| Accent highlight | Lime #DBE64C (use sparingly; navy text on lime) |
+| Accent highlight | Soft Mint #9EDDB8 (use sparingly; navy text on mint). Do NOT use neon/lime yellow. |
 | Primary | Green #00804C |
 | Secondary | Mantis #74C365 |
 | Info | Blue #1E488F |
@@ -226,7 +226,8 @@ Repository: https://github.com/ItsOxiris/sapa-remaja. Model evaluation report: h
 | Gradient boosting | 53.0% | 48.5% (not browser-deployable) |
 
 - **Per-expression recall, external test (MLP):** happy 89%, neutral 74%, surprise 74%, sad 32%, disgust 33%, angry 11%, fear 5% (fear is mostly confused with surprise).
-- **Evidence-based decision:**
+- **Evidence-based decision 1, personal baseline:** a person's resting face can itself look "sad" to a model (lighting, glasses, face shape). The app therefore records **2 seconds of the student's relaxed face first**, then 3 seconds of expression, and predicts the **change from their own baseline**, the same principle as the check-in pattern reflection. On the external test this raised non-neutral accuracy from **40.7% to 50.4%** (sad 32→58%, angry 5→21%, fear 5→21%). In a live check with test-set faces, smiles were read as "happy" with 67–95% confidence.
+- **Evidence-based decision 2:**
   - Negative expressions are the hardest to read from a face, and posed expressions are not felt emotions (Barrett et al. [5]). The estimate is therefore shown only as *"your expression resembles…"* with confidence and the observed movements.
   - No label is shown below 40% confidence.
   - The **student must confirm or correct** it.

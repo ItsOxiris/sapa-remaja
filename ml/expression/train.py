@@ -21,6 +21,7 @@ from sklearn.neural_network import MLPClassifier
 from sklearn.ensemble import HistGradientBoostingClassifier
 from sklearn.preprocessing import StandardScaler
 
+NEUTRAL_REF = None
 CLASSES = ["angry", "disgust", "fear", "happy", "neutral", "sad", "surprise"]
 LABEL_ID = {"angry": "marah", "disgust": "jijik", "fear": "takut", "happy": "senang",
             "neutral": "netral", "sad": "sedih", "surprise": "terkejut"}
@@ -76,6 +77,9 @@ def export(path, names, scaler, layers, kind, metrics):
         "scaler": {"mean": np.round(scaler.mean_, 6).tolist(), "scale": np.round(scaler.scale_, 6).tolist()},
         "layers": layers,
         "metrics": metrics,
+        # Mean blendshapes of the training set's neutral faces. The app shifts live features by
+        # (user's own relaxed face - this reference) so the model reads change from the user's baseline.
+        "neutral_reference": NEUTRAL_REF,
         "intended_use": "On-device suggestion of which posed expression a face resembles, always confirmed or corrected by the user. NOT emotion detection, NOT a mental-health signal.",
     }, open(path, "w"), separators=(",", ":"))
 
@@ -118,6 +122,21 @@ def main():
     metrics = {"internal_accuracy": bi["accuracy"], "internal_macro_f1": bi["macro_f1"],
                "external_accuracy": be["accuracy"], "external_macro_f1": be["macro_f1"],
                "external_n": int(len(yt)), "train_n": int(len(ytr)), "chance": 1 / len(CLASSES)}
+    # Personal-baseline evaluation: shift each tapakah68 photo by that person's own neutral photo.
+    global NEUTRAL_REF
+    neutral_ref = X[y == CLASSES.index("neutral")].mean(axis=0)
+    NEUTRAL_REF = np.round(neutral_ref, 5).tolist()
+    neu = {r["person"]: np.array(r["bs"]) for r in tap if r["label"] == "neutral"}
+    nn = [r for r in tap if r["label"] != "neutral" and r["person"] in neu]
+    Xn = np.array([r["bs"] for r in nn], dtype=np.float32)
+    yn = np.array([CLASSES.index(r["label"]) for r in nn])
+    Xb = np.clip(np.array([np.array(r["bs"]) - neu[r["person"]] + neutral_ref for r in nn]), 0, 1)
+    model = fitted[best]
+    raw_nn = evaluate(best + " (raw)", model, scaler, Xn, yn)
+    base_nn = evaluate(best + " (personal baseline)", model, scaler, Xb, yn)
+    metrics["external_nonneutral_accuracy_raw"] = raw_nn["accuracy"]
+    metrics["external_nonneutral_accuracy_personal_baseline"] = base_nn["accuracy"]
+    print(f"personal baseline (non-neutral, n={len(yn)}): raw={raw_nn['accuracy']:.3f} baseline={base_nn['accuracy']:.3f}")
     (export_mlp if best.startswith("MLP") else export_lr)(fitted[best], scaler, names, out_model, metrics)
 
     counts = Counter(r["label"] for r in fah)
@@ -156,6 +175,15 @@ Deployed model: **{best}**. It was chosen on external macro-F1 and runs in the b
 
 ### Confusion matrix: {best}, external test
 {cm_md}
+## Evidence-based decision: compare with the person's own relaxed face
+Every tapakah68 person also has a neutral photo. Each non-neutral photo was shifted by that person's own neutral photo
+(features − own neutral + training-set neutral mean) before prediction. This mirrors what the app does: 2 seconds of
+relaxed face first, then 3 seconds of expression.
+
+{md_table([raw_nn, base_nn]).replace("| Model |", "| Non-neutral photos (n={len(yn)}) |")}
+The app therefore always records a short personal baseline first. The same principle, comparing a person only with
+themselves, is used for the check-in pattern reflection.
+
 ## How to read this
 - The external accuracy is the number to quote. The internal number is not.
 - Posed photos are easier than real everyday faces. Real-world accuracy on a teenager's phone camera is expected to be **lower** and is **unmeasured**.

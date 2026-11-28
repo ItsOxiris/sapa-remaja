@@ -89,8 +89,8 @@ Accounts (sign in on `/masuk`):
   - Training data: Kaggle `fahadullaha` (CC BY 4.0).
   - External test only: Kaggle `tapakah68` (CC BY-NC-ND, never trained on or redistributed).
   - Raw datasets live in `C:\STACK\datasets\`, outside the repo.
-  - Deployed MLP 64-32: **external accuracy 45.5%** (chance 14.3%). Recall: happy 89, neutral 74, surprise 74, disgust 33, sad 32, angry 11, fear 5.
-- Design: MP076 palette. Praxeti `#F6F7ED` background, Midnight `#001F3F` navy, Lime `#DBE64C` accent, Green `#00804C` primary, Mantis `#74C365`, Blue `#1E488F`. Font: Plus Jakarta Sans. Token names in `globals.css`: sea = green, sand = neutrals, ink = navy, dusk = blue, sun = lime.
+  - Deployed MLP 64-32: **external accuracy 45.5%** (chance 14.3%). With the **personal baseline** (2 s relaxed face → 3 s expression, D23), non-neutral accuracy rises from 40.7% to **50.4%**. Recall: happy 89, neutral 74, surprise 74, disgust 33, sad 32, angry 11, fear 5.
+- Design: MP076 palette. Praxeti `#F6F7ED` background, Midnight `#001F3F` navy, Soft Mint `#9EDDB8` accent (the user rejected neon lime yellow), Green `#00804C` primary, Mantis `#74C365`, Blue `#1E488F`. Font: Plus Jakarta Sans. Token names in `globals.css`: sea = green, sand = neutrals, ink = navy, dusk = blue, sun = soft mint accent.
 
 ## 6. Team decisions that override AGENTS.md / PRD (see docs/DECISIONS.md)
 - **D17:** no visible demo labels in the UI.

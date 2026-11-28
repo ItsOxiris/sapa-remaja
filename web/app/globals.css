@@ -1,12 +1,12 @@
 @import "tailwindcss";
 
 /* SAPA brand palette — based on MP076:
-   Praxeti White #F6F7ED · First Colors of Spring #DBE64C · Midnight Mirage #001F3F
+   Praxeti White #F6F7ED · Soft Mint #9EDDB8 (replaces neon lime) · Midnight Mirage #001F3F
    Mantis #74C365 · Picture Book Green #00804C · Nuit Blanche #1E488F
    Token names are semantic roles (kept stable so components don't change):
-   sea = primary green · sand = warm neutrals · ink = navy text · dusk = blue · sun = lime.
-   Checked pairs (WCAG): white/green 5.0 · navy/praxeti 15.3 · muted/praxeti 5.5 · navy/lime 12.2 ·
-   white/blue 8.8 · blue-700/blue-100 9.4 · olive/lime-100 7.5. No red/amber/green status semantics. */
+   sea = primary green · sand = warm neutrals · ink = navy text · dusk = blue · sun = soft mint accent.
+   Checked pairs (WCAG): white/green 5.0 · navy/praxeti 15.3 · muted/praxeti 5.5 · navy/mint 10.6 ·
+   white/blue 8.8 · blue-700/blue-100 9.4 · mint-800/mint-100 7.3. No red/amber/green status semantics. */
 @theme {
   --color-sand-50: #f6f7ed;
   --color-sand-100: #eef0e1;
@@ -25,9 +25,9 @@
   --color-dusk-100: #e6edf8;
   --color-dusk-500: #1e488f;
   --color-dusk-700: #173a73;
-  --color-sun-100: #f2f5c8;
-  --color-sun-500: #dbe64c;
-  --color-sun-800: #4a5200;
+  --color-sun-100: #e6f6ec;
+  --color-sun-500: #9eddb8;
+  --color-sun-800: #1c5a3b;
   --font-sans: var(--font-jakarta), ui-sans-serif, system-ui, sans-serif;
   --shadow-card: 0 1px 2px rgb(0 31 63 / 0.04), 0 10px 28px -14px rgb(0 31 63 / 0.18);
   --shadow-lift: 0 2px 4px rgb(0 31 63 / 0.05), 0 18px 40px -16px rgb(0 31 63 / 0.28);
@@ -73,6 +73,25 @@ button {
     scroll-behavior: auto !important;
   }
 }
+
+@keyframes reveal {
+  from { opacity: 0; transform: translateY(12px); }
+  to { opacity: 1; transform: none; }
+}
+.reveal { animation: reveal 0.55s cubic-bezier(0.2, 0.7, 0.2, 1) both; }
+.reveal-1 { animation-delay: 0.08s; }
+.reveal-2 { animation-delay: 0.18s; }
+.reveal-3 { animation-delay: 0.28s; }
+.reveal-4 { animation-delay: 0.38s; }
+
+@keyframes soft-pulse {
+  0%, 100% { opacity: 0.55; transform: scale(0.98); }
+  50% { opacity: 1; transform: scale(1); }
+}
+.soft-pulse { animation: soft-pulse 1.2s ease-in-out infinite; }
+
+@keyframes bar-grow { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+.bar-grow { transform-origin: left; animation: bar-grow 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) both; }
 
 .brand-bg {
   background:

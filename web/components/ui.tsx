@@ -113,7 +113,7 @@ export function Logo({ className = "", light = false }: { className?: string; li
         <rect width="32" height="32" rx="10" fill="#001F3F" />
         <path d="M6 19c3-3 5-3 8 0s5 3 8 0 4-3 5-1.5" stroke="#74C365" strokeWidth="2.6" fill="none" strokeLinecap="round" />
         <path d="M8 24c3-2 5-2 8 0s5 2 8 0" stroke="#1E488F" strokeWidth="2.2" fill="none" strokeLinecap="round" opacity="0.9" />
-        <circle cx="16" cy="11" r="3.2" fill="#DBE64C" />
+        <circle cx="16" cy="11" r="3.2" fill="#9EDDB8" />
       </svg>
       SAPA<span className={`font-semibold ${light ? "text-sun-500" : "text-sea-600"}`}>Remaja</span>
     </span>

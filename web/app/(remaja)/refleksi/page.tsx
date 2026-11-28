@@ -1,4 +1,5 @@
 "use client";
+import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
 import { OwnTrend } from "@/components/own-trend";
 import { Icon } from "@/components/icons";
@@ -95,24 +96,30 @@ export default function Refleksi() {
         </>
       )}
 
-      <Card className="bg-dusk-100 ring-0">
-        <p className="font-semibold text-dusk-700">Refleksi ini tidak akan pernah menghubungi siapa pun secara otomatis.</p>
-        <p className="mt-1 text-sm text-dusk-700">
-          Kalau kamu ingin ngobrol, kamu sendiri yang memilih kepada siapa dan apa yang dibagikan.
-        </p>
-        <LinkButton href="/dukungan" variant="secondary" className="mt-3">Minta dukungan</LinkButton>
-      </Card>
-
-      <Card>
-        <div className="flex items-center justify-between">
-          <p className="font-semibold">Refleksi visual</p>
-          <Badge tone="sea">Di perangkat</Badge>
+      <Link href="/refleksi-visual" className="group relative block overflow-hidden rounded-[24px] bg-ink-900 p-5 text-white shadow-lift">
+        <div className="pointer-events-none absolute -right-16 -top-16 h-36 w-36 rounded-full border-[16px] border-sun-500/80" aria-hidden />
+        <div className="relative flex items-start gap-4">
+          <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-sun-500 text-ink-900"><Icon name="target" size={24} /></span>
+          <div className="min-w-0 flex-1">
+            <div className="flex flex-wrap items-center gap-2">
+              <p className="font-bold">Refleksi visual</p>
+              <span className="rounded-full bg-white/10 px-2 py-0.5 text-[11px] font-semibold text-sun-500">Opsional · di perangkat</span>
+            </div>
+            <p className="mt-1 text-sm leading-relaxed text-white/75">
+              Kamera membaca gerakan wajahmu dan memberi perkiraan ekspresi. Kamu yang memutuskan apakah cocok. Tidak ada gambar yang dikirim atau disimpan.
+            </p>
+            <span className="mt-3 inline-flex items-center gap-1.5 text-sm font-semibold text-sun-500">Coba sekarang <Icon name="arrow" size={16} /></span>
+          </div>
         </div>
-        <p className="mt-1 text-sm text-ink-500">
-          Lihat titik-titik wajahmu lewat kamera (computer vision di perangkatmu), lalu tulis refleksimu sendiri.
-          SAPA tidak membaca emosi dari wajah, dan tidak ada gambar yang dikirim atau disimpan. Opsional, selalu.
-        </p>
-        <LinkButton href="/refleksi-visual" variant="secondary" className="mt-3"><Icon name="target" size={16} /> Coba refleksi visual</LinkButton>
+      </Link>
+
+      <Card className="flex items-start gap-4">
+        <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-dusk-100 text-dusk-700"><Icon name="heart" size={22} /></span>
+        <div>
+          <p className="font-bold">Tidak pernah menghubungi siapa pun otomatis</p>
+          <p className="mt-1 text-sm text-ink-500">Kalau kamu ingin ngobrol, kamu sendiri yang memilih kepada siapa dan apa yang dibagikan.</p>
+          <LinkButton href="/dukungan" variant="secondary" className="mt-3">Minta dukungan</LinkButton>
+        </div>
       </Card>
     </div>
   );

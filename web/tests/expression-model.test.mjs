@@ -28,3 +28,22 @@ test("missing features default to 0 and relu layers work", () => {
 test("every class maps to a feeling chip", () => {
   for (const c of ["angry", "disgust", "fear", "happy", "neutral", "sad", "surprise"]) assert.ok(EXPRESSION_TO_FEELING[c]);
 });
+
+test("baseline safeguard keeps an expression that was already present in the relaxed window", async () => {
+  const { predictFrames } = await import("../lib/expression-model.ts");
+  const m = {
+    ...model,
+    classes: ["neutral", "happy"], labels_id: ["netral", "senang"],
+    layers: [{ W: [[0, 4], [0, 0]], b: [1, 0], activation: "softmax" }],
+    neutral_reference: [0, 0],
+  };
+  const smile = { mouthSmileLeft: 1, browInnerUp: 0 };
+  // Relaxed window was already smiling -> pure baseline would erase it; safeguard blends raw back in.
+  const r = predictFrames(m, [smile, smile], smile);
+  assert.equal(r.baselineExpressive, true);
+  assert.equal(r.predictions[0].key, "happy");
+  // Proper relaxed face -> baseline path, smile detected.
+  const ok = predictFrames(m, [smile], { mouthSmileLeft: 0, browInnerUp: 0 });
+  assert.equal(ok.baselineExpressive, false);
+  assert.equal(ok.predictions[0].key, "happy");
+});
