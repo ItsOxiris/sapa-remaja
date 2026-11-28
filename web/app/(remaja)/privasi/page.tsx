@@ -7,7 +7,7 @@ import { CONSENT_STATE, PURPOSE_COPY } from "@/lib/copy";
 import { useSession } from "@/lib/session";
 import type { ConsentState, Purpose } from "@/lib/types";
 
-const TOGGLEABLE: Purpose[] = ["checkins", "journal_storage", "journal_nlp"];
+const TOGGLEABLE: Purpose[] = ["checkins", "journal_storage", "journal_nlp", "visual_processing"];
 
 export default function Privasi() {
   const { me, refresh } = useSession();

@@ -1,8 +1,9 @@
 "use client";
 import { useCallback, useEffect, useState } from "react";
 import { OwnTrend } from "@/components/own-trend";
+import { Icon } from "@/components/icons";
 import { Badge, Button, Card, ErrorBox, LinkButton, Loading, MachineLabel, Notice, PageTitle } from "@/components/ui";
-import { api, ApiError } from "@/lib/api";
+import { api } from "@/lib/api";
 import { fmtDate } from "@/lib/copy";
 import type { CheckIn, Observation, Reflections } from "@/lib/types";
 
@@ -57,7 +58,6 @@ export default function Refleksi() {
   const [data, setData] = useState<Reflections | null>(null);
   const [checkins, setCheckins] = useState<CheckIn[]>([]);
   const [error, setError] = useState<string | null>(null);
-  const [visualMsg, setVisualMsg] = useState<string | null>(null);
 
   const load = useCallback(() => {
     setError(null);
@@ -65,14 +65,6 @@ export default function Refleksi() {
     api.checkIns(60).then(setCheckins).catch(() => setCheckins([]));
   }, []);
   useEffect(load, [load]);
-
-  async function tryVisual() {
-    try {
-      await api.visualReflection();
-    } catch (e) {
-      setVisualMsg(e instanceof ApiError ? e.message : "Tidak tersedia.");
-    }
-  }
 
   return (
     <div className="space-y-5">
@@ -114,15 +106,13 @@ export default function Refleksi() {
       <Card>
         <div className="flex items-center justify-between">
           <p className="font-semibold">Refleksi visual</p>
-          <Badge>Belum tersedia</Badge>
+          <Badge tone="sea">Di perangkat</Badge>
         </div>
         <p className="mt-1 text-sm text-ink-500">
-          Fitur foto belum tersedia. Kalau nanti hadir, sifatnya opsional dan hanya diproses di perangkatmu. Wajah tidak
-          bisa menunjukkan perasaanmu yang sebenarnya, jadi SAPA tidak akan pernah membaca emosi dari foto. Kamu tidak
-          perlu foto untuk memakai SAPA.
+          Lihat titik-titik wajahmu lewat kamera (computer vision di perangkatmu), lalu tulis refleksimu sendiri.
+          SAPA tidak membaca emosi dari wajah, dan tidak ada gambar yang dikirim atau disimpan. Opsional, selalu.
         </p>
-        <Button variant="quiet" className="mt-3" onClick={tryVisual}>Cek status fitur</Button>
-        {visualMsg && <p className="mt-2 text-sm text-ink-700" role="status">Server: {visualMsg}</p>}
+        <LinkButton href="/refleksi-visual" variant="secondary" className="mt-3"><Icon name="target" size={16} /> Coba refleksi visual</LinkButton>
       </Card>
     </div>
   );

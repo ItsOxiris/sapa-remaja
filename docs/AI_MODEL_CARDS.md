@@ -79,3 +79,22 @@ Still needed: an evaluation design with professionals, false-alert burden, subgr
 **Never allowed.** Emotion recognition, mental-state inference, identity matching, demographic inference, attractiveness or risk scoring; persisting images, thumbnails, landmarks or embeddings. Facial movement does not reliably reveal emotion (Barrett et al., 2019).
 
 **Current behaviour.** The endpoint returns 403 `feature_disabled` without reading the request body. The consent toggle is refused. A test verifies that no image bytes reach the logs.
+
+### Update (28 Nov 2026): on-device visual reflection implemented
+
+- `web/app/(remaja)/refleksi-visual/page.tsx` runs **MediaPipe Face Landmarker** (`@mediapipe/tasks-vision` 1.2.3, Apache-2.0; model `face_landmarker.task` float16 v1, vendored under `web/public/mediapipe/`) **in the browser**.
+- What it shows:
+  - a 478-point face mesh overlay;
+  - technical framing checks (face visible, centred, distance, average frame brightness);
+  - a reflection prompt that the **user** answers. The answer can be saved as a journal entry, text only.
+- What it never does:
+  - request blendshapes or expression coefficients;
+  - classify emotion or mental state;
+  - send any frame or landmark to the server, or store them.
+
+  `POST /api/v1/visual-reflection` always returns 403.
+- Gate:
+  - under-18 users are locked out (`under18_legal_gate`);
+  - adults need separate `visual_processing` consent;
+  - real (non-synthetic) accounts additionally need `ALLOW_MEDIAPIPE_VISUAL_REFLECTION`, which remains hard-locked.
+- **Why there is no "depression detection from the face":** facial movement does not reliably indicate emotion (Barrett et al., 2019, cited in the team abstract). The public datasets available are FER2013 and AffectNet, which contain posed emotion labels rather than depression labels, and DAIC-WOZ, which is research-licensed adult interview data. None of them supports a valid adolescent depression screen. The team abstract also states that the feature "does not claim to determine actual emotions or diagnose conditions".

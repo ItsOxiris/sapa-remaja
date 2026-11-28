@@ -21,6 +21,8 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    // Vendored MediaPipe runtime (Apache-2.0), not our code
+    "public/mediapipe/**",
   ]),
 ]);
 

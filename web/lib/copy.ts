@@ -44,7 +44,7 @@ export const PURPOSE_COPY: Record<string, { title: string; desc: string }> = {
   checkins: { title: "Menyimpan check-in", desc: "Jawaban check-in disimpan untuk kamu lihat sendiri." },
   journal_storage: { title: "Menyimpan jurnal", desc: "Jurnal pribadi, tidak dibaca siapa pun kecuali kamu bagikan." },
   journal_nlp: { title: "Saran tema jurnal (opsional)", desc: "Mesin menyarankan tema umum. Bisa keliru, boleh ditolak." },
-  visual_processing: { title: "Refleksi visual (nonaktif)", desc: "Tidak dipakai. Kamu tidak perlu foto untuk memakai SAPA." },
+  visual_processing: { title: "Refleksi visual (opsional)", desc: "Kamera diproses di perangkatmu saja. Tidak membaca emosi, tidak disimpan." },
   referral_sharing: { title: "Berbagi saat minta dukungan", desc: "Diberikan per permintaan, hanya untuk data yang kamu pilih." },
 };
 
