@@ -10,6 +10,9 @@ import { DOMAIN_COPY, SCALE, fmtDateTime, todayNotePrompt } from "@/lib/copy";
 import { useSession } from "@/lib/session";
 import { DOMAINS, type CheckIn, type CheckInValues, type Domain } from "@/lib/types";
 
+const FACES = ["😞", "🙁", "😐", "🙂", "😄"];
+const LEVELS = ["Sangat rendah", "Rendah", "Sedang", "Tinggi", "Sangat tinggi"];
+
 type Step = Domain | "note" | "review";
 const STEPS: Step[] = [...DOMAINS, "note", "review"];
 const isDomain = (s: Step): s is Domain => (DOMAINS as readonly string[]).includes(s);
@@ -34,8 +37,8 @@ function ScaleInput({ domain, value, onChange }: { domain: Domain; value: number
           return (
             <label
               key={n}
-              className={`flex aspect-square cursor-pointer flex-col items-center justify-center rounded-2xl text-xl font-bold ring-1 transition-all has-[:focus-visible]:outline has-[:focus-visible]:outline-3 has-[:focus-visible]:outline-dusk-500 ${
-                checked ? "scale-105 bg-sea-600 text-white shadow-md shadow-sea-600/30 ring-sea-600" : "bg-white text-ink-700 ring-sand-300 hover:ring-sea-500"
+              className={`flex aspect-square cursor-pointer flex-col items-center justify-center rounded-[22px] text-xl font-bold ring-1 transition-all duration-200 hover:-translate-y-1 active:scale-95 has-[:focus-visible]:outline has-[:focus-visible]:outline-3 has-[:focus-visible]:outline-dusk-500 ${
+                checked ? "scale-105 bg-sea-100 text-sea-900 shadow-md shadow-sea-600/20 ring-2 ring-sea-600" : "bg-sand-50 text-ink-700 ring-sand-200 hover:bg-sea-50 hover:ring-sea-500"
               }`}
             >
               <input
@@ -47,7 +50,8 @@ function ScaleInput({ domain, value, onChange }: { domain: Domain; value: number
                 className="sr-only"
                 aria-label={`${n} dari 5${n === 1 ? ` (${c.low})` : n === 5 ? ` (${c.high})` : ""}`}
               />
-              {n}
+              <span className="check-face text-[clamp(1.5rem,5vw,2.7rem)] leading-none" aria-hidden>{FACES[n-1]}</span>
+              <span className="mt-2 text-center text-[9px] font-semibold leading-tight sm:text-xs">{n===1?c.low:n===5?c.high:LEVELS[n-1]}</span>
             </label>
           );
         })}
@@ -146,7 +150,8 @@ export default function CheckInPage() {
         <h1 className="relative mt-4 text-xl font-bold">{done === "created" ? "Tersimpan. Terima kasih sudah meluangkan waktu." : "Jawaban hari ini sudah diperbarui."}</h1>
         <p className="mt-2 text-sm text-ink-500">Check-in ini hanya bisa kamu lihat sendiri.</p>
         <div className="mt-6 flex flex-col gap-2">
-          <Button onClick={() => router.push("/refleksi")}>Lihat refleksi pola</Button>
+          {me.capabilities?.journal && <Button onClick={() => router.push("/jurnal?from=check-in")}>Tulis refleksi hari ini</Button>}
+          <Button variant="secondary" onClick={() => router.push("/refleksi")}>Lihat refleksi pola</Button>
           <Button variant="ghost" onClick={() => router.push("/beranda")}>Kembali ke beranda</Button>
         </div>
       </Card>
@@ -195,7 +200,7 @@ export default function CheckInPage() {
       </div>
       <p className="sr-only" aria-live="polite">Langkah {i + 1} dari {STEPS.length}</p>
 
-      <Card className="!rounded-[30px] !p-6 md:!p-9">
+      <Card className="!rounded-[30px] !p-5 md:!p-9"><div key={step} className="sapa-page-enter">
         {isDomain(step) && <ScaleInput domain={step} value={vals[step]} onChange={(v) => setVals((s) => ({ ...s, [step]: v }))} />}
 
         {step === "note" && (
@@ -233,7 +238,7 @@ export default function CheckInPage() {
             {error && <div className="mt-3"><ErrorBox message={error} /></div>}
           </div>
         )}
-      </Card>
+      </div></Card>
 
       <div className="mt-4 flex items-center justify-between gap-2">
         <Button variant="quiet" onClick={() => setI((x) => Math.max(0, x - 1))} disabled={i === 0}>Kembali</Button>
@@ -251,7 +256,7 @@ export default function CheckInPage() {
         )}
       </div>
       {needsAnswer && (
-        <p id="pick-hint" className="mt-3 text-center text-xs text-ink-500">Pilih salah satu angka, atau tekan Lewati kalau tidak ingin menjawab.</p>
+        <p id="pick-hint" className="mt-3 text-center text-xs text-ink-500">Pilih satu ekspresi, atau tekan Lewati kalau tidak ingin menjawab.</p>
       )}
     </div>
   );
