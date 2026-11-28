@@ -167,3 +167,20 @@ body {
 /* Final canvas override: keep the product grounded in paper, not gradients. */
 html, body { background: #f7f5f0 !important; background-image: none !important; }
 body { background-attachment: initial; color: #20283b; }
+
+/* Premium adolescent experience, scoped to avoid changing staff/admin screens. */
+.sapa-premium-shell{background:radial-gradient(ellipse at 10% 0%,#e5ddff 0,transparent 48%),radial-gradient(ellipse at 100% 18%,#d9eef9 0,transparent 45%),#f8f6ff;min-height:100dvh;padding-bottom:calc(120px + env(safe-area-inset-bottom));color:#141b35}
+.sapa-premium-shell .sapa-editorial{width:min(100% - 2rem,1000px)}
+.sapa-premium-action{display:inline-flex;align-items:center;justify-content:center;gap:.5rem;background:#5143a8;color:white;min-height:48px;padding:0 24px;border-radius:999px;font-size:.875rem;font-weight:750;transition:transform .2s,background .2s}
+.sapa-premium-action:hover{background:#42348e}.sapa-premium-action:active{transform:scale(.97)}
+.moment-landscape{position:relative;isolation:isolate;overflow:hidden;background:#33395f}
+.moment-landscape::before,.moment-landscape::after{content:"";position:absolute;pointer-events:none;z-index:-1}
+.moment-landscape::before{inset:0;background:radial-gradient(ellipse at 75% 5%,#ffd8dc80,transparent 50%),linear-gradient(160deg,#b1b7eb55,transparent 60%)}
+.moment-landscape::after{width:160%;height:85%;left:-30%;bottom:-55%;border-radius:48%;background:#ffffff18;box-shadow:0 -36px 0 #ffffff12,0 -70px 0 #ffffff0a;transform:rotate(-10deg)}
+.moment-ocean{background:linear-gradient(155deg,#5c76a7,#28385e 70%)}
+.moment-forest{background:linear-gradient(155deg,#6c9691,#284a4c 70%)}
+.moment-dusk{background:linear-gradient(155deg,#a17eac,#4b345d 70%)}
+.sapa-orb{width:124px;height:124px;border-radius:50%;background:radial-gradient(circle at 30% 22%,#fcf0ff,#c6b5ef 42%,#9bbce7 72%,#786ac4);box-shadow:0 0 0 16px #c6b5ef25,0 0 0 32px #c6b5ef12,0 16px 40px #8172c855}
+.sapa-orb-active{animation:sapa-breath 8s ease-in-out infinite}
+@keyframes sapa-breath{0%,100%{transform:scale(.84)}50%{transform:scale(1.16)}}
+@media(prefers-reduced-motion:reduce){.sapa-orb-active{animation:none}.sapa-premium-action:active{transform:none}}
