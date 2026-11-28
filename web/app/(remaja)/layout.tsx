@@ -30,10 +30,10 @@ function AccountMenu() {
   return (
     <div className="relative" ref={ref}>
       <button onClick={() => setOpen((o) => !o)} aria-expanded={open} aria-haspopup="menu" aria-label="Menu akun"
-        className="flex h-11 w-11 items-center justify-center rounded-full bg-ink-900 text-sm font-bold text-white ring-4 ring-white shadow-sm transition hover:bg-sea-700">
+        className="flex h-11 w-11 items-center justify-center rounded-full bg-[#20283b] text-sm font-bold text-white transition hover:bg-[#38435d]">
         {me.display_name.charAt(0)}
       </button>
-      {open && <div role="menu" className="absolute right-0 top-14 z-30 w-64 overflow-hidden rounded-2xl border border-sand-200 bg-white shadow-xl">
+      {open && <div role="menu" className="absolute right-0 top-14 z-30 w-64 overflow-hidden rounded-md border border-[#dedbd4] bg-[#fbfaf7] shadow-xl">
         <div className="border-b border-sand-200 px-4 py-4"><p className="font-bold">{me.display_name}</p><p className="mt-1 text-xs text-ink-500">{me.org?.name} · usia {me.age_band}</p></div>
         <Link role="menuitem" href="/privasi" className="flex items-center gap-3 px-4 py-3 text-sm hover:bg-sand-50"><Icon name="shield" size={18} className="text-sea-600" /> Privasi & Persetujuan</Link>
         <Link role="menuitem" href="/refleksi" className="flex items-center gap-3 px-4 py-3 text-sm hover:bg-sand-50"><Icon name="chart" size={18} className="text-sea-600" /> Refleksi pola</Link>
@@ -46,21 +46,21 @@ function AccountMenu() {
 function Shell({ children }: { children: ReactNode }) {
   const path = usePathname();
   return (
-    <div className="min-h-screen pb-28 md:pb-12">
-      <header className="sticky top-0 z-20 border-b border-sand-200/70 bg-white/80 backdrop-blur-xl">
-        <div className="sapa-shell flex items-center justify-between py-3.5">
+    <div className="min-h-screen bg-[#f7f5f0] pb-24 text-[#20283b] md:pb-12">
+      <header className="sticky top-0 z-20 border-b border-[#dedbd4] bg-[#f7f5f0]/95 backdrop-blur-md">
+        <div className="sapa-editorial flex items-center justify-between py-3.5">
           <Link href="/beranda" aria-label="Beranda" className="rounded-xl"><Logo className="text-xl" /></Link>
           <div className="flex items-center gap-3">
-            <Link href="/bantuan" className="inline-flex h-11 items-center gap-2 rounded-full border border-sand-200 bg-white px-4 text-sm font-semibold text-dusk-700 transition hover:border-dusk-500 hover:bg-dusk-100">
+            <Link href="/bantuan" className="inline-flex h-11 items-center gap-2 rounded-md border border-[#dedbd4] bg-transparent px-4 text-sm font-semibold text-[#4f5870] transition hover:border-[#a99ae0] hover:bg-white">
               <Icon name="lifebuoy" size={18} /><span className="hidden sm:inline">Bantuan</span>
             </Link>
             <AccountMenu />
           </div>
         </div>
       </header>
-      <main id="main" className="sapa-shell pt-7 md:pt-10">{children}</main>
-      <nav aria-label="Navigasi utama" className="fixed inset-x-0 bottom-0 z-20 px-3 pb-[max(env(safe-area-inset-bottom),12px)] md:bottom-5 md:px-6 md:pb-0">
-        <ul className="mx-auto grid max-w-xl grid-cols-5 items-end rounded-[26px] border border-sand-200/90 bg-white/95 p-2 shadow-[0_16px_50px_-24px_rgba(20,27,53,.35)] backdrop-blur-xl md:max-w-2xl">
+      <main id="main" className="sapa-editorial pt-8 md:pt-12">{children}</main>
+      <nav aria-label="Navigasi utama" className="fixed inset-x-0 bottom-0 z-20 px-3 pb-[max(env(safe-area-inset-bottom),8px)] md:bottom-5 md:px-6 md:pb-0">
+        <ul className="mx-auto grid max-w-xl grid-cols-5 items-end border border-[#dedbd4] bg-[#fbfaf7]/95 p-1.5 shadow-[0_8px_28px_-18px_rgba(32,40,59,.3)] backdrop-blur-xl md:max-w-2xl">
           {NAV.map((n) => {
             const active = path === n.href || path.startsWith(n.href + "/");
             if ("primary" in n) return <li key={n.href} className="flex justify-center">
