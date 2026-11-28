@@ -98,3 +98,16 @@ Still needed: an evaluation design with professionals, false-alert burden, subgr
   - adults need separate `visual_processing` consent;
   - real (non-synthetic) accounts additionally need `ALLOW_MEDIAPIPE_VISUAL_REFLECTION`, which remains hard-locked.
 - **Why there is no "depression detection from the face":** facial movement does not reliably indicate emotion (Barrett et al., 2019, cited in the team abstract). The public datasets available are FER2013 and AffectNet, which contain posed emotion labels rather than depression labels, and DAIC-WOZ, which is research-licensed adult interview data. None of them supports a valid adolescent depression screen. The team abstract also states that the feature "does not claim to determine actual emotions or diagnose conditions".
+
+### Update: observable facial-pattern prompts (team decision, see DECISIONS D21)
+
+- The feature now requests MediaPipe **blendshapes** (pretrained by Google; we train nothing) and averages them over a 5-second on-device window.
+- `web/lib/face-patterns.ts` turns the averages into **physical descriptions of movement** with a reflection question, for example "Alismu tampak sedikit berkerut." → "Ada yang sedang kamu pikirkan…?". Inputs used:
+  - mouthSmile
+  - browDown
+  - browInnerUp
+  - eyeSquint/eyeBlink
+- It never produces an emotion or mental-state label or a score. `web/tests/face-patterns.test.mjs` fails if any emotion word appears.
+- The user then marks the suggestion **Cocok**, or **Kurang cocok** and names their own feeling. Gentle next steps follow, and a support link is always offered.
+- Raw scores are discarded when the camera stops. Only text the user chooses to save goes to the journal.
+- The thresholds (0.30–0.40) are UI heuristics and are not validated.

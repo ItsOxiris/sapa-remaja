@@ -1,9 +1,10 @@
 "use client";
 /**
  * Visual reflection — MediaPipe Face Landmarker, ON-DEVICE ONLY.
- * Allowed scope (AGENTS §7, PRD FR-042): landmark overlay + technical framing feedback, then a reflection the
- * USER writes. Never: emotion/expression classification, mental-state inference, identity, demographics,
- * scoring. No blendshapes are requested. Frames, landmarks and images never leave the browser and are not stored.
+ * 1) live 478-point mesh + framing checks; 2) a 5-second observation of facial MOVEMENT (blendshapes, averaged);
+ * 3) the app describes what it saw (e.g. "alis tampak berkerut") + a reflection question — never an emotion label;
+ * 4) the user confirms ("Cocok") or names their own feeling; 5) gentle next steps; 6) optional journal entry.
+ * Frames, landmarks and blendshapes never leave the browser and are discarded when the camera stops.
  */
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
@@ -11,17 +12,13 @@ import { Icon } from "@/components/icons";
 import { Button, Card, ErrorBox, Notice, PageTitle } from "@/components/ui";
 import { api } from "@/lib/api";
 import { BLOCK_REASON } from "@/lib/copy";
+import { FEELINGS, nextSteps, observe, type Blendshapes, type Observation } from "@/lib/face-patterns";
 import { useSession } from "@/lib/session";
 
 type Landmark = { x: number; y: number; z: number };
 type Checks = { face: boolean; centered: boolean; distance: "ok" | "far" | "near" | null; light: "ok" | "dark" | "bright" | null };
-type Phase = "intro" | "loading" | "live" | "reflect" | "saved";
-
-const PROMPTS = [
-  "Apa yang ingin kamu sampaikan pada dirimu hari ini?",
-  "Hal kecil apa yang sudah kamu lakukan dengan baik minggu ini?",
-  "Apa yang sedang kamu butuhkan saat ini?",
-];
+type Phase = "intro" | "loading" | "live" | "observing" | "result" | "saved";
+const OBSERVE_MS = 5000;
 
 export default function RefleksiVisual() {
   const { me, refresh } = useSession();
@@ -31,7 +28,11 @@ export default function RefleksiVisual() {
   const [error, setError] = useState<string | null>(null);
   const [checks, setChecks] = useState<Checks>({ face: false, centered: false, distance: null, light: null });
   const [stats, setStats] = useState({ points: 0, fps: 0 });
-  const [prompt, setPrompt] = useState(PROMPTS[0]);
+  const [progress, setProgress] = useState(0);
+  const [obs, setObs] = useState<Observation[]>([]);
+  const [verdict, setVerdict] = useState<"fits" | "not" | null>(null);
+  const [feeling, setFeeling] = useState<string | null>(null);
+  const [own, setOwn] = useState("");
   const [text, setText] = useState("");
   const [saving, setSaving] = useState(false);
 
@@ -41,6 +42,8 @@ export default function RefleksiVisual() {
   const rafRef = useRef<number>(0);
   // eslint-disable-next-line @typescript-eslint/no-explicit-any -- MediaPipe types are loaded dynamically
   const landmarkerRef = useRef<any>(null);
+  // Observation buffer lives only in memory for the 5-second window.
+  const obsRef = useRef<{ until: number; start: number; sums: Blendshapes; n: number } | null>(null);
 
   const stop = useCallback(() => {
     cancelAnimationFrame(rafRef.current);
@@ -48,6 +51,7 @@ export default function RefleksiVisual() {
     streamRef.current = null;
     landmarkerRef.current?.close?.();
     landmarkerRef.current = null;
+    obsRef.current = null;
     const c = canvasRef.current;
     c?.getContext("2d")?.clearRect(0, 0, c.width, c.height);
   }, []);
@@ -73,7 +77,7 @@ export default function RefleksiVisual() {
         baseOptions: { modelAssetPath: "/mediapipe/face_landmarker.task", delegate: "GPU" },
         runningMode: "VIDEO",
         numFaces: 1,
-        outputFaceBlendshapes: false, // expression coefficients deliberately NOT requested
+        outputFaceBlendshapes: true, // facial MOVEMENT coefficients, described physically — never mapped to emotions
         outputFacialTransformationMatrixes: false,
       });
       const stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "user", width: 640, height: 480 }, audio: false });
@@ -89,10 +93,10 @@ export default function RefleksiVisual() {
       const name = e instanceof Error ? e.name : "";
       setError(
         name === "NotAllowedError"
-          ? "Akses kamera ditolak. Kamu bisa mengizinkannya di pengaturan browser, atau lewati fitur ini. Kamu tidak perlu foto untuk memakai SAPA."
+          ? "Akses kamera ditolak. Kamu bisa mengizinkannya di pengaturan browser, atau lewati fitur ini."
           : name === "NotFoundError"
             ? "Kamera tidak ditemukan di perangkat ini."
-            : "Refleksi visual tidak bisa dimulai di perangkat ini. Fitur lain SAPA tetap bisa dipakai seperti biasa.",
+            : "Refleksi visual tidak bisa dimulai di perangkat ini. Fitur lain SAPA tetap bisa dipakai.",
       );
     }
   }
@@ -108,7 +112,7 @@ export default function RefleksiVisual() {
     const pctx = probe.getContext("2d", { willReadFrequently: true })!;
     const draw = new vision.DrawingUtils(ctx);
     let frames = 0;
-    let lastStat = performance.now();
+    let lastStat = 0; // set on first frame (avoids reading the clock outside the rAF callback)
     let lastVideoTime = -1;
 
     const tick = () => {
@@ -119,20 +123,31 @@ export default function RefleksiVisual() {
           canvas.width = video.videoWidth;
           canvas.height = video.videoHeight;
         }
-        const res = landmarkerRef.current.detectForVideo(video, performance.now());
+        const now = performance.now();
+        if (!lastStat) lastStat = now;
+        const res = landmarkerRef.current.detectForVideo(video, now);
         ctx.clearRect(0, 0, canvas.width, canvas.height);
         const lm: Landmark[] | undefined = res.faceLandmarks?.[0];
+        const observing = obsRef.current;
         if (lm) {
           const FL = vision.FaceLandmarker;
-          draw.drawConnectors(lm, FL.FACE_LANDMARKS_TESSELATION, { color: "rgba(219,230,76,0.35)", lineWidth: 0.6 });
+          const accent = observing ? "rgba(116,195,101,0.55)" : "rgba(219,230,76,0.35)";
+          draw.drawConnectors(lm, FL.FACE_LANDMARKS_TESSELATION, { color: accent, lineWidth: 0.6 });
           draw.drawConnectors(lm, FL.FACE_LANDMARKS_FACE_OVAL, { color: "#DBE64C", lineWidth: 2.5 });
           for (const part of [FL.FACE_LANDMARKS_LEFT_EYE, FL.FACE_LANDMARKS_RIGHT_EYE, FL.FACE_LANDMARKS_LEFT_EYEBROW, FL.FACE_LANDMARKS_RIGHT_EYEBROW, FL.FACE_LANDMARKS_LIPS])
             draw.drawConnectors(lm, part, { color: "#74C365", lineWidth: 2 });
+          const cats: { categoryName: string; score: number }[] | undefined = res.faceBlendshapes?.[0]?.categories;
+          if (observing && cats) {
+            for (const c of cats) observing.sums[c.categoryName] = (observing.sums[c.categoryName] ?? 0) + c.score;
+            observing.n++;
+          }
+        }
+        if (observing) {
+          setProgress(Math.min(1, (now - observing.start) / OBSERVE_MS));
+          if (now >= observing.until) finishObservation();
         }
         frames++;
-        const now = performance.now();
         if (now - lastStat > 400) {
-          // Technical framing checks only (position, size, light) — nothing about the person's expression.
           pctx.drawImage(video, 0, 0, 32, 24);
           const px = pctx.getImageData(0, 0, 32, 24).data;
           let sum = 0;
@@ -156,18 +171,46 @@ export default function RefleksiVisual() {
     rafRef.current = requestAnimationFrame(tick);
   }
 
-  function finish() {
-    stop();
-    setPrompt(PROMPTS[Math.floor(Math.random() * PROMPTS.length)]);
-    setPhase("reflect");
+  function beginObservation() {
+    const now = performance.now();
+    obsRef.current = { start: now, until: now + OBSERVE_MS, sums: {}, n: 0 };
+    setProgress(0);
+    setPhase("observing");
+  }
+
+  function finishObservation() {
+    const o = obsRef.current;
+    obsRef.current = null;
+    if (!o || o.n < 10) {
+      setPhase("live");
+      setError("Wajahmu belum terlihat jelas selama pengamatan. Atur posisi dan cahaya, lalu coba lagi.");
+      return;
+    }
+    const mean: Blendshapes = {};
+    for (const [k, v] of Object.entries(o.sums)) mean[k] = v / o.n;
+    stop(); // camera off; raw scores are discarded — only the text observation is kept on screen
+    setError(null);
+    setObs(observe(mean));
+    setVerdict(null);
+    setFeeling(null);
+    setPhase("result");
   }
 
   async function save() {
     if (!text.trim()) return;
     setSaving(true);
     setError(null);
+    const main = obs[0];
+    const lines = [
+      "Refleksi visual",
+      `Pengamatan kamera: ${obs.map((o) => o.seen).join(" ")}`,
+      verdict === "fits" ? "Saran pertanyaan terasa cocok." : `Kurang cocok. Perasaanku: ${feeling ?? (own.trim() || "-")}`,
+      `Pertanyaan: ${main?.prompt ?? ""}`,
+      "",
+      text.trim(),
+    ];
     try {
-      await api.createJournal(`Refleksi visual — ${prompt}\n\n${text.trim()}`);
+      await api.createJournal(lines.join("\n"));
       setPhase("saved");
     } catch (e) {
       setError(e instanceof Error ? e.message : "Gagal menyimpan.");
@@ -176,9 +219,7 @@ export default function RefleksiVisual() {
     }
   }
 
-  const header = (
-    <PageTitle title="Refleksi visual" subtitle="Lihat dirimu sejenak, lalu tulis refleksimu sendiri. Mesin tidak menebak perasaanmu." />
-  );
+  const header = <PageTitle title="Refleksi visual" subtitle="Kamera mengamati gerakan wajahmu, kamu yang menentukan artinya." />;
 
   if (state !== "allowed" && state !== "allowed_simulated" && state !== "consent_required") {
     return (
@@ -201,9 +242,9 @@ export default function RefleksiVisual() {
           <ul className="mt-3 space-y-2.5 text-sm text-ink-700">
             {[
               ["lock", "Gambar dari kamera diproses langsung di perangkatmu. Tidak dikirim ke server dan tidak disimpan."],
-              ["target", "Yang ditampilkan hanya titik-titik wajah dan saran posisi atau cahaya."],
-              ["shield", "SAPA tidak membaca emosi atau kondisi mentalmu dari wajah. Wajah tidak bisa menunjukkan perasaan yang sebenarnya."],
-              ["pencil", "Refleksinya kamu tulis sendiri. Kamu bisa berhenti kapan saja."],
+              ["target", "Kamera mengamati gerakan wajah (misalnya alis atau senyum) selama 5 detik, lalu memberi saran pertanyaan refleksi."],
+              ["shield", "SAPA tidak menebak emosimu. Wajah tidak selalu menunjukkan isi hati, jadi kamu yang memutuskan apakah sarannya cocok."],
+              ["pencil", "Kamu bisa berhenti kapan saja dan menarik persetujuan di Privasi."],
             ].map(([i, t]) => (
               <li key={t} className="flex gap-3">
                 <span className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-sea-50 text-sea-700"><Icon name={i as "lock"} size={16} /></span>
@@ -213,7 +254,7 @@ export default function RefleksiVisual() {
           </ul>
           <label className="mt-5 flex items-start gap-2 text-sm">
             <input type="checkbox" checked={agree} onChange={(e) => setAgree(e.target.checked)} className="mt-0.5 h-4 w-4 accent-sea-600" />
-            Saya mengerti dan ingin mencoba refleksi visual. Saya bisa menarik persetujuan ini di Privasi.
+            Saya mengerti dan ingin mencoba refleksi visual.
           </label>
           <Button className="mt-4 w-full" disabled={!agree} onClick={grant}>Setujui & lanjutkan</Button>
           {error && <div className="mt-3"><ErrorBox message={error} /></div>}
@@ -229,31 +270,86 @@ export default function RefleksiVisual() {
         <Card className="text-center">
           <span className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-sea-600 text-white"><Icon name="check" size={28} /></span>
           <p className="mt-3 text-lg font-bold">Refleksimu tersimpan di jurnal</p>
-          <p className="mt-1 text-sm text-ink-500">Yang disimpan hanya tulisanmu. Tidak ada gambar atau data wajah.</p>
-          <div className="mt-4 flex flex-col gap-2">
-            <Link href="/jurnal" className="font-semibold text-sea-700">Buka jurnal</Link>
-          </div>
+          <p className="mt-1 text-sm text-ink-500">Yang disimpan hanya tulisan. Tidak ada gambar atau data wajah.</p>
+          <Link href="/jurnal" className="mt-4 inline-block font-semibold text-sea-700">Buka jurnal</Link>
         </Card>
       </div>
     );
   }
 
-  if (phase === "reflect") {
+  if (phase === "result") {
+    const main = obs[0];
+    const steps = verdict ? nextSteps(verdict === "not" ? feeling ?? own : null, verdict === "fits" ? main?.key ?? null : null) : [];
     return (
       <div className="space-y-4">
         {header}
+        <section className="relative overflow-hidden rounded-[28px] bg-ink-900 p-6 text-white shadow-lift">
+          <div className="pointer-events-none absolute -right-20 -top-20 h-40 w-40 rounded-full border-[18px] border-sun-500/90" aria-hidden />
+          <p className="relative inline-flex items-center gap-1.5 rounded-full bg-white/10 px-3 py-1 text-xs font-semibold text-sun-500">
+            <Icon name="target" size={13} /> Yang terlihat oleh kamera
+          </p>
+          <ul className="relative mt-3 space-y-1.5">
+            {obs.map((o) => <li key={o.key} className="text-lg font-bold leading-snug">{o.seen}</li>)}
+          </ul>
+          <p className="relative mt-4 text-xs text-white/60">Ini pengamatan gerakan wajah, bukan tebakan perasaanmu. Gambar sudah dibuang.</p>
+        </section>
+
         <Card>
-          <p className="text-xs font-bold uppercase tracking-wider text-ink-500">Pertanyaan refleksi</p>
-          <label htmlFor="refl" className="mt-2 block text-xl font-bold leading-snug">{prompt}</label>
-          <textarea id="refl" rows={5} maxLength={2000} value={text} onChange={(e) => setText(e.target.value)}
-            className="mt-4 w-full rounded-2xl border border-sand-300 bg-sand-50 p-3 text-sm" placeholder="Tulis dengan kata-katamu sendiri…" />
-          <p className="mt-1 text-xs text-ink-500">Disimpan ke jurnal pribadimu. Hanya kamu yang bisa membacanya.</p>
-          {error && <div className="mt-3"><ErrorBox message={error} /></div>}
-          <div className="mt-4 flex justify-between gap-2">
-            <Button variant="quiet" onClick={() => setPhase("intro")}>Ulangi</Button>
-            <Button onClick={save} disabled={!text.trim() || saving || !me.capabilities?.journal}>{saving ? "Menyimpan…" : "Simpan ke jurnal"}</Button>
-          </div>
+          <p className="text-xs font-bold uppercase tracking-wider text-ink-500">Saran pertanyaan refleksi</p>
+          <p className="mt-2 text-xl font-bold leading-snug">{main?.prompt}</p>
+          {verdict === null && (
+            <>
+              <p className="mt-4 text-sm text-ink-700">Apakah saran ini cocok dengan yang kamu rasakan?</p>
+              <div className="mt-3 grid grid-cols-2 gap-2">
+                <Button onClick={() => setVerdict("fits")}><Icon name="check" size={16} /> Cocok</Button>
+                <Button variant="secondary" onClick={() => setVerdict("not")}>Kurang cocok</Button>
+              </div>
+            </>
+          )}
+          {verdict === "not" && (
+            <div className="mt-4">
+              <p className="text-sm font-semibold">Kalau begitu, bagaimana perasaanmu sebenarnya?</p>
+              <div className="mt-2 flex flex-wrap gap-2" role="radiogroup" aria-label="Perasaanku">
+                {FEELINGS.map((f) => (
+                  <button key={f} role="radio" aria-checked={feeling === f} onClick={() => { setFeeling(f); setOwn(""); }}
+                    className={`rounded-full px-3.5 py-2 text-sm font-semibold ring-1 transition ${feeling === f ? "bg-ink-900 text-white ring-ink-900" : "bg-white text-ink-700 ring-sand-300 hover:ring-sea-600"}`}>
+                    {f}
+                  </button>
+                ))}
+              </div>
+              <input aria-label="Tulis perasaanmu sendiri" value={own} onChange={(e) => { setOwn(e.target.value); setFeeling(null); }} maxLength={60}
+                placeholder="atau tulis sendiri…" className="mt-2 w-full rounded-2xl border border-sand-300 bg-sand-50 px-4 py-2.5 text-sm" />
+            </div>
+          )}
+          {verdict === "fits" && <p className="mt-4 rounded-2xl bg-sea-50 p-3 text-sm font-semibold text-sea-700">Terima kasih. Kamu menandai saran ini cocok.</p>}
         </Card>
+
+        {verdict && (verdict === "fits" || feeling || own.trim()) && (
+          <>
+            <Card>
+              <p className="text-xs font-bold uppercase tracking-wider text-ink-500">Langkah kecil yang bisa dicoba</p>
+              <ul className="mt-3 space-y-2">
+                {steps.map((s) => (
+                  <li key={s.text} className="flex items-start gap-3 rounded-2xl bg-sand-50 p-3 text-sm">
+                    <Icon name="sparkle" size={16} className="mt-0.5 shrink-0 text-sea-600" />
+                    <span className="flex-1">{s.text}{s.href && <Link href={s.href} className="ml-1 font-semibold text-sea-700 underline">{s.cta}</Link>}</span>
+                  </li>
+                ))}
+              </ul>
+            </Card>
+            <Card>
+              <label htmlFor="refl" className="font-bold">Tulis refleksimu <span className="font-normal text-ink-500">(opsional)</span></label>
+              <textarea id="refl" rows={4} maxLength={2000} value={text} onChange={(e) => setText(e.target.value)}
+                className="mt-2 w-full rounded-2xl border border-sand-300 bg-sand-50 p-3 text-sm" placeholder="Tulis dengan kata-katamu sendiri…" />
+              <p className="mt-1 text-xs text-ink-500">Disimpan ke jurnal pribadimu. Hanya kamu yang bisa membacanya.</p>
+              {error && <div className="mt-3"><ErrorBox message={error} /></div>}
+              <div className="mt-3 flex justify-between gap-2">
+                <Button variant="quiet" onClick={() => setPhase("intro")}>Ulangi</Button>
+                <Button onClick={save} disabled={!text.trim() || saving || !me.capabilities?.journal}>{saving ? "Menyimpan…" : "Simpan ke jurnal"}</Button>
+              </div>
+            </Card>
+          </>
+        )}
       </div>
     );
   }
@@ -265,6 +361,7 @@ export default function RefleksiVisual() {
     [checks.distance === "ok", checks.distance === "far" ? "Mendekat sedikit" : checks.distance === "near" ? "Mundur sedikit" : "Jarak pas"],
     [checks.light === "ok", checks.light === "dark" ? "Cahaya kurang" : checks.light === "bright" ? "Terlalu terang" : "Cahaya cukup"],
   ];
+  const live = phase === "live" || phase === "observing";
 
   return (
     <div className="space-y-4">
@@ -273,18 +370,24 @@ export default function RefleksiVisual() {
         <div className="relative aspect-[3/4] w-full sm:aspect-[4/3]">
           <video ref={videoRef} playsInline muted aria-label="Pratinjau kamera, hanya di perangkatmu" className="absolute inset-0 h-full w-full -scale-x-100 object-cover" />
           <canvas ref={canvasRef} aria-hidden className="absolute inset-0 h-full w-full -scale-x-100 object-cover" />
-          {phase !== "live" && (
+          {!live && (
             <div className="absolute inset-0 flex flex-col items-center justify-center p-8 text-center text-white">
               <span className="flex h-16 w-16 items-center justify-center rounded-full bg-white/10 ring-1 ring-white/20"><Icon name="target" size={30} /></span>
               <p className="mt-4 text-lg font-bold">{phase === "loading" ? "Menyiapkan model di perangkatmu…" : "Siap ketika kamu siap"}</p>
               <p className="mt-1 max-w-xs text-sm text-white/70">Model Face Landmarker berjalan di browser. Tidak ada gambar yang diunggah.</p>
             </div>
           )}
-          {phase === "live" && (
+          {live && (
             <div className="absolute left-3 top-3 flex flex-wrap gap-1.5 text-[11px] font-semibold">
               <span className="rounded-full bg-ink-900/70 px-2.5 py-1 text-sun-500 backdrop-blur">{stats.points} titik wajah</span>
               <span className="rounded-full bg-ink-900/70 px-2.5 py-1 text-white backdrop-blur">{stats.fps} fps</span>
               <span className="inline-flex items-center gap-1 rounded-full bg-ink-900/70 px-2.5 py-1 text-white backdrop-blur"><Icon name="lock" size={12} /> di perangkat</span>
+            </div>
+          )}
+          {phase === "observing" && (
+            <div className="absolute inset-x-4 bottom-4 rounded-2xl bg-ink-900/75 p-3 text-white backdrop-blur" role="status" aria-live="polite">
+              <p className="text-sm font-bold">Mengamati gerakan wajah… tetap rileks</p>
+              <div className="mt-2 h-1.5 rounded-full bg-white/20"><div className="h-1.5 rounded-full bg-sun-500 transition-all" style={{ width: `${progress * 100}%` }} /></div>
             </div>
           )}
         </div>
@@ -303,7 +406,6 @@ export default function RefleksiVisual() {
               </li>
             ))}
           </ul>
-          <p className="mt-3 text-xs text-ink-500">Ini hanya saran posisi dan cahaya, bukan penilaian tentang dirimu.</p>
         </Card>
       )}
 
@@ -311,16 +413,16 @@ export default function RefleksiVisual() {
       <div className="flex gap-2">
         {phase === "live" ? (
           <>
-            <Button variant="quiet" onClick={() => { stop(); setPhase("intro"); }}>Matikan kamera</Button>
-            <Button className="flex-1" onClick={finish}>Tulis refleksi <Icon name="arrow" size={16} /></Button>
+            <Button variant="quiet" onClick={() => { stop(); setPhase("intro"); }}>Matikan</Button>
+            <Button className="flex-1" onClick={beginObservation} disabled={!checks.face}>Amati 5 detik <Icon name="arrow" size={16} /></Button>
           </>
+        ) : phase === "observing" ? (
+          <Button className="flex-1" variant="quiet" onClick={() => { obsRef.current = null; setPhase("live"); }}>Batalkan</Button>
         ) : (
-          <Button className="flex-1" onClick={start} disabled={phase === "loading"}>
-            {phase === "loading" ? "Memuat…" : "Nyalakan kamera"}
-          </Button>
+          <Button className="flex-1" onClick={start} disabled={phase === "loading"}>{phase === "loading" ? "Memuat…" : "Nyalakan kamera"}</Button>
         )}
       </div>
-      <p className="text-center text-xs text-ink-500">Kamera mati otomatis saat kamu meninggalkan halaman ini.</p>
+      <p className="text-center text-xs text-ink-500">Kamera mati otomatis setelah pengamatan atau saat kamu meninggalkan halaman ini.</p>
     </div>
   );
 }
