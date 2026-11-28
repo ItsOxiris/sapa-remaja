@@ -7,6 +7,7 @@ import { Badge, Button, Card, Empty, ErrorBox, Loading, MachineLabel, Notice, Pa
 import { api } from "@/lib/api";
 import { BLOCK_REASON, fmtDateTime } from "@/lib/copy";
 import { useSession } from "@/lib/session";
+import { joinJournal, splitJournal, journalTitle, JOURNAL_PROMPTS } from "@/lib/journal-format";
 import type { JournalEntry } from "@/lib/types";
 
 function ThemeBlock({ entry, nlpState, onChange }: { entry: JournalEntry; nlpState: string; onChange: () => void }) {
@@ -75,6 +76,9 @@ export default function JurnalPage() {
   const [entries, setEntries] = useState<JournalEntry[] | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [draft, setDraft] = useState("");
+  const [title,setTitle]=useState("");
+  const [prompt,setPrompt]=useState(0);
+  useEffect(()=>{if(new URLSearchParams(window.location.search).get("from")==="check-in") {setPrompt(1);setTitle("Refleksi hari ini");}},[]);
   const [editing, setEditing] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
 
@@ -87,12 +91,15 @@ export default function JurnalPage() {
 
   async function save() {
     if (!draft.trim()) return;
+    const content=joinJournal(title,draft);
+    if(content.length>5000){setError("Judul dan isi maksimal 5000 karakter.");return;}
     setSaving(true);
     setError(null);
     try {
-      if (editing) await api.updateJournal(editing, draft);
-      else await api.createJournal(draft);
+      if (editing) await api.updateJournal(editing, content);
+      else await api.createJournal(content);
       setDraft("");
+      setTitle("");setPrompt(0);
       setEditing(null);
       load();
     } catch (e) {
@@ -118,7 +125,11 @@ export default function JurnalPage() {
       <ServiceBlocked me={me} />
 
       {canWrite ? (
-        <Card>
+        <Card className="!p-6 md:!p-9">
+          <div className="mb-5"><p className="sapa-eyebrow">Ruang menulis</p><h2 className="mt-2 text-2xl font-bold tracking-tight">Apa yang ingin kamu ceritakan?</h2></div>
+          {!editing&&<div className="mb-5 flex flex-wrap gap-2" role="group" aria-label="Panduan menulis">{JOURNAL_PROMPTS.map((p,i)=><button key={p.label} type="button" aria-pressed={prompt===i} onClick={()=>{setPrompt(i);if(!title||JOURNAL_PROMPTS.some(x=>x.title===title))setTitle(p.title);}} className={`rounded-full px-4 py-2 text-xs font-semibold transition ${prompt===i?"bg-sea-700 text-white":"bg-sand-100 text-ink-700 hover:bg-sea-100"}`}>{p.label}</button>)}</div>}
+          <label htmlFor="journal-title" className="sr-only">Judul jurnal (opsional)</label><input id="journal-title" value={title} onChange={e=>setTitle(e.target.value)} maxLength={100} placeholder="Judul catatan (opsional)" className="mb-4 w-full border-b border-sand-200 bg-transparent py-3 text-2xl font-bold tracking-tight placeholder:text-ink-500/60"/>
+          <p className="mb-4 rounded-2xl bg-sea-50 p-4 text-sm text-sea-900">{JOURNAL_PROMPTS[prompt].prompt}</p>
           <label htmlFor="journal" className="font-semibold">
             {editing ? "Ubah entri" : "Entri baru"}
           </label>
@@ -127,9 +138,9 @@ export default function JurnalPage() {
             value={draft}
             onChange={(e) => setDraft(e.target.value)}
             rows={5}
-            maxLength={5000}
+            maxLength={title.trim()?Math.max(0,4992-title.trim().length):5000}
             placeholder="Hari ini aku…"
-            className="mt-2 min-h-40 w-full resize-y rounded-2xl border border-sand-300 bg-[#faf9ff] p-4 text-[15px] leading-7 text-ink-900 placeholder:text-ink-500/70 transition focus:border-sea-500 focus:bg-white focus:outline-none focus:ring-4 focus:ring-sea-50"
+            className="mt-2 min-h-52 w-full resize-y rounded-2xl border border-sand-300 bg-white/60 p-5 text-[15px] leading-7 text-ink-900 placeholder:text-ink-500/70 transition focus:border-sea-500 focus:bg-white focus:outline-none focus:ring-4 focus:ring-sea-50"
           />
           <p className="mt-1 text-xs text-ink-500">
             Disimpan tanpa analisis. Saran tema bersifat opsional dan baru jalan kalau kamu menekan tombolnya sendiri.
@@ -139,7 +150,7 @@ export default function JurnalPage() {
               {saving ? "Menyimpan…" : "Simpan"}
             </Button>
             {editing && (
-              <Button variant="quiet" onClick={() => { setEditing(null); setDraft(""); }}>
+              <Button variant="quiet" onClick={() => { setEditing(null); setDraft("");setTitle("");setPrompt(0); }}>
                 Batal
               </Button>
             )}
@@ -166,7 +177,7 @@ export default function JurnalPage() {
                 </p>
                 <div className="-mr-2 flex">
                   <button aria-label="Ubah entri" className="flex h-9 w-9 items-center justify-center rounded-full text-ink-500 hover:bg-sand-100 hover:text-sea-700"
-                    onClick={() => { setEditing(e.id); setDraft(e.content); window.scrollTo({ top: 0, behavior: "smooth" }); }}>
+                    onClick={() => { setEditing(e.id); const parts=splitJournal(e.content);setDraft(parts.body);setTitle(parts.title); window.scrollTo({ top: 0, behavior: "smooth" }); }}>
                     <Icon name="pencil" size={17} />
                   </button>
                   <button aria-label="Hapus entri" className="flex h-9 w-9 items-center justify-center rounded-full text-ink-500 hover:bg-sand-100" onClick={() => remove(e.id)}>
@@ -174,7 +185,7 @@ export default function JurnalPage() {
                   </button>
                 </div>
               </div>
-              <p className="mt-4 whitespace-pre-wrap text-[15px] leading-7 text-ink-800">{e.content}</p>
+              <h2 className="mt-4 text-xl font-bold tracking-tight">{journalTitle(e.content)}</h2><p className="mt-3 whitespace-pre-wrap text-[15px] leading-7 text-ink-700">{splitJournal(e.content).body}</p>
               <ThemeBlock entry={e} nlpState={me.capabilities?.journal_nlp ?? "model_disabled"} onChange={load} />
             </Card>
           </li>
