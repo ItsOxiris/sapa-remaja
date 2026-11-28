@@ -64,9 +64,7 @@ export function SessionProvider({ roles, children }: { roles: Role[]; children: 
     );
   if (!me)
     return (
-      <div className="flex min-h-[60vh] items-center justify-center text-sm text-ink-500" role="status">
-        Memuat…
-      </div>
+      <div className="sapa-splash" role="status"><span className="sapa-loading-orb sapa-splash-orb" aria-hidden/><strong className="text-2xl tracking-tight text-ink-900">SAPA Remaja</strong><span className="text-sm text-ink-500">Menyiapkan ruangmu…</span></div>
     );
   return <Ctx.Provider value={{ me, refresh, logout }}>{children(me)}</Ctx.Provider>;
 }
