@@ -39,20 +39,9 @@
   color-scheme: light;
 }
 
-html {
-  background: #f1eeff; /* matches the end of the body gradient, so overscroll never shows white */
-}
+html { background: #f7f5f0; }
 
-body {
-  /* Lilac atmosphere: a very light lavender canvas with a soft violet/sky glow at the top. */
-  background:
-    radial-gradient(90% 40% at 100% 0%, rgb(89 187 212 / 0.16) 0%, transparent 60%),
-    radial-gradient(80% 40% at 0% 0%, rgb(156 145 232 / 0.22) 0%, transparent 60%),
-    linear-gradient(180deg, #f8f6ff 0%, #f1eeff 100%);
-  background-attachment: fixed;
-  color: var(--color-ink-900);
-  -webkit-tap-highlight-color: transparent;
-}
+body { background: #f7f5f0; color: #20283b; -webkit-tap-highlight-color: transparent; }
 
 button,
 summary,
@@ -115,12 +104,7 @@ button {
 @keyframes tick-in { from { opacity: 0.25; } to { opacity: 1; } }
 .tick-in { animation: tick-in 0.35s ease-out both; }
 
-.brand-bg {
-  background:
-    radial-gradient(70% 45% at 100% 0%, rgb(89 187 212 / 0.22) 0%, transparent 60%),
-    radial-gradient(60% 40% at 0% 15%, rgb(156 145 232 / 0.28) 0%, transparent 60%),
-    var(--color-sand-50);
-}
+.brand-bg { background: #f7f5f0; }
 
 /* SAPA gradient. Primary actions use the deeper stops so white text passes WCAG AA. */
 .bg-sapa {
@@ -169,3 +153,13 @@ body {
   .sapa-hover { transition: transform .22s ease, box-shadow .22s ease, border-color .22s ease; }
   .sapa-hover:hover { transform: translateY(-3px); box-shadow: 0 18px 42px -24px rgb(32 27 77 / .34); }
 }
+
+/* Editorial direction: calm paper, ink, and restrained lavender. */
+:root { --sapa-paper:#f7f5f0; --sapa-ink:#20283b; --sapa-lilac:#a99ae0; --sapa-teal:#79b8b0; }
+.sapa-editorial { max-width: 1160px; width: min(100% - 2.5rem,1160px); margin-inline:auto; }
+.sapa-rule { border-color:#dedbd4; }
+.sapa-kicker { font-size:.68rem; letter-spacing:.16em; text-transform:uppercase; font-weight:700; color:#70678f; }
+.sapa-serif { font-family: Georgia, 'Times New Roman', serif; letter-spacing:-.045em; font-weight:400; }
+.sapa-plain-card { background:transparent; border:0; border-top:1px solid #dedbd4; border-radius:0; box-shadow:none; }
+.sapa-action { display:inline-flex; align-items:center; justify-content:center; gap:.65rem; min-height:48px; padding:0 22px; background:#20283b; color:white; border-radius:8px; font-size:.875rem; font-weight:650; transition:background .18s ease,transform .18s ease; }
+.sapa-action:hover { background:#38435d; transform:translateY(-1px); }
