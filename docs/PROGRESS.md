@@ -27,7 +27,9 @@ submission 30 Nov 2026. Video (≤2 min, English) must show user flow / early pr
 
 ## Status
 - [x] Context studied, env checked, venv + deps, Next scaffold, compose file
-- [ ] backend app (models, gates, routers, ml, seed, alembic)
-- [ ] backend tests (MASTER_PROMPT §14 scenarios)
-- [ ] web UI (adolescent / staff / admin) + PWA manifest + static-only service worker
-- [ ] docs (README, ARCHITECTURE, DECISIONS, AI_MODEL_CARDS, SECURITY_PRIVACY, RELEASE_GATES, flag matrix)
+- [x] backend app (models, gates, routers, ml, seed, alembic) — Postgres driver = pg8000 (psycopg DLL blocked by Windows App Control); use `python -m alembic`, not .exe shims
+- [x] backend tests (25 pass; test_16b needs web/public/sw.js)
+- [x] web UI (adolescent / staff / admin) + PWA + static-only SW — runs on port 3100 (3000 taken by coldtrack)
+- [x] docs (README, ARCHITECTURE, DECISIONS, AI_MODEL_CARDS, SECURITY_PRIVACY, RELEASE_GATES, flag matrix)
+- [ ] push to github.com/ItsOxiris/sapa-remaja (blocked: Git libcurl blocked by Windows App Control; no SSH key). Commits authored as user, NO Claude co-author line (user request).
+- Next ideas: screenshot pass in a real browser, Playwright e2e, record demo video (≤2 min, English)

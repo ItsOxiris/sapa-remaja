@@ -1,0 +1,93 @@
+# SAPA Remaja AI — prototype
+
+**Personalized Wellbeing Pattern Detection and Referral** · Team PKSMW · STACK 2026 (Case 2 — Stronger Communities and Everyday Services)
+
+SAPA Remaja AI helps adolescents (15–19) reflect on changes in their **own** self-reported wellbeing over time and, **when they choose**, ask a school counsellor (Guru BK) or the Puskesmas PKPR team for human support, sharing only what they select.
+
+> ⚠️ **Synthetic-data prototype.** Not a diagnostic, therapeutic, or emergency service. Do not use it with real adolescents until every gate in [docs/RELEASE_GATES.md](docs/RELEASE_GATES.md) is signed off. Under-18 AI profiling is hard-locked off (PP 17/2025 Art. 19).
+
+## Stack
+
+| Layer | Tech |
+|---|---|
+| Frontend | Next.js 16 (App Router, TypeScript), Tailwind CSS 4, installable PWA (static-only service worker) |
+| Backend | Python 3.12, FastAPI, Pydantic v2, SQLAlchemy 2, Alembic |
+| Database | PostgreSQL 17 (Docker) · SQLite for automated tests |
+| AI (sandboxed) | scikit-learn Isolation Forest + robust-deviation check (own baseline only) · mock journal-theme analyzer behind an IndoBERT interface · MediaPipe interface (disabled) |
+
+## Run locally
+
+Prerequisites: Docker Desktop, Python 3.12, Node.js 20+.
+
+```bash
+# 1. Database
+docker compose up -d db                      # Postgres on 127.0.0.1:5433
+
+# 2. Backend
+cd backend
+python -m venv .venv
+.venv/Scripts/python -m pip install -r requirements.txt     # macOS/Linux: .venv/bin/python
+cp .env.example .env
+.venv/Scripts/python -m alembic upgrade head
+.venv/Scripts/python -m app.seed --reset                    # synthetic DEMO data (rebuilds the DB)
+.venv/Scripts/python -m uvicorn app.main:app --port 8000    # API docs: http://127.0.0.1:8000/docs
+
+# 3. Frontend (new terminal)
+cd web
+npm install
+npm run dev -- -p 3100                       # or: npm run build && npm start -- -p 3100
+```
+
+Open **http://localhost:3100** → *Masuk ke demo* → pick an account.
+
+> Windows note: this machine's Application Control policy blocks some native binaries (venv `.exe` launchers, `psycopg`'s libpq DLL, Git's `libcurl`). That is why the commands use `python -m …` and the pure-Python `pg8000` Postgres driver.
+
+### Demo accounts (all synthetic)
+
+| Account | Who | What it demonstrates |
+|---|---|---|
+| `siswa18` | Raka, 18–19, Sekolah Mitra A | Full consent; 10 weeks of check-ins with a recent drop in sleep/energy/mood → **simulated** reflection |
+| `siswa16` | Nadia, 15–16 | Guardian confirmed; AI reflection **blocked by the under-18 legal gate** |
+| `siswa17` | Dimas, 17 | Guardian confirmation **pending** → recording blocked (Art. 9 pathway) |
+| `siswa19` | Sari, 18–19, Sekolah Mitra B | Little history → no trend is fabricated |
+| `konselor_a` / `konselor_b` | School counsellors | See only their own school's referrals |
+| `pkpr` | Puskesmas PKPR team | Sees only PKPR referrals from schools in its catchment |
+| `admin` | Project operator | Flags, orgs, staff, consent versions, contacts, audit — **no journal access** |
+
+### Suggested 2-minute demo path
+
+1. `siswa18` → **Check-in** (6 skippable questions → review → save).
+2. **Refleksi** → simulated observation: plain language, own-baseline chart, uncertainty, "Ya, sesuai / Tidak sesuai / Sembunyikan".
+3. **Jurnal** → private by default → optional theme suggestion (labelled *machine-generated · SIMULASI*), accept/reject.
+4. **Dukungan** → pick Guru BK → select one journal entry → review the exact share packet → send.
+5. Sign in as `konselor_a` → the referral shows only the selected items → *Diterima* → status visible to Raka.
+6. `siswa16` → **Refleksi** shows the legal-gate state; `admin` → **Feature Flags** shows under-18 profiling 🔒 locked.
+
+## Tests
+
+```bash
+cd backend && .venv/Scripts/python -m pytest -q        # 26 tests: consent/age gates, AI gates, IDOR, staff scope,
+                                                        # payload minimisation, withdrawal/deletion, audit, caching, migrations
+cd web && npm run lint && npm run typecheck && npm test # + service-worker cache-exclusion tests
+```
+
+## Repository map
+
+```
+backend/app/        config, models, gates (age/consent/AI), flags, security, services/, routers/, ml/, seed
+backend/alembic/    migrations
+backend/tests/      MASTER_PROMPT §14 scenarios
+web/app/            (remaja)/ adolescent PWA · staff/ · admin/ · masuk/ (demo sign-in)
+web/lib/            typed API client + contracts, Indonesian copy
+web/public/sw.js    static-only service worker
+docs/               architecture, decisions, model cards, security & privacy, release gates, PRD, master prompt
+```
+
+## Documentation
+
+- [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) — components, trust boundaries, data flow
+- [docs/DECISIONS.md](docs/DECISIONS.md) — choices, alternatives, open risks
+- [docs/AI_MODEL_CARDS.md](docs/AI_MODEL_CARDS.md) — intended and prohibited use, limitations
+- [docs/SECURITY_PRIVACY.md](docs/SECURITY_PRIVACY.md) — threat model, data map, retention
+- [docs/RELEASE_GATES.md](docs/RELEASE_GATES.md) — feature-flag matrix, blockers, approvals still needed
+- [AGENTS.md](AGENTS.md) · [docs/PRD.md](docs/PRD.md) · [docs/MASTER_PROMPT.md](docs/MASTER_PROMPT.md) — source specifications

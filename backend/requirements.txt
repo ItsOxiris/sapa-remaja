@@ -1,0 +1,11 @@
+alembic==1.20.1
+fastapi==0.165.0
+httpx==0.29.0
+numpy==2.5.5
+pg8000==1.31.6
+pydantic==2.14.4
+pydantic-settings==2.16.3
+pytest==9.2.0
+scikit-learn==1.9.1
+SQLAlchemy==2.1.9
+uvicorn==0.54.0

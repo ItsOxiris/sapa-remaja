@@ -1,0 +1,13 @@
+{
+  "name": "SAPA Remaja (Prototype)",
+  "short_name": "SAPA",
+  "description": "Prototype refleksi kesejahteraan & rujukan sukarela. Data sintetis.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#fcfaf6",
+  "theme_color": "#1f766f",
+  "lang": "id",
+  "icons": [
+    { "src": "/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }
+  ]
+}

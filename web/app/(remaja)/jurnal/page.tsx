@@ -1,0 +1,186 @@
+"use client";
+import Link from "next/link";
+import { useCallback, useEffect, useState } from "react";
+import { ServiceBlocked } from "@/components/blocked";
+import { Badge, Button, Card, Empty, ErrorBox, Loading, MachineLabel, Notice, PageTitle } from "@/components/ui";
+import { api } from "@/lib/api";
+import { BLOCK_REASON, fmtDateTime } from "@/lib/copy";
+import { useSession } from "@/lib/session";
+import type { JournalEntry } from "@/lib/types";
+
+function ThemeBlock({ entry, nlpState, onChange }: { entry: JournalEntry; nlpState: string; onChange: () => void }) {
+  const [busy, setBusy] = useState(false);
+  const [msg, setMsg] = useState<string | null>(null);
+  const allowed = nlpState.startsWith("allowed");
+
+  async function analyse() {
+    setBusy(true);
+    setMsg(null);
+    try {
+      const r = await api.analyseJournal(entry.id);
+      setMsg(r.message);
+      onChange();
+    } catch (e) {
+      setMsg(e instanceof Error ? e.message : "Gagal.");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return (
+    <div className="mt-3 rounded-2xl bg-sand-50 p-3 ring-1 ring-sand-200">
+      {entry.themes.length > 0 && (
+        <div className="space-y-2">
+          <MachineLabel simulated={entry.themes.some((t) => t.is_simulated)} />
+          {entry.themes.map((t) => (
+            <div key={t.id} className={`rounded-xl bg-white p-3 ring-1 ring-sand-200 ${t.status === "rejected" ? "opacity-50" : ""}`}>
+              <div className="flex items-center justify-between gap-2">
+                <p className="text-sm font-semibold">Tema: {t.theme_label}</p>
+                {t.status !== "pending" && <Badge tone={t.status === "accepted" ? "sea" : "sand"}>{t.status === "accepted" ? "Kamu terima" : "Kamu tolak"}</Badge>}
+              </div>
+              <p className="mt-1 text-xs text-ink-500">
+                Alasan mesin, berdasarkan kalimat ini: <q className="italic">{t.evidence_span}</q>
+              </p>
+              {t.status === "pending" && (
+                <div className="mt-2 flex gap-2">
+                  <Button variant="secondary" className="min-h-9 px-3 text-xs" onClick={() => api.decideTheme(t.id, "accepted").then(onChange)}>
+                    Sesuai
+                  </Button>
+                  <Button variant="quiet" className="min-h-9 px-3 text-xs" onClick={() => api.decideTheme(t.id, "rejected").then(onChange)}>
+                    Tidak sesuai
+                  </Button>
+                </div>
+              )}
+            </div>
+          ))}
+        </div>
+      )}
+      {allowed ? (
+        <div className="mt-2 flex flex-wrap items-center gap-2">
+          <Button variant="ghost" className="min-h-9 px-3 text-xs" onClick={analyse} disabled={busy}>
+            {busy ? "Menganalisis…" : entry.themes.length ? "Analisis ulang tema" : "Sarankan tema (opsional)"}
+          </Button>
+          {nlpState === "allowed_simulated" && <span className="text-[11px] text-ink-500">Simulasi kata kunci, bukan IndoBERT.</span>}
+        </div>
+      ) : (
+        <p className="text-xs text-ink-500">Saran tema otomatis tidak aktif: {BLOCK_REASON[nlpState] ?? nlpState}</p>
+      )}
+      {msg && <p className="mt-2 text-xs text-ink-700" role="status">{msg}</p>}
+    </div>
+  );
+}
+
+export default function JurnalPage() {
+  const { me } = useSession();
+  const [entries, setEntries] = useState<JournalEntry[] | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const [draft, setDraft] = useState("");
+  const [editing, setEditing] = useState<string | null>(null);
+  const [saving, setSaving] = useState(false);
+
+  const load = useCallback(() => {
+    api.journals().then(setEntries).catch((e) => setError(e.message));
+  }, []);
+  useEffect(load, [load]);
+
+  const canWrite = !!me.capabilities?.journal;
+
+  async function save() {
+    if (!draft.trim()) return;
+    setSaving(true);
+    setError(null);
+    try {
+      if (editing) await api.updateJournal(editing, draft);
+      else await api.createJournal(draft);
+      setDraft("");
+      setEditing(null);
+      load();
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "Gagal menyimpan.");
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  async function remove(id: string) {
+    if (!confirm("Hapus entri jurnal ini secara permanen?")) return;
+    await api.deleteJournal(id).catch((e) => setError(e.message));
+    load();
+  }
+
+  return (
+    <div className="space-y-5">
+      <PageTitle title="Jurnal" subtitle="Opsional. Tulis apa saja, kapan saja." />
+      <Notice tone="sea" title="Siapa yang bisa membaca?">
+        Hanya kamu. Isinya tidak dibagikan kepada konselor, Puskesmas, sekolah, atau orang tua, kecuali kamu sendiri
+        memilih entri tertentu saat membuat permintaan dukungan. Admin sistem pun tidak bisa membacanya.
+      </Notice>
+      <ServiceBlocked me={me} />
+
+      {canWrite ? (
+        <Card>
+          <label htmlFor="journal" className="font-semibold">
+            {editing ? "Ubah entri" : "Entri baru"}
+          </label>
+          <textarea
+            id="journal"
+            value={draft}
+            onChange={(e) => setDraft(e.target.value)}
+            rows={5}
+            maxLength={5000}
+            placeholder="Hari ini aku…"
+            className="mt-2 w-full rounded-2xl border border-sand-300 bg-sand-50 p-3 text-sm"
+          />
+          <p className="mt-1 text-xs text-ink-500">
+            Disimpan tanpa analisis. Saran tema bersifat opsional dan baru jalan kalau kamu menekan tombolnya sendiri.
+          </p>
+          <div className="mt-3 flex gap-2">
+            <Button onClick={save} disabled={saving || !draft.trim()}>
+              {saving ? "Menyimpan…" : "Simpan"}
+            </Button>
+            {editing && (
+              <Button variant="quiet" onClick={() => { setEditing(null); setDraft(""); }}>
+                Batal
+              </Button>
+            )}
+          </div>
+        </Card>
+      ) : (
+        me.capabilities?.service && (
+          <Notice tone="sand">
+            Penyimpanan jurnal belum kamu setujui. Atur di <Link href="/privasi" className="font-semibold underline">Privasi</Link>.
+          </Notice>
+        )
+      )}
+
+      {error && <ErrorBox message={error} onRetry={load} />}
+      {entries === null && !error && <Loading />}
+      {entries?.length === 0 && <Empty title="Belum ada entri jurnal">Jurnal sepenuhnya opsional.</Empty>}
+      <ul className="space-y-3">
+        {entries?.map((e) => (
+          <li key={e.id}>
+            <Card>
+              <div className="flex items-center justify-between gap-2">
+                <p className="text-xs text-ink-500">{fmtDateTime(e.created_at)}</p>
+                <div className="flex gap-1.5">
+                  <Badge>Ditulis olehmu</Badge>
+                  <Badge tone="sea">Pribadi</Badge>
+                </div>
+              </div>
+              <p className="mt-2 whitespace-pre-wrap text-sm leading-relaxed">{e.content}</p>
+              <div className="mt-2 flex gap-3 text-xs">
+                <button className="font-semibold text-sea-700 underline" onClick={() => { setEditing(e.id); setDraft(e.content); window.scrollTo({ top: 0 }); }}>
+                  Ubah
+                </button>
+                <button className="font-semibold text-ink-500 underline" onClick={() => remove(e.id)}>
+                  Hapus
+                </button>
+              </div>
+              <ThemeBlock entry={e} nlpState={me.capabilities?.journal_nlp ?? "model_disabled"} onChange={load} />
+            </Card>
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
