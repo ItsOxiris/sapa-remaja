@@ -2,13 +2,46 @@
 
 > **How to use:** paste everything below the line into Claude on the web with the Canva connector enabled.
 >
-> Before you start, upload these images to the Canva design (Uploads):
-> - **Figures:** `docs/proposal-assets/figures/`, 7 PNGs: fig1–fig7.
-> - **App screenshots:** `docs/proposal-assets/`: welcome, beranda, checkin, refleksi, dukungan, staffdetail, riwayat, privasi, beranda-sudah-checkin.
+> **GitHub repository (public):** https://github.com/ItsOxiris/sapa-remaja
+>
+> **Where the images are:**
+> - On the laptop: `C:\STACK\sapa-remaja-ai\docs\proposal-assetsigures\` holds the 7 figures, and `C:\STACK\sapa-remaja-ai\docs\proposal-assets\` holds the 16 app screenshots.
+> - On GitHub: https://github.com/ItsOxiris/sapa-remaja/tree/main/docs/proposal-assets
+>
+> Upload them to Canva (Uploads → Upload files) **before** pasting the prompt. If Claude can import an image from a URL, give it the raw links in the table below.
 
 ---
 
 I have a Canva document that is a **copy of our previous proposal "ColdTrack AI – Proposal COMPFEST 18"**. Its colours, layout and text are still ColdTrack's. Please **edit that existing design in place** and turn it into our **STACK 2026 semifinal proposal for "SAPA Remaja AI"**. Keep ColdTrack's good structure (clean section headers, tables, quote and decision boxes, the "evidence-based decisions" style), but **change all content, colours and the page count** as described below. The final text must be in **English**.
+
+
+## Image files (already uploaded to Canva by me; the raw links also work)
+
+| File | What it shows | GitHub | Raw link |
+|---|---|---|---|
+| `figures/fig1-model-accuracy.png` | Accuracy of 3 models (internal vs external) | [view](https://github.com/ItsOxiris/sapa-remaja/blob/main/docs/proposal-assets/figures/fig1-model-accuracy.png) | https://raw.githubusercontent.com/ItsOxiris/sapa-remaja/main/docs/proposal-assets/figures/fig1-model-accuracy.png |
+| `figures/fig2-recall-per-expression.png` | Recall per expression | [view](https://github.com/ItsOxiris/sapa-remaja/blob/main/docs/proposal-assets/figures/fig2-recall-per-expression.png) | https://raw.githubusercontent.com/ItsOxiris/sapa-remaja/main/docs/proposal-assets/figures/fig2-recall-per-expression.png |
+| `figures/fig3-confusion-matrix.png` | Confusion matrix | [view](https://github.com/ItsOxiris/sapa-remaja/blob/main/docs/proposal-assets/figures/fig3-confusion-matrix.png) | https://raw.githubusercontent.com/ItsOxiris/sapa-remaja/main/docs/proposal-assets/figures/fig3-confusion-matrix.png |
+| `figures/fig4-pattern-reflection-example.png` | Pattern reflection example (synthetic) | [view](https://github.com/ItsOxiris/sapa-remaja/blob/main/docs/proposal-assets/figures/fig4-pattern-reflection-example.png) | https://raw.githubusercontent.com/ItsOxiris/sapa-remaja/main/docs/proposal-assets/figures/fig4-pattern-reflection-example.png |
+| `figures/fig5-architecture.png` | System architecture | [view](https://github.com/ItsOxiris/sapa-remaja/blob/main/docs/proposal-assets/figures/fig5-architecture.png) | https://raw.githubusercontent.com/ItsOxiris/sapa-remaja/main/docs/proposal-assets/figures/fig5-architecture.png |
+| `figures/fig6-user-journey.png` | Main user journey (6 steps) | [view](https://github.com/ItsOxiris/sapa-remaja/blob/main/docs/proposal-assets/figures/fig6-user-journey.png) | https://raw.githubusercontent.com/ItsOxiris/sapa-remaja/main/docs/proposal-assets/figures/fig6-user-journey.png |
+| `figures/fig7-key-numbers.png` | Prototype at a glance (key numbers) | [view](https://github.com/ItsOxiris/sapa-remaja/blob/main/docs/proposal-assets/figures/fig7-key-numbers.png) | https://raw.githubusercontent.com/ItsOxiris/sapa-remaja/main/docs/proposal-assets/figures/fig7-key-numbers.png |
+| `welcome.png` | Landing page | [view](https://github.com/ItsOxiris/sapa-remaja/blob/main/docs/proposal-assets/welcome.png) | https://raw.githubusercontent.com/ItsOxiris/sapa-remaja/main/docs/proposal-assets/welcome.png |
+| `masuk.png` | Sign-in | [view](https://github.com/ItsOxiris/sapa-remaja/blob/main/docs/proposal-assets/masuk.png) | https://raw.githubusercontent.com/ItsOxiris/sapa-remaja/main/docs/proposal-assets/masuk.png |
+| `beranda.png` | Student home | [view](https://github.com/ItsOxiris/sapa-remaja/blob/main/docs/proposal-assets/beranda.png) | https://raw.githubusercontent.com/ItsOxiris/sapa-remaja/main/docs/proposal-assets/beranda.png |
+| `beranda-sudah-checkin.png` | Home after today's check-in | [view](https://github.com/ItsOxiris/sapa-remaja/blob/main/docs/proposal-assets/beranda-sudah-checkin.png) | https://raw.githubusercontent.com/ItsOxiris/sapa-remaja/main/docs/proposal-assets/beranda-sudah-checkin.png |
+| `checkin.png` | Check-in step | [view](https://github.com/ItsOxiris/sapa-remaja/blob/main/docs/proposal-assets/checkin.png) | https://raw.githubusercontent.com/ItsOxiris/sapa-remaja/main/docs/proposal-assets/checkin.png |
+| `checkin-sekali-sehari.png` | Once-a-day check-in screen | [view](https://github.com/ItsOxiris/sapa-remaja/blob/main/docs/proposal-assets/checkin-sekali-sehari.png) | https://raw.githubusercontent.com/ItsOxiris/sapa-remaja/main/docs/proposal-assets/checkin-sekali-sehari.png |
+| `refleksi.png` | Pattern reflection screen | [view](https://github.com/ItsOxiris/sapa-remaja/blob/main/docs/proposal-assets/refleksi.png) | https://raw.githubusercontent.com/ItsOxiris/sapa-remaja/main/docs/proposal-assets/refleksi.png |
+| `jurnal.png` | Private journal | [view](https://github.com/ItsOxiris/sapa-remaja/blob/main/docs/proposal-assets/jurnal.png) | https://raw.githubusercontent.com/ItsOxiris/sapa-remaja/main/docs/proposal-assets/jurnal.png |
+| `riwayat.png` | History | [view](https://github.com/ItsOxiris/sapa-remaja/blob/main/docs/proposal-assets/riwayat.png) | https://raw.githubusercontent.com/ItsOxiris/sapa-remaja/main/docs/proposal-assets/riwayat.png |
+| `dukungan.png` | Ask for support | [view](https://github.com/ItsOxiris/sapa-remaja/blob/main/docs/proposal-assets/dukungan.png) | https://raw.githubusercontent.com/ItsOxiris/sapa-remaja/main/docs/proposal-assets/dukungan.png |
+| `privasi.png` | Privacy & consent | [view](https://github.com/ItsOxiris/sapa-remaja/blob/main/docs/proposal-assets/privasi.png) | https://raw.githubusercontent.com/ItsOxiris/sapa-remaja/main/docs/proposal-assets/privasi.png |
+| `bantuan.png` | Help | [view](https://github.com/ItsOxiris/sapa-remaja/blob/main/docs/proposal-assets/bantuan.png) | https://raw.githubusercontent.com/ItsOxiris/sapa-remaja/main/docs/proposal-assets/bantuan.png |
+| `beranda17.png` | Under-18 account (guardian pending) | [view](https://github.com/ItsOxiris/sapa-remaja/blob/main/docs/proposal-assets/beranda17.png) | https://raw.githubusercontent.com/ItsOxiris/sapa-remaja/main/docs/proposal-assets/beranda17.png |
+| `staff.png` | Staff inbox (desktop) | [view](https://github.com/ItsOxiris/sapa-remaja/blob/main/docs/proposal-assets/staff.png) | https://raw.githubusercontent.com/ItsOxiris/sapa-remaja/main/docs/proposal-assets/staff.png |
+| `staffdetail.png` | Staff referral detail (desktop) | [view](https://github.com/ItsOxiris/sapa-remaja/blob/main/docs/proposal-assets/staffdetail.png) | https://raw.githubusercontent.com/ItsOxiris/sapa-remaja/main/docs/proposal-assets/staffdetail.png |
+| `admin.png` | Admin (desktop) | [view](https://github.com/ItsOxiris/sapa-remaja/blob/main/docs/proposal-assets/admin.png) | https://raw.githubusercontent.com/ItsOxiris/sapa-remaja/main/docs/proposal-assets/admin.png |
 
 ## Step 0: what to do with the ColdTrack copy
 1. Open the design and list its pages with a one-line summary of each, so we both know what is there.
@@ -94,6 +127,8 @@ If space is tight, priority order is: fig6, fig5, fig1, fig4, fig2, screenshots,
 | Muhammad Ismail Rizky | [FILL] |
 | Tetah | [FILL] |
 
+Source code (public): **https://github.com/ItsOxiris/sapa-remaja**. Put this link on the cover (small) and in Section 4.
+
 One-sentence pitch: *SAPA Remaja AI helps adolescents notice changes in their own wellbeing over time and, when they choose, connects them with their school counsellor or the Puskesmas adolescent-health (PKPR) team.*
 
 ### 2. Problem and User Analysis
@@ -149,6 +184,8 @@ Add a one-line English summary and say that the plan in Section 6 answers the "v
 Screenshots to place here: `welcome.png`, `beranda.png`, `checkin.png`, `refleksi.png`, `dukungan.png`, `staffdetail.png`.
 
 ### 4. Technical Design
+Repository: https://github.com/ItsOxiris/sapa-remaja. Model evaluation report: https://github.com/ItsOxiris/sapa-remaja/blob/main/ml/expression/REPORT.md
+
 **Architecture** (draw a simple diagram): Student/Staff browser (Next.js PWA) → same-origin API proxy → **FastAPI** service layer (consent and age gates, feature flags, audit) → **PostgreSQL**. ML adapters sit behind server-side gates. The camera model runs **in the browser** and nothing is uploaded.
 
 **Technologies:**
@@ -268,6 +305,8 @@ Screenshots to place here: `welcome.png`, `beranda.png`, `checkin.png`, `refleks
 6. Ministry of Health of Indonesia (2023). *Technical Guidelines for Primary Healthcare Integration.*
 7. UNICEF (2025). *Guidance on AI and Children, Version 3.0.*
 8. Republic of Indonesia (2022, 2025). Law No. 27/2022 on Personal Data Protection; Government Regulation No. 17/2025.
+
+**Prototype repository:** https://github.com/ItsOxiris/sapa-remaja (source code, model training scripts, evaluation report `ml/expression/REPORT.md`, documentation).
 
 **Third-party resources:**
 - fahadullaha Facial Emotion Recognition Dataset (CC BY 4.0).
