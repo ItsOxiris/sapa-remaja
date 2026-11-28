@@ -44,7 +44,7 @@ export default function StaffReferral() {
   if (!r) return <Loading />;
   const next = STAFF_NEXT[r.status] ?? [];
   return (
-    <div className="grid gap-5 lg:grid-cols-[1fr_340px]">
+    <div className="grid gap-6 lg:grid-cols-[1fr_360px]">
       <div className="space-y-4">
         <Link href="/staff" className="text-sm font-semibold text-sea-700">← Kembali ke daftar</Link>
         <StatusHeader r={r} staffView />
@@ -54,9 +54,9 @@ export default function StaffReferral() {
           tersedia bagi petugas. Persetujuan berbagi v{r.consent_version}.
         </Notice>
       </div>
-      <div className="space-y-4">
+      <div className="space-y-4 lg:sticky lg:top-24 lg:self-start">
         <Card>
-          <p className="font-semibold">Catat tindak lanjut</p>
+          <p className="sapa-eyebrow">Tindakan layanan</p><h2 className="mt-2 text-xl font-bold">Catat tindak lanjut</h2>
           {next.length === 0 ? (
             <p className="mt-2 text-sm text-ink-500">Permintaan ini sudah ditutup.</p>
           ) : (
