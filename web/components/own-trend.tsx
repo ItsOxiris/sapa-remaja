@@ -1,5 +1,5 @@
 "use client";
-import { useState } from "react";
+import { useId, useState } from "react";
 import { DOMAIN_COPY, fmtDate } from "@/lib/copy";
 import type { CheckIn, Domain } from "@/lib/types";
 
@@ -16,6 +16,7 @@ export function OwnTrend({
   baselineMean: number;
   windowStart: string;
 }) {
+  const gradientId=useId();
   const [hover, setHover] = useState<number | null>(null);
   const pts = checkins
     .slice()
@@ -28,17 +29,18 @@ export function OwnTrend({
   const y = (v: number) => T + ((5 - v) / 4) * (H - T - B);
   const firstRecent = pts.findIndex((p) => p.t >= windowStart);
   const answered = pts.map((p, i) => ({ ...p, i })).filter((p) => p.v != null) as { t: string; v: number; i: number }[];
-  const path = answered.map((p, k) => `${k ? "L" : "M"}${x(p.i).toFixed(1)},${y(p.v).toFixed(1)}`).join(" ");
+  const path = answered.map((p,k)=>{const prev=answered[k-1];if(!prev||p.i!==prev.i+1)return `M${x(p.i)},${y(p.v)}`;const mid=(x(prev.i)+x(p.i))/2;return `C${mid},${y(prev.v)} ${mid},${y(p.v)} ${x(p.i)},${y(p.v)}`;}).join(" ");
   const label = DOMAIN_COPY[domain].label;
 
   return (
-    <figure className="rounded-2xl bg-sand-50 p-3 ring-1 ring-sand-200">
+    <figure className="rounded-[26px] bg-gradient-to-b from-[#f1edff] to-[#fdfcff] p-4 ring-1 ring-sand-200">
       <figcaption className="flex items-baseline justify-between text-xs">
         <span className="font-semibold text-ink-900">{label}</span>
         <span className="text-ink-500">rata-rata biasanya {baselineMean.toFixed(1)}</span>
       </figcaption>
       <div className="relative">
-        <svg viewBox={`0 0 ${W} ${H}`} className="mt-1 w-full" role="img" aria-label={`Jawaban ${label} dari waktu ke waktu`}>
+        <svg viewBox={`0 0 ${W} ${H}`} className="mt-3 w-full max-h-64" role="img" aria-label={`Jawaban ${label} dari waktu ke waktu`}>
+          <defs><linearGradient id={gradientId}><stop stopColor="#7564c8"/><stop offset="1" stopColor="#398ca9"/></linearGradient></defs>
           {firstRecent > 0 && (
             <rect x={x(firstRecent) - 6} y={T - 4} width={W - R - x(firstRecent) + 6} height={H - T - B + 8} rx="6" fill="var(--color-dusk-100)" />
           )}
@@ -48,17 +50,18 @@ export function OwnTrend({
               <text x={L - 8} y={y(g) + 3} fontSize="9" textAnchor="end" fill="var(--color-ink-500)">{g}</text>
             </g>
           ))}
-          <line x1={L} x2={W - R} y1={y(baselineMean)} y2={y(baselineMean)} stroke="var(--color-ink-500)" strokeWidth="1.2" strokeDasharray="4 3" />
-          <path d={path} fill="none" stroke="var(--color-sea-600)" strokeWidth="2" strokeLinejoin="round" />
+          <line x1={L} x2={W - R} y1={y(baselineMean)} y2={y(baselineMean)} stroke="#9694af" strokeWidth=".65" strokeDasharray="4 3" />
+          <path d={path} fill="none" stroke={`url(#${gradientId})`} strokeWidth="1.5" strokeLinecap="round" />
           {answered.map((p) => (
             <circle
               key={p.i}
               cx={x(p.i)}
               cy={y(p.v)}
-              r={hover === p.i ? 5.5 : 4}
+              r={hover === p.i ? 3.5 : 1.6}
               fill="var(--color-sea-600)"
               stroke="white"
-              strokeWidth="2"
+              strokeWidth=".8"
+              className="transition-all duration-200"
             />
           ))}
           {/* Generous invisible hit targets for hover/focus */}
@@ -74,6 +77,7 @@ export function OwnTrend({
               aria-label={`${fmtDate(p.t)}: ${p.v}`}
               onMouseEnter={() => setHover(p.i)}
               onMouseLeave={() => setHover(null)}
+              onClick={() => setHover(p.i)}
               onFocus={() => setHover(p.i)}
               onBlur={() => setHover(null)}
             />
@@ -83,7 +87,7 @@ export function OwnTrend({
         </svg>
         {hover !== null && pts[hover].v != null && (
           <div
-            className="pointer-events-none absolute -translate-x-1/2 rounded-lg bg-ink-900 px-2 py-1 text-[11px] text-white shadow"
+            className="pointer-events-none absolute -translate-x-1/2 rounded-full bg-ink-900 px-2 py-1 text-[11px] text-white shadow"
             style={{ left: `${(x(hover) / W) * 100}%`, top: 0 }}
             role="status"
           >
