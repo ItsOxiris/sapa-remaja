@@ -4,6 +4,7 @@ import { useCallback, useEffect, useState } from "react";
 import { DOMAIN_ICON, DOMAIN_TINT, Icon } from "@/components/icons";
 import { Button, Empty, ErrorBox, Loading, PageTitle } from "@/components/ui";
 import { api } from "@/lib/api";
+import { journalTitle, splitJournal } from "@/lib/journal-format";
 import { DOMAIN_COPY } from "@/lib/copy";
 import { DOMAINS, type TimelineItem } from "@/lib/types";
 
@@ -49,15 +50,15 @@ function CheckInRow({ it, onDelete }: { it: TimelineItem; onDelete: () => void }
 }
 
 function JournalRow({ it }: { it: TimelineItem }) {
+  const preview=it.journal_preview??"";
   return (
     <Link href="/jurnal" className="flex gap-3 rounded-[22px] bg-white p-3.5 shadow-card ring-1 ring-sand-200/70 transition hover:shadow-lift">
       <DateBlock iso={it.created_at} />
       <div className="min-w-0 flex-1">
         <p className="flex items-center gap-1.5 text-sm font-bold">
-          <Icon name="book" size={15} className="text-sun-800" /> Jurnal
-          <span className="font-medium text-ink-500">· {timeFmt.format(new Date(it.created_at))}</span>
+          {journalTitle(preview)}
         </p>
-        <p className="mt-1 line-clamp-2 text-sm text-ink-700">{it.journal_preview}</p>
+        <p className="mt-1 flex items-center gap-1 text-xs text-ink-500"><Icon name="book" size={13}/> Jurnal · {timeFmt.format(new Date(it.created_at))}</p><p className="mt-2 line-clamp-2 text-sm text-ink-700">{splitJournal(preview).body}</p>
       </div>
       <Icon name="chevron" size={18} className="self-center text-ink-500" />
     </Link>
@@ -105,7 +106,7 @@ export default function Riwayat() {
 
   return (
     <div className="space-y-4">
-      <PageTitle title="Riwayat" subtitle="Semua catatanmu, dari yang terbaru. Hanya kamu yang bisa melihatnya." />
+      <PageTitle title="Perjalananmu" subtitle="Semua catatanmu, dari yang terbaru. Hanya kamu yang bisa melihatnya." />
 
       <Link href="/refleksi" className="flex items-center gap-3 rounded-[22px] bg-ink-900 p-4 text-white shadow-lift">
         <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-sun-500 text-ink-900"><Icon name="chart" size={20} /></span>
