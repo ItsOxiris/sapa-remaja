@@ -42,12 +42,12 @@ export default function SignIn() {
   }
 
   return (
-    <div className="sapa-staff-shell min-h-screen">
-      <main id="main" className="mx-auto max-w-5xl px-5 pb-14 pt-8">
+    <div className="sapa-login">
+      <main id="main" className="mx-auto max-w-5xl px-5 pb-14 pt-8 md:pt-16">
         <Link href="/" aria-label="Kembali ke halaman awal">
           <Logo />
         </Link>
-        <div className="mt-8 grid items-start gap-6 md:grid-cols-2"><section className="moment-landscape moment-ocean rounded-[32px] p-8 text-white md:min-h-[380px] md:p-10"><p className="text-xs font-bold uppercase tracking-widest text-white/80">Ruang untuk dirimu</p><h1 className="mt-16 text-4xl font-extrabold leading-tight tracking-tight md:text-5xl">Setiap hari punya ceritanya.</h1><p className="mt-4 max-w-sm text-sm leading-7 text-white/90">Kenali perasaanmu, tulis ceritamu, dan cari dukungan saat kamu menginginkannya.</p></section><div className="rounded-[32px] bg-white/85 p-6 shadow-lift ring-1 ring-sand-200/70 md:p-8">
+        <div className="mt-8 grid items-start gap-6 md:grid-cols-2"><section className="sapa-login-art sapa-login-enter rounded-[36px] p-7 text-ink-900 md:min-h-[400px] md:p-10"><p className="text-xs font-bold uppercase tracking-widest text-sea-900">Ruang untuk dirimu</p><h1 className="mt-16 text-4xl font-semibold leading-tight tracking-tight md:text-5xl">Setiap hari punya ceritanya.</h1><p className="mt-4 max-w-sm text-sm leading-7 text-ink-700">Kenali perasaanmu, tulis ceritamu, dan cari dukungan saat kamu menginginkannya.</p></section><div className="sapa-login-enter-late rounded-[32px] bg-white/85 p-6 shadow-lift ring-1 ring-sand-200/70 md:p-8">
           <h2 className="text-2xl font-extrabold tracking-tight">Masuk ke SAPA</h2>
           <p className="mt-1 text-sm text-ink-500">Gunakan akun yang diberikan sekolah atau Puskesmas-mu.</p>
           <form onSubmit={submit} className="mt-5 space-y-3">
@@ -64,7 +64,7 @@ export default function SignIn() {
           {error && <div className="mt-3"><ErrorBox message={error} /></div>}
         </div>
 
-        </div><details className="mt-8 rounded-[28px] bg-white/65 p-5 ring-1 ring-sand-200"><summary className="cursor-pointer font-bold text-sea-900">Pilih akun contoh</summary><section className="mt-4" aria-labelledby="quick">
+        </div><details className="sapa-login-enter-late mt-8 rounded-[28px] bg-white/65 p-5 ring-1 ring-sand-200"><summary className="cursor-pointer font-bold text-sea-900">Pilih akun contoh</summary><section className="mt-4" aria-labelledby="quick">
           <h2 id="quick" className="px-1 text-xs font-bold uppercase tracking-wider text-ink-500">Akun contoh · data sintetis</h2>
           {(["Siswa", "Petugas", "Pengelola"] as const).map((g) => (
             <ul key={g} className="mt-2 divide-y divide-sand-200 overflow-hidden rounded-[24px] bg-white shadow-card ring-1 ring-sand-200/70">
