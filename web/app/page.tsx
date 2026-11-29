@@ -53,7 +53,7 @@ export default function Welcome() {
    </section>
 
    <footer className="mt-8 flex flex-col gap-5 border-t border-[#e2dcf7] pt-8 sm:flex-row sm:items-center sm:justify-between">
-    <Logo className="h-10"/>
+    <div><Logo className="h-10"/></div>
     <div className="text-xs leading-6 text-[#6b7287] sm:text-right"><p>SAPA bukan layanan darurat. Untuk pengguna di bawah 18 tahun dibutuhkan persetujuan orang tua/wali.</p><p>SAPA Remaja · Tim PKSMW</p></div>
    </footer>
   </main>

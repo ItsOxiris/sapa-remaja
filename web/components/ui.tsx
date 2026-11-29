@@ -108,8 +108,8 @@ export function PageTitle({ title, subtitle }: { title: string; subtitle?: strin
 export function Logo({ className = "", compact = false }: { className?: string; light?: boolean; compact?: boolean }) {
   // Brand lockup from the team's logo collection; the mark alone where space is tight.
   return compact ? (
-    <Image src="/brand/sapa-mark.png" alt="SAPA Remaja" width={342} height={332} priority className={`h-10 w-auto ${className}`} />
+    <Image src="/brand/sapa-mark.png" alt="SAPA Remaja" width={342} height={332} priority className={`h-10 w-auto object-contain ${className}`} />
   ) : (
-    <Image src="/brand/sapa-lockup.png" alt="SAPA Remaja" width={504} height={194} priority className={`h-11 w-auto ${className}`} />
+    <Image src="/brand/sapa-lockup.png" alt="SAPA Remaja" width={504} height={194} priority className={`h-11 w-auto object-contain ${className}`} />
   );
 }
