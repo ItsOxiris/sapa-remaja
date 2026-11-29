@@ -41,15 +41,28 @@ export default function Dukungan() {
 
   useEffect(() => {
     if(me.demo_mode&&me.is_synthetic&&me.capabilities?.service)api.supportProfiles().then(setProfiles).catch(()=>setProfiles([]));
-    api.supportOptions().then(setOpts).catch((e) => setError(e.message));
+    const serviceId = new URLSearchParams(window.location.search).get("layanan");
+    let active = true;
+    api.supportOptions().then((options) => {
+      if (!active) return;
+      setOpts(options);
+      const service = options.options.find((o) => o.org_id === serviceId);
+      if (!me.capabilities?.referral || !service) return;
+      if (service.open_referral_id) {
+        router.replace(`/dukungan/${service.open_referral_id}`);
+      } else {
+        setTarget(service.org_id);
+        setStep("compose");
+      }
+    }).catch((e) => { if (active) setError(e.message); });
     api.referrals().then(setMine).catch(() => setMine([]));
     if (me.capabilities?.service) {
       api.checkIns(10).then(setCheckins).catch(() => null);
       api.journals().then(setJournals).catch(() => null);
     }
-  }, [me.capabilities?.service]);
+    return () => { active = false; };
+  }, [me.capabilities?.referral, me.capabilities?.service, me.demo_mode, me.is_synthetic, router]);
 
-  useEffect(()=>{if(!opts||!me.capabilities?.referral)return;const id=new URLSearchParams(window.location.search).get("layanan");if(id&&opts.options.some(o=>o.org_id===id&&!o.open_referral_id)){setTarget(id);setStep("compose");}},[opts,me.capabilities?.referral]);
   const option = opts?.options.find((o) => o.org_id === target);
   const toggle = (arr: string[], set: (v: string[]) => void, id: string) =>
     set(arr.includes(id) ? arr.filter((x) => x !== id) : [...arr, id]);

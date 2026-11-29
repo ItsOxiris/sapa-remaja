@@ -7,6 +7,7 @@ from ..errors import AppError
 from ..gates import BLOCK_MESSAGES, ai_gate, consent_state, current_version, service_block_reason, visual_available
 from ..models import (
     CONSENT_PURPOSES,
+    Appointment,
     CheckIn,
     ConsentRecord,
     ConsentVersion,
@@ -20,6 +21,7 @@ from ..models import (
     utcnow,
 )
 from ..security import revoke_all_sessions
+from .referrals import lock_requester
 
 WITHDRAW_EFFECTS = {
     "checkins": "Check-in baru dan refleksi pola berhenti. Check-in lama tetap ada sampai kamu menghapusnya.",
@@ -108,6 +110,11 @@ def export_data(db: Session, user: User, correlation_id: str | None) -> dict:
         "referrals": [{"id": r.id, "status": r.status, "at": iso(r.created_at),
                        "shared": [i.snapshot for i in r.items]} for r in
                       db.scalars(select(Referral).where(Referral.requester_id == user.id))],
+        "appointments": [{"referral_id": a.referral_id, "starts_at": iso(a.starts_at), "status": a.status,
+                          "location": a.location, "updated_at": iso(a.updated_at)}
+                         for a in db.scalars(select(Appointment).join(Referral)
+                                            .where(Referral.requester_id == user.id)
+                                            .order_by(Appointment.starts_at))],
     }
     req = DataRequest(user_id=user.id, kind="export", status="completed", completed_at=utcnow(),
                       result_summary={"checkins": len(data["checkins"]), "journal": len(data["journal"])})
@@ -119,7 +126,7 @@ def export_data(db: Session, user: User, correlation_id: str | None) -> dict:
 
 def run_deletion(db: Session, user_id: str, request_id: str) -> dict:
     """Idempotent: safe to run repeatedly. Returns what was removed and what remains (and why)."""
-    user = db.get(User, user_id)
+    user = lock_requester(db, user_id)
     removed = {}
     removed["theme_suggestions"] = db.execute(delete(JournalThemeSuggestion).where(
         JournalThemeSuggestion.user_id == user_id)).rowcount
@@ -128,6 +135,8 @@ def run_deletion(db: Session, user_id: str, request_id: str) -> dict:
     removed["model_runs"] = db.execute(delete(ModelRun).where(ModelRun.user_id == user_id)).rowcount
     removed["checkins"] = db.execute(delete(CheckIn).where(CheckIn.user_id == user_id)).rowcount
     removed["journal_entries"] = db.execute(delete(JournalEntry).where(JournalEntry.user_id == user_id)).rowcount
+    referral_ids = select(Referral.id).where(Referral.requester_id == user_id)
+    removed["appointments"] = db.execute(delete(Appointment).where(Appointment.referral_id.in_(referral_ids))).rowcount
     # Referrals not yet opened by a service are deleted; opened ones are retained by the service
     # (retention period = PARTNER POLICY, NOT YET CONFIGURED) and de-linked from the account.
     unopened = db.scalars(select(Referral).where(Referral.requester_id == user_id,
@@ -156,6 +165,7 @@ def run_deletion(db: Session, user_id: str, request_id: str) -> dict:
 
 
 def request_deletion(db: Session, user: User, correlation_id: str | None) -> DataRequest:
+    lock_requester(db, user.id)
     req = DataRequest(user_id=user.id, kind="deletion", status="requested")
     db.add(req)
     db.flush()

@@ -101,7 +101,8 @@ export const api = {
   staffProfile: () => get<StaffProfile>("/staff/profile"),
   updateStaffProfile: (b:StaffProfileInput) => patch<StaffProfile>("/staff/profile",b),
   staffAppointments: () => get<Appointment[]>("/staff/appointments"),
-  decideAppointment: (id:string,action:"confirm"|"decline"|"cancel",location?:string) => post<Appointment>(`/staff/referrals/${id}/appointment`,{action,location}),
+  decideAppointment: (id: string, action: "confirm" | "decline" | "cancel", updatedAt: string, location?: string) =>
+    post<Appointment>(`/staff/referrals/${id}/appointment`, { action, expected_updated_at: updatedAt, location }),
   // referrals
   supportOptions: () => get<SupportOptions>("/support-options"),
   createReferral: (b: ReferralIn) => post<Referral>("/referrals", b),

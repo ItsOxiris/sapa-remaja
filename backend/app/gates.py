@@ -79,6 +79,8 @@ BLOCK_MESSAGES = {
 
 
 def require_service(db: Session, user: User) -> None:
+    if user.status != "active":
+        raise AppError(401, "unauthenticated", "Akun tidak aktif.")
     reason = service_block_reason(db, user)
     if reason:
         raise AppError(403, reason, BLOCK_MESSAGES[reason])

@@ -1,7 +1,7 @@
 "use client";
 import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
-import { DOMAIN_ICON, DOMAIN_TINT, Icon } from "@/components/icons";
+import { DOMAIN_ICON, Icon } from "@/components/icons";
 import { Button, Empty, ErrorBox, Loading, PageTitle } from "@/components/ui";
 import { api } from "@/lib/api";
 import { journalTitle, splitJournal } from "@/lib/journal-format";
@@ -36,7 +36,7 @@ function CheckInRow({ it, onDelete }: { it: TimelineItem; onDelete: () => void }
         </div>
         <ul className="mt-2 grid grid-cols-6 gap-1.5" aria-label="Jawaban check-in">
           {DOMAINS.map((d) => (
-            <li key={d} className={`flex flex-col items-center rounded-xl py-1.5 ${c[d] == null ? "bg-sand-50 text-ink-500" : DOMAIN_TINT[d]}`}>
+            <li key={d} className={`flex flex-col items-center rounded-xl bg-[#f1edff] py-1.5 ${c[d] == null ? "text-ink-500" : "text-[#3b3f63]"}`}>
               <Icon name={DOMAIN_ICON[d]} size={14} />
               <span className="mt-0.5 text-sm font-bold">{c[d] ?? "–"}</span>
               <span className="sr-only">{DOMAIN_COPY[d].label}</span>
