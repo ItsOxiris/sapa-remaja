@@ -1,83 +1,21 @@
 "use client";
 import Link from "next/link";
-import { useCallback, useEffect, useState } from "react";
-import { Badge, Button, Empty, ErrorBox, Loading, PageTitle } from "@/components/ui";
-import { api } from "@/lib/api";
-import { STATUS_LABEL, fmtDateTime } from "@/lib/copy";
-import type { ReferralSummary } from "@/lib/types";
-
-const FILTERS = ["", "submitted", "received", "contact_attempted", "follow_up_scheduled", "in_progress", "completed"];
-
-export default function StaffInbox() {
-  const [rows, setRows] = useState<ReferralSummary[] | null>(null);
-  const [summary, setSummary] = useState<{ open: number; total: number; notice: string } | null>(null);
-  const [status, setStatus] = useState("");
-  const [error, setError] = useState<string | null>(null);
-
-  const load = useCallback(() => {
-    setRows(null);
-    setError(null);
-    api.staffReferrals(status || undefined).then(setRows).catch((e) => setError(e.message));
-    api.staffSummary().then(setSummary).catch(() => null);
-  }, [status]);
-  useEffect(load, [load]);
-
-  return (
-    <div>
-      <p className="sapa-eyebrow mb-2">Ruang kerja petugas</p><PageTitle title="Permintaan dukungan" />
-      <Link href="/staff/kalender" className="sapa-premium-action mb-5">Buka agenda layanan</Link>
-      {summary && (
-        <div className="mb-5 grid grid-cols-2 gap-4 sm:max-w-xl">
-          <div className="rounded-[26px] bg-gradient-to-br from-[#e8e2fb] to-[#faf8ff] p-6 ring-1 ring-white shadow-card">
-            <p className="text-3xl font-bold">{summary.open}</p>
-            <p className="text-xs text-ink-500">Perlu tindak lanjut</p>
-          </div>
-          <div className="rounded-2xl bg-white p-4 ring-1 ring-sand-200">
-            <p className="text-3xl font-bold">{summary.total}</p>
-            <p className="text-xs text-ink-500">Total dalam lingkup Anda</p>
-          </div>
-        </div>
-      )}
-      <div className="mb-4 flex flex-wrap gap-2" role="group" aria-label="Filter status">
-        {FILTERS.map((f) => (
-          <Button key={f || "all"} variant={status === f ? "primary" : "quiet"} className="min-h-9 px-3 text-xs" onClick={() => setStatus(f)} aria-pressed={status === f}>
-            {f ? STATUS_LABEL[f] : "Semua"}
-          </Button>
-        ))}
-      </div>
-      {error && <ErrorBox message={error} onRetry={load} />}
-      {!rows && !error && <Loading />}
-      {rows?.length === 0 && <Empty title="Tidak ada permintaan">Belum ada permintaan dengan status ini.</Empty>}
-      {rows && rows.length > 0 && (
-        <div className="overflow-x-auto rounded-3xl bg-white/90 ring-1 ring-sand-200 shadow-card">
-          <table className="w-full text-left text-sm">
-            <thead className="bg-sand-100 text-xs uppercase tracking-wider text-ink-500">
-              <tr>
-                <th className="px-4 py-3">Pemohon</th>
-                <th className="px-4 py-3">Dikirim</th>
-                <th className="px-4 py-3">Item</th>
-                <th className="px-4 py-3">Status</th>
-                <th className="px-4 py-3"><span className="sr-only">Aksi</span></th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-sand-200">
-              {rows.map((r) => (
-                <tr key={r.id} className="transition-colors hover:bg-sand-50">
-                  <td className="px-4 py-3 font-semibold">
-                    {r.requester_label}
-                  </td>
-                  <td className="px-4 py-3 text-ink-500">{fmtDateTime(r.created_at)}</td>
-                  <td className="px-4 py-3 text-ink-500">{r.item_count}</td>
-                  <td className="px-4 py-3"><Badge tone="sea">{r.status_label}</Badge></td>
-                  <td className="px-4 py-3 text-right">
-                    <Link href={`/staff/rujukan/${r.id}`} className="inline-flex rounded-full bg-sea-50 px-4 py-2 font-semibold text-sea-900 hover:bg-sea-100">Buka</Link>
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      )}
-    </div>
-  );
-}
+import {useCallback,useEffect,useState} from "react";
+import {useSession} from "@/lib/session";
+import {api} from "@/lib/api";
+import type {ReferralSummary} from "@/lib/types";
+import {AppointmentCard,useAppointments,useNow} from "@/components/appointments";
+import {RequestCard} from "@/components/staff-requests";
+import {Icon} from "@/components/icons";
+import {ErrorBox,Loading,Empty} from "@/components/ui";
+const dayKey=(d:Date)=>new Intl.DateTimeFormat("en-CA",{timeZone:"Asia/Jakarta",year:"numeric",month:"2-digit",day:"2-digit"}).format(d);
+export default function StaffHome(){const {me}=useSession();const [rows,setRows]=useState<ReferralSummary[]|null>(null),[summary,setSummary]=useState<{open:number;total:number}|null>(null),[error,setError]=useState("");const {rows:agenda,error:agendaError,load:loadAgenda}=useAppointments(true);
+const load=useCallback(()=>{setError("");Promise.all([api.staffReferrals(),api.staffSummary()]).then(([r,s])=>{setRows(r);setSummary(s)}).catch(e=>setError(e.message));},[]);useEffect(load,[load]);
+const now=useNow(),today=dayKey(new Date(now)),confirmed=agenda?.filter(a=>a.status==="confirmed"&&Date.parse(a.starts_at)>now)??[],todays=agenda?.filter(a=>a.status==="confirmed"&&dayKey(new Date(a.starts_at))===today)??[],pending=agenda?.filter(a=>a.status==="pending"&&Date.parse(a.starts_at)>now)??[];
+const waiting=rows?.filter(r=>r.status==="submitted"&&now-Date.parse(r.created_at.endsWith("Z")||/[+-]\d\d:\d\d$/.test(r.created_at)?r.created_at:r.created_at+"Z")>=86400000)??[];
+return <div className="space-y-6"><header><p className="sapa-eyebrow">Ruang kerja · {me.org?.name}</p><h1 className="mt-2 text-[clamp(2rem,6vw,3.5rem)] font-semibold leading-tight tracking-tight">Selamat datang,<br/>{me.display_name}.</h1></header>
+<section className="rounded-[32px] bg-gradient-to-br from-[#24223e] to-[#514674] p-6 text-white shadow-lift"><div className="flex items-center justify-between"><p className="text-sm text-white/80">Agenda hari ini</p><Icon name="calendar" size={24}/></div>{agendaError?<p className="mt-4 text-sm">Agenda tidak dapat dimuat. <button className="underline" onClick={loadAgenda}>Coba lagi</button></p>:!agenda?<p className="mt-4 text-sm">Memuat agenda…</p>:<><p className="mt-4 text-4xl font-semibold">{todays.length} <span className="text-xl font-medium">pertemuan</span></p><p className="mt-2 text-sm text-white/80">{confirmed[0]?"Lihat pertemuan berikutnya dan pengajuan baru.":"Belum ada pertemuan mendatang yang terkonfirmasi."}</p></>}<Link href="/staff/kalender" className="mt-5 inline-flex items-center gap-2 rounded-full bg-white px-5 py-3 text-sm font-semibold text-[#30274c]">Buka kalender <Icon name="arrow" size={17}/></Link></section>
+{error?<ErrorBox message={error} onRetry={load}/>:!summary?<Loading/>:<div className="grid grid-cols-2 gap-3"><Link href="/staff/permintaan" className="rounded-[26px] bg-white/90 p-5 shadow-card"><Icon name="inbox" className="text-sea-700"/><p className="mt-4 text-3xl font-semibold">{summary.open}</p><p className="text-sm text-ink-500">Permintaan aktif</p></Link><Link href="/staff/kalender" className="rounded-[26px] bg-[#e8e1f8] p-5 shadow-card"><Icon name="clock" className="text-sea-700"/><p className="mt-4 text-3xl font-semibold">{agenda?pending.length:"–"}</p><p className="text-sm text-ink-500">Usulan menunggu</p></Link></div>}
+{(pending.length>0||confirmed.length>0)&&<section className="space-y-3"><h2 className="text-xl font-semibold">Perlu perhatian</h2>{pending.slice(0,3).map(a=><AppointmentCard key={a.referral_id} a={a} staff/>)}{confirmed.slice(0,2).map(a=><AppointmentCard key={a.referral_id} a={a} staff/>)}</section>}
+{waiting.length>0&&<section className="space-y-3"><h2 className="text-xl font-semibold">Pengingat tindak lanjut</h2><p className="text-sm text-ink-500">Permintaan yang belum diterima setelah 24 jam.</p>{waiting.slice(0,3).map(r=><RequestCard key={r.id} r={r}/>)}</section>}
+<section className="space-y-3"><div className="flex items-center justify-between gap-2"><h2 className="text-xl font-semibold">Permintaan terbaru</h2><Link href="/staff/permintaan" className="text-sm font-medium text-sea-700">Lihat semua</Link></div>{!rows?<Loading/>:rows.length?<div className="grid gap-3 md:grid-cols-2">{rows.slice(0,4).map(r=><RequestCard key={r.id} r={r}/>)}</div>:<Empty title="Belum ada permintaan"/>}</section></div>}

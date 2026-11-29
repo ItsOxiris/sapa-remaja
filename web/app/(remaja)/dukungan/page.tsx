@@ -49,6 +49,7 @@ export default function Dukungan() {
     }
   }, [me.capabilities?.service]);
 
+  useEffect(()=>{if(!opts||!me.capabilities?.referral)return;const id=new URLSearchParams(window.location.search).get("layanan");if(id&&opts.options.some(o=>o.org_id===id&&!o.open_referral_id)){setTarget(id);setStep("compose");}},[opts,me.capabilities?.referral]);
   const option = opts?.options.find((o) => o.org_id === target);
   const toggle = (arr: string[], set: (v: string[]) => void, id: string) =>
     set(arr.includes(id) ? arr.filter((x) => x !== id) : [...arr, id]);
@@ -188,7 +189,7 @@ export default function Dukungan() {
                 <div className="flex flex-wrap items-center gap-1.5">
                   <Badge tone={o.recipient_kind === "pkpr" ? "dusk" : "sea"}>{o.recipient_kind === "pkpr" ? "Puskesmas" : "Sekolah"}</Badge>
                 </div>
-                <p className="mt-2 text-xl font-semibold">{o.label}</p>{profiles.find(p=>p.org_id===o.org_id)?.staff.map(s=><div key={s.name} className="mt-3 flex items-center gap-3 rounded-2xl bg-sand-50 p-3"><span className="sapa-row-icon"><Icon name="user"/></span><div><p className="font-semibold">{s.name}</p><p className="text-xs text-ink-500">{s.role==="counsellor"?"Guru BK":"Tim PKPR"}</p></div></div>)}
+                <p className="mt-2 text-xl font-semibold">{o.label}</p>{profiles.find(p=>p.org_id===o.org_id)?.staff.map(s=><Link key={s.id} href={`/dukungan/profil/${s.id}`} className="mt-3 flex items-center gap-3 rounded-2xl bg-sand-50 p-3 hover:bg-sea-50"><span className="sapa-row-icon"><Icon name="user"/></span><div><p className="font-semibold">{s.name}</p><p className="text-xs text-ink-500">{s.role==="counsellor"?"Guru BK":"Tim PKPR"} · Lihat profil</p></div><Icon name="chevron" className="ml-auto"/></Link>)}
                 <p className="mt-1 text-sm text-ink-500">{o.description}</p>
                 {o.response_expectation && <p className="mt-1 text-xs text-ink-500">{o.response_expectation}</p>}
                 {o.open_referral_id ? (

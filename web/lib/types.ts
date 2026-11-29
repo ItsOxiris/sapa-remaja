@@ -271,4 +271,8 @@ export interface PartnerContact {
 }
 
 export interface Appointment { referral_id:string; starts_at:string; status:"pending"|"confirmed"|"declined"|"cancelled"; location:string|null; organisation:string; requester_label:string|null }
-export interface SupportProfile { org_id:string; label:string; service_hours:string|null; contact_verified:boolean; open_referral_id:string|null; staff:{name:string;role:string}[] }
+export interface SupportProfile { org_id:string; label:string; service_hours:string|null; contact_verified:boolean; open_referral_id:string|null; staff:StaffProfile[] }
+
+export interface StaffHours { day:number; start:string; end:string }
+export interface StaffProfile { id:string; name:string; role:string; bio:string; location:string; phone:string; phone_is_placeholder:boolean; topics:string[]; availability:StaffHours[]; is_example:boolean }
+export type StaffProfileInput=Pick<StaffProfile,"bio"|"location"|"topics"|"availability">;

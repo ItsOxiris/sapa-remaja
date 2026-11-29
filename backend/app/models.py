@@ -324,3 +324,14 @@ class Appointment(Base):
     location: Mapped[str | None] = mapped_column(String(160), nullable=True)
     updated_at: Mapped[datetime] = mapped_column(DateTime, default=utcnow)
     __table_args__ = (CheckConstraint("status in ('pending','confirmed','declined','cancelled')", name="ck_appointment_status"),)
+
+
+class StaffProfile(Base):
+    """Staff-authored synthetic service profile, separate from adolescent records."""
+    __tablename__ = "staff_profiles"
+    user_id: Mapped[str] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), primary_key=True)
+    bio: Mapped[str] = mapped_column(Text)
+    location: Mapped[str] = mapped_column(String(160))
+    topics: Mapped[list] = mapped_column(JSON, default=list)
+    availability: Mapped[list] = mapped_column(JSON, default=list)
+    updated_at: Mapped[datetime] = mapped_column(DateTime, default=utcnow)

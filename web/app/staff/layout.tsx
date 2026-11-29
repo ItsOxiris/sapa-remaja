@@ -1,37 +1,14 @@
 "use client";
 import Link from "next/link";
-import type { ReactNode } from "react";
-import { Logo } from "@/components/ui";
-import { SessionProvider, useSession } from "@/lib/session";
-
-function Shell({ children }: { children: ReactNode }) {
-  const { me, logout } = useSession();
-  return (
-    <div className="sapa-staff-shell">
-      <header className="sticky top-0 z-20 border-b border-white/80 bg-white/85 backdrop-blur-xl">
-        <div className="mx-auto flex max-w-6xl items-center justify-between px-5 py-3">
-          <Link href="/staff" className="flex items-center gap-3">
-            <Logo />
-            <span className="hidden rounded-full bg-sea-50 px-2.5 py-0.5 text-xs font-semibold text-sea-700 sm:inline">
-              Petugas
-            </span>
-          </Link>
-          <div className="flex items-center gap-3 text-sm">
-            <span className="hidden text-right sm:block">
-              <span className="block font-semibold">{me.display_name}</span>
-              <span className="block text-xs text-ink-500">
-                {me.role === "pkpr" ? "Tim PKPR" : "Guru BK"} · {me.org?.name}
-              </span>
-            </span>
-            <button onClick={logout} className="rounded-xl px-3 py-2 text-ink-500 hover:bg-sand-100">Keluar</button>
-          </div>
-        </div>
-      </header>
-      <main id="main" className="mx-auto max-w-5xl px-5 py-10 sapa-page-enter">{children}</main>
-    </div>
-  );
-}
-
-export default function StaffLayout({ children }: { children: ReactNode }) {
-  return <SessionProvider roles={["counsellor", "pkpr"]}>{() => <Shell>{children}</Shell>}</SessionProvider>;
-}
+import {usePathname} from "next/navigation";
+import type {ReactNode} from "react";
+import {Logo} from "@/components/ui";
+import {Icon} from "@/components/icons";
+import {SessionProvider,useSession} from "@/lib/session";
+const NAV=[{href:"/staff",label:"Beranda",icon:"home"},{href:"/staff/permintaan",label:"Permintaan",icon:"inbox"},{href:"/staff/kalender",label:"Kalender",icon:"calendar"},{href:"/staff/profil",label:"Profil",icon:"user"}] as const;
+function Shell({children}:{children:ReactNode}){const {me,logout}=useSession();const path=usePathname();function active(href:string){return path===href||(href!=="/staff"&&path.startsWith(href+"/"))||(href==="/staff/permintaan"&&path.startsWith("/staff/rujukan/"));}
+return <div className="sapa-staff-shell min-h-screen pb-28 lg:pb-0"><header className="sticky top-0 z-20 border-b border-white/70 bg-[#f7f5ff]/90 backdrop-blur-xl"><div className="mx-auto flex max-w-7xl items-center justify-between gap-2 px-4 py-3 sm:px-6"><Link href="/staff"><Logo/></Link><div className="flex items-center gap-2"><Link href="/staff/profil" aria-label="Profil petugas" className="flex h-10 w-10 items-center justify-center rounded-full bg-[#e4ddfa] font-semibold text-[#5143a8]">{me.display_name[0]}</Link><button onClick={logout} className="rounded-full px-3 py-2 text-sm text-ink-500 hover:bg-white">Keluar</button></div></div></header>
+<div className="mx-auto grid max-w-7xl gap-6 px-4 py-5 sm:px-6 lg:grid-cols-[210px_minmax(0,1fr)] lg:py-8"><aside className="hidden lg:block"><div className="sticky top-24 space-y-4"><div className="rounded-[24px] bg-white/80 p-4"><p className="font-semibold">{me.display_name}</p><p className="mt-1 text-xs text-ink-500">{me.role==="pkpr"?"Tim PKPR":"Guru BK"} · {me.org?.name}</p></div><nav aria-label="Navigasi petugas" className="space-y-2">{NAV.map(n=><Link key={n.href} href={n.href} aria-current={active(n.href)?"page":undefined} className={`flex items-center gap-3 rounded-2xl p-4 text-sm font-medium transition ${active(n.href)?"bg-[#e5defa] text-[#5143a8]":"text-ink-500 hover:bg-white"}`}><Icon name={n.icon}/>{n.label}</Link>)}</nav></div></aside>
+<main id="main" className="min-w-0"><div key={path} className="sapa-page-enter">{children}</div></main></div>
+<nav aria-label="Navigasi petugas" className="fixed inset-x-0 bottom-0 z-20 px-3 pb-[max(12px,env(safe-area-inset-bottom))] lg:hidden"><div className="mx-auto grid max-w-lg grid-cols-4 rounded-[28px] border border-white bg-white/95 p-2 shadow-lift backdrop-blur-xl">{NAV.map(n=><Link key={n.href} href={n.href} aria-current={active(n.href)?"page":undefined} className={`flex min-w-0 flex-col items-center gap-1 rounded-[20px] py-3 text-[11px] font-medium transition ${active(n.href)?"bg-[#e8e2fa] text-[#5143a8]":"text-ink-500 hover:bg-sand-50"}`}><Icon name={n.icon} size={22}/>{n.label}</Link>)}</div></nav></div>}
+export default function StaffLayout({children}:{children:ReactNode}){return <SessionProvider roles={["counsellor","pkpr"]}>{()=><Shell>{children}</Shell>}</SessionProvider>}

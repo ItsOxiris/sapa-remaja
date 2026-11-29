@@ -255,3 +255,8 @@ body{font-family:var(--font-outfit),ui-sans-serif,system-ui,sans-serif;color:var
 
 .sapa-landing{background:radial-gradient(ellipse at 10% 0%,#e5ddff 0,transparent 48%),radial-gradient(ellipse at 100% 18%,#d9eef9 0,transparent 45%),#f8f6ff}
 .sapa-landing-accent{background:linear-gradient(110deg,#7565cb,#257e9b);-webkit-background-clip:text;background-clip:text;color:transparent}
+/* Staff workspace: same brand, quieter hierarchy and safe mobile spacing. */
+.sapa-staff-shell a,.sapa-staff-shell button{transition:background-color .2s var(--sapa-ease),color .2s var(--sapa-ease),box-shadow .2s var(--sapa-ease),transform .2s var(--sapa-ease)}
+.sapa-staff-shell input:focus-visible,.sapa-staff-shell textarea:focus-visible,.sapa-staff-shell select:focus-visible{outline:2px solid #7565cb;outline-offset:2px}
+@media(hover:hover) and (prefers-reduced-motion:no-preference){.sapa-staff-shell nav a:hover svg{transform:translateY(-2px) scale(1.06)}.sapa-staff-shell nav a svg{transition:transform .2s var(--sapa-ease)}}
+@media(prefers-reduced-motion:reduce){.sapa-staff-shell a,.sapa-staff-shell button,.sapa-staff-shell nav a svg{transition:none!important;transform:none!important}}
