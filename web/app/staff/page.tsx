@@ -25,6 +25,7 @@ export default function StaffInbox() {
   return (
     <div>
       <p className="sapa-eyebrow mb-2">Ruang kerja petugas</p><PageTitle title="Permintaan dukungan" />
+      <Link href="/staff/kalender" className="sapa-premium-action mb-5">Buka agenda layanan</Link>
       {summary && (
         <div className="mb-5 grid grid-cols-2 gap-4 sm:max-w-xl">
           <div className="rounded-[26px] bg-gradient-to-br from-[#e8e2fb] to-[#faf8ff] p-6 ring-1 ring-white shadow-card">

@@ -8,7 +8,7 @@ import { Badge, Button, Card, Empty, ErrorBox, Loading, Notice, PageTitle } from
 import { api } from "@/lib/api";
 import { DOMAIN_COPY, fmtDate, fmtDateTime } from "@/lib/copy";
 import { useSession } from "@/lib/session";
-import { DOMAINS, type CheckIn, type ContactPreference, type JournalEntry, type ReferralSummary, type SupportOptions } from "@/lib/types";
+import { DOMAINS, type CheckIn, type ContactPreference, type JournalEntry, type ReferralSummary, type SupportOptions, type SupportProfile } from "@/lib/types";
 
 const PREFS: Record<ContactPreference, string> = {
   di_sekolah: "Bertemu di sekolah",
@@ -23,6 +23,7 @@ const ciSummary = (c: CheckIn) =>
 export default function Dukungan() {
   const { me } = useSession();
   const router = useRouter();
+  const [profiles,setProfiles]=useState<SupportProfile[]>([]);
   const [opts, setOpts] = useState<SupportOptions | null>(null);
   const [mine, setMine] = useState<ReferralSummary[] | null>(null);
   const [checkins, setCheckins] = useState<CheckIn[]>([]);
@@ -39,6 +40,7 @@ export default function Dukungan() {
   const [sending, setSending] = useState(false);
 
   useEffect(() => {
+    if(me.demo_mode&&me.is_synthetic&&me.capabilities?.service)api.supportProfiles().then(setProfiles).catch(()=>setProfiles([]));
     api.supportOptions().then(setOpts).catch((e) => setError(e.message));
     api.referrals().then(setMine).catch(() => setMine([]));
     if (me.capabilities?.service) {
@@ -174,7 +176,7 @@ export default function Dukungan() {
   return (
     <div className="space-y-5">
       <PageTitle title="Cari dukungan" />
-      <ServiceBlocked me={me} />
+      <Link href="/kalender" className="sapa-row-action"><span className="sapa-row-icon"><Icon name="calendar"/></span><span className="flex-1 font-semibold">Kalender pertemuan</span><Icon name="chevron"/></Link><ServiceBlocked me={me} />
       {error && <ErrorBox message={error} />}
       {!opts && !error && <Loading />}
       {opts && opts.options.length === 0 && <Empty title="Belum ada layanan yang dikonfigurasi untuk sekolahmu" />}
@@ -186,7 +188,7 @@ export default function Dukungan() {
                 <div className="flex flex-wrap items-center gap-1.5">
                   <Badge tone={o.recipient_kind === "pkpr" ? "dusk" : "sea"}>{o.recipient_kind === "pkpr" ? "Puskesmas" : "Sekolah"}</Badge>
                 </div>
-                <p className="mt-2 font-semibold">{o.label}</p>
+                <p className="mt-2 text-xl font-semibold">{o.label}</p>{profiles.find(p=>p.org_id===o.org_id)?.staff.map(s=><div key={s.name} className="mt-3 flex items-center gap-3 rounded-2xl bg-sand-50 p-3"><span className="sapa-row-icon"><Icon name="user"/></span><div><p className="font-semibold">{s.name}</p><p className="text-xs text-ink-500">{s.role==="counsellor"?"Guru BK":"Tim PKPR"}</p></div></div>)}
                 <p className="mt-1 text-sm text-ink-500">{o.description}</p>
                 {o.response_expectation && <p className="mt-1 text-xs text-ink-500">{o.response_expectation}</p>}
                 {o.open_referral_id ? (
@@ -198,7 +200,7 @@ export default function Dukungan() {
                   </div>
                 ) : (
                   <Button className="mt-3" onClick={() => { setTarget(o.org_id); setStep("compose"); }}>
-                    Minta dukungan di sini
+                    Minta dukungan / ajukan pertemuan
                   </Button>
                 )}
               </Card>

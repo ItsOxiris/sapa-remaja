@@ -8,7 +8,7 @@ from . import errors
 from .config import get_settings
 from .db import SessionLocal
 from .logging_conf import setup_logging
-from .routers import admin, entries, me, referrals
+from .routers import admin, appointments, entries, me, referrals
 
 setup_logging()
 log = logging.getLogger("sapa")
@@ -36,7 +36,7 @@ async def correlation_and_headers(request: Request, call_next):
     return response
 
 
-for r in (me.router, entries.router, referrals.router, admin.router):
+for r in (me.router, entries.router, referrals.router, appointments.router, admin.router):
     app.include_router(r)
 
 

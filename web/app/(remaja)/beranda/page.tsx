@@ -1,5 +1,6 @@
 "use client";
 import Link from "next/link";
+import {SupportAfterCheckin} from "@/components/appointments";
 import { useEffect, useRef, useState } from "react";
 import { ServiceBlocked } from "@/components/blocked";
 import { Icon } from "@/components/icons";
@@ -48,6 +49,6 @@ export default function Beranda(){
       {today&&<div className="grid grid-cols-3 gap-2 rounded-[24px] bg-white/70 p-3 sm:grid-cols-6">{DOMAINS.map(d=><div key={d} className="rounded-2xl bg-sand-50 p-2 text-center"><span className="block text-xl" aria-label={today[d]==null?"Dilewati":`${today[d]} dari 5`}>{today[d]==null?"–":FACES[today[d]-1]}</span><span className="mt-1 block text-[11px] text-ink-700">{DOMAIN_COPY[d].label}</span></div>)}</div>}
       <Link href="/jurnal" className="sapa-row-action"><span className="sapa-row-icon"><Icon name="book"/></span><span className="min-w-0 flex-1"><span className="block font-semibold">Tulis ceritamu</span><span className="block text-xs text-ink-500">Jurnal pribadi dan panduan menulis</span></span><Icon name="chevron" size={18}/></Link>
     </section>}
-    <section className="space-y-3"><h2 className="text-lg font-semibold">Mengenal diri</h2><Link href="/refleksi" className="sapa-row-action"><span className="sapa-row-icon"><Icon name="chart"/></span><span className="flex-1"><span className="block font-semibold">Refleksi pola</span><span className="text-xs text-ink-500">Lihat perubahan dari jawabanmu sendiri</span></span><Icon name="chevron" size={18}/></Link><Link href="/refleksi-visual" className="sapa-row-action"><span className="sapa-row-icon"><Icon name="target"/></span><span className="flex-1"><span className="block font-semibold">Refleksi visual</span><span className="text-xs text-ink-500">Opsional, di perangkatmu</span></span><Icon name="chevron" size={18}/></Link></section>
+    <SupportAfterCheckin/><section className="space-y-3"><h2 className="text-lg font-semibold">Mengenal diri</h2><Link href="/refleksi" className="sapa-row-action"><span className="sapa-row-icon"><Icon name="chart"/></span><span className="flex-1"><span className="block font-semibold">Refleksi pola</span><span className="text-xs text-ink-500">Lihat perubahan dari jawabanmu sendiri</span></span><Icon name="chevron" size={18}/></Link><Link href="/refleksi-visual" className="sapa-row-action"><span className="sapa-row-icon"><Icon name="target"/></span><span className="flex-1"><span className="block font-semibold">Refleksi visual</span><span className="text-xs text-ink-500">Opsional, di perangkatmu</span></span><Icon name="chevron" size={18}/></Link></section>
   </div>;
 }

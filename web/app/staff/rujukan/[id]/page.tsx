@@ -1,5 +1,7 @@
 "use client";
 import Link from "next/link";
+import {AppointmentPanel} from "@/components/appointments";
+import {useSession} from "@/lib/session";
 import { useParams } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
 import { SharePacket, StatusHeader, StatusHistory } from "@/components/referral-view";
@@ -9,6 +11,7 @@ import { NOTE_CATEGORIES, STAFF_NEXT, STATUS_LABEL } from "@/lib/copy";
 import type { Referral } from "@/lib/types";
 
 export default function StaffReferral() {
+  const {me}=useSession();
   const { id } = useParams<{ id: string }>();
   const [r, setR] = useState<Referral | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -79,6 +82,7 @@ export default function StaffReferral() {
           {ok && <p className="mt-2 text-sm text-sea-700" role="status">{ok}</p>}
           {error && <div className="mt-2"><ErrorBox message={error} /></div>}
         </Card>
+        {me.demo_mode&&me.is_synthetic&&<AppointmentPanel id={r.id} staff open={!["completed","cancelled_by_user","closed_by_service"].includes(r.status)}/>}
         <StatusHistory r={r} />
       </div>
     </div>

@@ -1,5 +1,6 @@
 // Single typed API client. UI components must not call fetch() directly.
 import type {
+  Appointment, SupportProfile,
   AdminOrg,
   AuditEvent,
   CheckIn,
@@ -93,6 +94,12 @@ export const api = {
   reflectionFeedback: (id: string, action: "dismiss" | "matches" | "does_not_match") =>
     post<Observation>(`/reflections/${id}/feedback`, { action }),
   visualReflection: () => post<unknown>("/visual-reflection"),
+  appointments: () => get<Appointment[]>("/appointments"),
+  supportProfiles: () => get<SupportProfile[]>("/support-profiles"),
+  proposeAppointment: (id:string, starts_at:string) => post<Appointment>(`/referrals/${id}/appointment`, {starts_at,confirm_reviewed:true}),
+  cancelAppointment: (id:string) => post<Appointment>(`/referrals/${id}/appointment/cancel`),
+  staffAppointments: () => get<Appointment[]>("/staff/appointments"),
+  decideAppointment: (id:string,action:"confirm"|"decline"|"cancel",location?:string) => post<Appointment>(`/staff/referrals/${id}/appointment`,{action,location}),
   // referrals
   supportOptions: () => get<SupportOptions>("/support-options"),
   createReferral: (b: ReferralIn) => post<Referral>("/referrals", b),

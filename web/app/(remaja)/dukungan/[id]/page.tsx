@@ -1,5 +1,7 @@
 "use client";
 import Link from "next/link";
+import {AppointmentPanel} from "@/components/appointments";
+import {useSession} from "@/lib/session";
 import { useParams } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
 import { SharePacket, StatusHeader, StatusHistory } from "@/components/referral-view";
@@ -8,6 +10,7 @@ import { api } from "@/lib/api";
 import type { Referral } from "@/lib/types";
 
 export default function ReferralStatus() {
+  const {me}=useSession();
   const { id } = useParams<{ id: string }>();
   const [r, setR] = useState<Referral | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -33,6 +36,7 @@ export default function ReferralStatus() {
       <Link href="/dukungan" className="text-sm font-semibold text-sea-700">← Semua permintaan</Link>
       <StatusHeader r={r} />
       <Notice tone="sand">{r.delivery_notice}</Notice>
+      {me.demo_mode&&me.is_synthetic&&me.capabilities?.service&&<AppointmentPanel id={r.id} open={!["completed","cancelled_by_user","closed_by_service"].includes(r.status)}/>}
       <StatusHistory r={r} />
       <SharePacket r={r} />
       <p className="text-xs text-ink-500">Dibagikan dengan persetujuan berbagi v{r.consent_version}. Setiap akses petugas tercatat.</p>

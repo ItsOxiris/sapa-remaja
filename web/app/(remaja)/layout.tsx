@@ -8,7 +8,7 @@ import { SessionProvider, useSession } from "@/lib/session";
 
 const NAV = [
   { href: "/beranda", label: "Beranda", icon: "home" },
-  { href: "/jelajahi", label: "Jelajahi", icon: "sparkle" },
+  { href: "/dukungan", label: "Dukungan", icon: "heart" },
   { href: "/check-in", label: "Check-in", icon: "plus", primary: true },
   { href: "/jurnal", label: "Jurnal", icon: "book" },
   { href: "/riwayat", label: "Perjalanan", icon: "chart" },
@@ -57,10 +57,10 @@ function Shell({ children }: { children: ReactNode }) {
         <div className="sapa-editorial flex items-center justify-between py-3.5">
           <Link href="/beranda" aria-label="Beranda" className="rounded-xl"><Logo className="text-xl" /></Link>
           <div className="flex items-center gap-3">
-            <Link href="/bantuan" className="inline-flex h-11 items-center gap-2 rounded-md border border-[#dedbd4] bg-transparent px-4 text-sm font-semibold text-[#4f5870] transition hover:border-[#a99ae0] hover:bg-white">
+            <Link href="/bantuan" aria-label="Bantuan" className="inline-flex h-11 items-center gap-2 rounded-md border border-[#dedbd4] bg-transparent px-4 text-sm font-semibold text-[#4f5870] transition hover:border-[#a99ae0] hover:bg-white">
               <Icon name="lifebuoy" size={18} /><span className="hidden sm:inline">Bantuan</span>
             </Link>
-            <Link href="/dukungan" aria-label="Dukungan" className="flex h-11 items-center gap-2 rounded-full bg-white/80 px-3 text-sm font-semibold text-sea-900"><Icon name="heart" size={18}/><span className="hidden sm:inline">Dukungan</span></Link>
+            <Link href="/kalender" aria-label="Kalender" className="flex h-11 items-center gap-2 rounded-full bg-white/80 px-3 text-sm font-semibold text-sea-900"><Icon name="calendar" size={18}/><span className="hidden sm:inline">Kalender</span></Link>
             <AccountMenu theme={theme} onTheme={selectTheme} />
           </div>
         </div>

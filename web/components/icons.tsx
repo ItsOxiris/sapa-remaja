@@ -15,6 +15,7 @@ const base = (size: number, className = "") => ({
 });
 
 const PATHS: Record<string, string> = {
+  calendar: "M4 6h16v15H4zM8 3v6M16 3v6M4 11h16M8 15h2M14 15h2",
   moon: "M20 14.5A8 8 0 019.5 4a8 8 0 1010.5 10.5z",
   sun: "M12 4V2M12 22v-2M4 12H2M22 12h-2M5.6 5.6L4.2 4.2M19.8 19.8l-1.4-1.4M5.6 18.4l-1.4 1.4M19.8 4.2l-1.4 1.4M12 17a5 5 0 100-10 5 5 0 000 10z",
   bolt: "M13 2L4 14h7l-1 8 9-12h-7l1-8z",
