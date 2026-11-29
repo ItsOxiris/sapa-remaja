@@ -10,8 +10,8 @@ const TEAM = [
   {tab: 'TETAH', name: 'Tetah', role: 'Full-Stack Developer', img: 'tetah', color: '#A99FEC', text: '#141B35'},
   {tab: 'ISMAIL', name: 'Muhammad Ismail Rizky', role: 'UI/UX Designer', img: 'ismail', color: '#C9C1F5', text: '#141B35'},
 ];
-const INTRO = 58; // frames before the first folder
-const SLOT = 45; // frames per member
+const INTRO = 72; // frames before the first folder
+const SLOT = 41; // frames per member
 const TAB_W = 250, TAB_H = 54, TAB_X0 = 200, TAB_GAP = 270;
 const REST = (i: number) => 900 + i * 26; // folder body top when resting in the stack
 const UP = 150; // folder body top when open
@@ -21,14 +21,14 @@ const lerp = (f: number, a: number, b: number, from: number, to: number) => inte
 
 const Polaroid: React.FC<{i: number; f: number}> = ({i, f}) => {
   const m = TEAM[i];
-  const at = 14 + i * 7;
-  const p = sp(f, at, {damping: 11, stiffness: 160, mass: 0.7});
-  const go = lerp(f, INTRO - 22 + i * 2, INTRO + 2 + i * 2, 0, 1);
+  const at = 6 + i * 9;
+  const p = lerp(f, at, at + 18, 0, 1);
+  const go = lerp(f, INTRO - 24 + i * 3, INTRO + 6 + i * 3, 0, 1);
   const pos = [[1060, 120, -8], [1390, 170, 7], [1130, 470, 5], [1450, 520, -6]][i];
   const tabX = 90 + TAB_X0 + i * TAB_GAP; // where this member's tab sits in the stack
   const dx = (tabX - pos[0]) * go, dy = (960 - pos[1]) * go;
   return (
-    <div style={{position: 'absolute', left: pos[0], top: pos[1], width: 270, padding: '14px 14px 16px', background: '#fff', borderRadius: 6, boxShadow: '0 24px 50px -20px rgba(60,50,140,.45)', transform: `translate(${dx}px, ${dy}px) rotate(${pos[2] * (1 - go)}deg) scale(${p * (1 - 0.55 * go)})`, opacity: Math.min(1, p * 2) * (1 - Math.max(0, go - 0.7) / 0.3)}}>
+    <div style={{position: 'absolute', left: pos[0], top: pos[1], width: 270, padding: '14px 14px 16px', background: '#fff', borderRadius: 6, boxShadow: '0 24px 50px -20px rgba(60,50,140,.45)', transform: `translate(${dx}px, ${dy + (1 - p) * -60}px) rotate(${pos[2] * (1 - go) + (1 - p) * 6}deg) scale(${(0.9 + 0.1 * p) * (1 - 0.55 * go)})`, opacity: p * (1 - Math.max(0, go - 0.7) / 0.3)}}>
       <div style={{height: 290, background: m.color, overflow: 'hidden', display: 'flex', alignItems: 'flex-end', justifyContent: 'center'}}>
         <Img src={staticFile(`team/${m.img}-cut.png`)} style={{height: 300, width: 'auto'}} />
       </div>
@@ -40,7 +40,7 @@ const Polaroid: React.FC<{i: number; f: number}> = ({i, f}) => {
 export const Team: React.FC = () => {
   const f = useCurrentFrame();
   const title = ['MEET', 'TEAM', 'PKSMW'];
-  const tOut = lerp(f, INTRO - 20, INTRO - 2, 1, 0);
+  const tOut = lerp(f, INTRO - 22, INTRO, 1, 0);
   return (
     <AbsoluteFill style={{overflow: 'hidden'}}>
       <Backdrop offset={600} />
@@ -61,26 +61,26 @@ export const Team: React.FC = () => {
       {[...TEAM.keys()]
         .map((i) => {
           const s = INTRO + i * SLOT;
-          const rise = lerp(f, s - 14, s + 10, 0, 1);
+          const rise = lerp(f, s - 16, s + 10, 0, 1);
           const fall = i === TEAM.length - 1 ? 0 : lerp(f, s + SLOT + 14, s + SLOT + 24, 0, 1); // drop only after the next folder covers it
           const open = rise * (1 - fall);
           const stackIn = lerp(f, 4 + i * 4, 20 + i * 4, 1, 0);
-          return {i, open, top: REST(i) + (UP - REST(i)) * open + stackIn * 260};
+          return {i, open, started: f >= s - 16 ? 1 : 0, top: REST(i) + (UP - REST(i)) * open + stackIn * 260};
         })
-        .sort((a, b) => a.open - b.open || a.i - b.i)
+        .sort((a, b) => a.started - b.started || a.i - b.i)
         .map(({i, open, top}) => {
           const m = TEAM[i];
           const s0 = INTRO + i * SLOT;
-          const inner = f < s0 - 8 ? 0 : sp(f, s0 - 6, {damping: 18, stiffness: 95}) * (open > 0.02 ? 1 : 0);
-          const nameP = sp(f, s0 - 2, {damping: 18, stiffness: 110});
+          const inner = lerp(f, s0 - 8, s0 + 12, 0, 1) * (open > 0.02 ? 1 : 0);
+          const nameP = lerp(f, s0 - 2, s0 + 16, 0, 1);
           return (
             <div key={m.tab} style={{position: 'absolute', left: 90, right: 90, top, height: 1080 - UP + 40}}>
               <div style={{position: 'absolute', left: TAB_X0 + i * TAB_GAP, top: -TAB_H + 2, width: TAB_W, height: TAB_H, background: m.color, borderRadius: '18px 18px 0 0', display: 'flex', alignItems: 'center', justifyContent: 'center', fontFamily: F, fontWeight: 800, fontSize: 22, letterSpacing: 3, color: m.text}}>{m.tab}</div>
               <div style={{position: 'absolute', inset: 0, background: m.color, borderRadius: 30, boxShadow: '0 -18px 40px -20px rgba(60,50,140,.4)', overflow: 'hidden'}}>
                 {inner > 0 && (
                   <>
-                    <Img src={staticFile(`team/${m.img}-cut.png`)} style={{position: 'absolute', left: 120, bottom: 0, height: 830, width: 'auto', transform: `translateY(${(1 - inner) * 120}px)`, opacity: Math.min(1, inner * 1.4)}} />
-                    <div style={{position: 'absolute', left: 860, top: 220, width: 820, color: m.text, opacity: Math.min(1, nameP * 1.5), transform: `translateX(${(1 - nameP) * 80}px)`}}>
+                    <Img src={staticFile(`team/${m.img}-cut.png`)} style={{position: 'absolute', left: 120, bottom: 0, height: 830, width: 'auto', transform: `translateY(${(1 - inner) * 120}px)`, opacity: inner}} />
+                    <div style={{position: 'absolute', left: 860, top: 220, width: 820, color: m.text, opacity: nameP, transform: `translateX(${(1 - nameP) * 80}px)`}}>
                       <div style={{fontFamily: F, fontWeight: 700, fontSize: 30, letterSpacing: 5, textTransform: 'uppercase', opacity: 0.85}}>{m.role}</div>
                       <div style={{fontFamily: F, fontWeight: 800, fontSize: m.name.length > 24 ? 84 : 120, lineHeight: 1.02, letterSpacing: -2, marginTop: 18}}>{m.name}</div>
                       <div style={{marginTop: 26, fontFamily: F, fontWeight: 600, fontSize: 26, letterSpacing: 2, opacity: 0.75}}>TEAM PKSMW · {String(i + 1).padStart(2, '0')} / 04</div>
