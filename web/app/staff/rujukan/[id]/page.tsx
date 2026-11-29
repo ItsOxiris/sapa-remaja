@@ -49,7 +49,7 @@ export default function StaffReferral() {
   return (
     <div className="grid gap-6 lg:grid-cols-[1fr_360px]">
       <div className="space-y-4">
-        <Link href="/staff" className="text-sm font-semibold text-sea-700">← Kembali ke daftar</Link>
+        <Link href="/staff/permintaan" className="text-sm font-semibold text-sea-700">← Kembali ke daftar</Link>
         <StatusHeader r={r} staffView />
         <SharePacket r={r} staffView />
         <Notice tone="sand">

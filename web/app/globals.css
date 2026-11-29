@@ -248,3 +248,9 @@ body{font-family:var(--font-outfit),ui-sans-serif,system-ui,sans-serif;color:var
 @media(hover:hover) and (prefers-reduced-motion:no-preference){.sapa-row-action:hover{transform:translateY(-2px);box-shadow:0 9px 24px -14px #55458570}.sapa-login button:not(:disabled):hover{transform:translateY(-2px)}.sapa-hero-art:hover{transform:translateY(-2px)}}
 .sapa-login button,.sapa-hero-art{transition:transform .22s var(--sapa-ease),box-shadow .22s}
 @media(prefers-reduced-motion:reduce){.sapa-login-art::before,.sapa-login-art::after,.sapa-login-enter,.sapa-login-enter-late{animation:none!important}.sapa-nav-indicator{transition:none}}
+
+/* Staff workspace: same brand, quieter hierarchy and safe mobile spacing. */
+.sapa-staff-shell a,.sapa-staff-shell button{transition:background-color .2s var(--sapa-ease),color .2s var(--sapa-ease),box-shadow .2s var(--sapa-ease),transform .2s var(--sapa-ease)}
+.sapa-staff-shell input:focus-visible,.sapa-staff-shell textarea:focus-visible,.sapa-staff-shell select:focus-visible{outline:2px solid #7565cb;outline-offset:2px}
+@media(hover:hover) and (prefers-reduced-motion:no-preference){.sapa-staff-shell nav a:hover svg{transform:translateY(-2px) scale(1.06)}.sapa-staff-shell nav a svg{transition:transform .2s var(--sapa-ease)}}
+@media(prefers-reduced-motion:reduce){.sapa-staff-shell a,.sapa-staff-shell button,.sapa-staff-shell nav a svg{transition:none!important;transform:none!important}}
