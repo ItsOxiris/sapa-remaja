@@ -240,9 +240,9 @@ body{font-family:var(--font-outfit),ui-sans-serif,system-ui,sans-serif;color:var
 .sapa-hero-ocean{background-image:linear-gradient(180deg,#a9dcf1 0 47%,#549fbf 47% 58%,#82c8dd 58% 70%,#d2e3dc 70%)}
 .sapa-hero-forest{background-image:radial-gradient(ellipse at 25% 35%,#d7e8a4,transparent 48%),linear-gradient(145deg,#9bc5a1,#4c8b73 60%,#284f50)}
 .sapa-hero-dusk{background-image:radial-gradient(ellipse at 72% 35%,#fbd6c1,transparent 48%),linear-gradient(155deg,#c4b6e8,#eaacc3 55%,#8d84bd)}
-.sapa-hero-ocean{background-image:linear-gradient(0deg,#18254140,transparent 60%),url('/moments/ocean.svg')}
-.sapa-hero-forest{background-image:linear-gradient(0deg,#18254140,transparent 60%),url('/moments/forest.svg')}
-.sapa-hero-dusk{background-image:linear-gradient(0deg,#18254140,transparent 60%),url('/moments/dusk.svg')}
+.sapa-hero-ocean{background-image:linear-gradient(0deg,#18254140,transparent 60%),url('/moments/ocean.webp')}
+.sapa-hero-forest{background-image:linear-gradient(0deg,#18254140,transparent 60%),url('/moments/forest.webp')}
+.sapa-hero-dusk{background-image:linear-gradient(0deg,#18254140,transparent 60%),url('/moments/dusk.webp')}
 .sapa-row-action{display:flex;align-items:center;gap:14px;padding:14px;border-radius:24px;background:rgba(255,255,255,.9);box-shadow:0 5px 20px -15px #55458550;transition:transform .22s var(--sapa-ease),box-shadow .22s}
 .sapa-row-icon{display:flex;align-items:center;justify-content:center;width:44px;height:44px;border-radius:50%;background:linear-gradient(135deg,#b5a4ef,#b6e1f1);color:#353068;flex-shrink:0}
 @media(hover:hover) and (prefers-reduced-motion:no-preference){.sapa-row-action:hover{transform:translateY(-2px);box-shadow:0 9px 24px -14px #55458570}.sapa-login button:not(:disabled):hover{transform:translateY(-2px)}.sapa-hero-art:hover{transform:translateY(-2px)}}
