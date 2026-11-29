@@ -1,4 +1,5 @@
 "use client";
+import Image from "next/image";
 import Link from "next/link";
 import type { ButtonHTMLAttributes, ReactNode } from "react";
 
@@ -104,16 +105,11 @@ export function PageTitle({ title, subtitle }: { title: string; subtitle?: strin
   );
 }
 
-export function Logo({ className = "", light = false }: { className?: string; light?: boolean }) {
-  return (
-    <span className={`inline-flex items-center gap-2 text-lg font-extrabold tracking-tight ${light ? "text-white" : "text-ink-900"} ${className}`}>
-      <svg width="30" height="30" viewBox="0 0 32 32" aria-hidden>
-        <rect width="32" height="32" rx="10" fill="#141B35" />
-        <path d="M6 19c3-3 5-3 8 0s5 3 8 0 4-3 5-1.5" stroke="#9C91E8" strokeWidth="2.6" fill="none" strokeLinecap="round" />
-        <path d="M8 24c3-2 5-2 8 0s5 2 8 0" stroke="#59BBD4" strokeWidth="2.2" fill="none" strokeLinecap="round" opacity="0.9" />
-        <circle cx="16" cy="11" r="3.2" fill="#D9DFFC" />
-      </svg>
-      SAPA<span className={`font-semibold ${light ? "text-sun-500" : "text-sea-600"}`}>Remaja</span>
-    </span>
+export function Logo({ className = "", compact = false }: { className?: string; light?: boolean; compact?: boolean }) {
+  // Brand lockup from the team's logo collection; the mark alone where space is tight.
+  return compact ? (
+    <Image src="/brand/sapa-mark.png" alt="SAPA Remaja" width={342} height={332} priority className={`h-10 w-auto ${className}`} />
+  ) : (
+    <Image src="/brand/sapa-lockup.png" alt="SAPA Remaja" width={504} height={194} priority className={`h-11 w-auto ${className}`} />
   );
 }

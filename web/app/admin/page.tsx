@@ -1,6 +1,6 @@
 "use client";
 import { useCallback, useEffect, useState, type ReactNode } from "react";
-import { Badge, Button, Card, ErrorBox, Loading, Notice } from "@/components/ui";
+import { Badge, Button, Card, ErrorBox, Loading, Logo, Notice } from "@/components/ui";
 import { api } from "@/lib/api";
 import { PURPOSE_COPY, fmtDateTime } from "@/lib/copy";
 import { useSession } from "@/lib/session";
@@ -364,7 +364,7 @@ export default function AdminPage() {
     <div className="flex min-h-screen flex-col md:flex-row">
       <aside className="bg-ink-900 text-white md:sticky md:top-0 md:h-screen md:w-64 md:shrink-0">
         <div className="px-5 py-5">
-          <p className="text-lg font-extrabold">SAPA <span className="font-semibold text-sun-500">Admin</span></p>
+          <div className="flex items-center gap-3"><Logo compact className="h-10" /><p className="text-lg font-extrabold leading-tight">SAPA Remaja<span className="block text-xs font-semibold uppercase tracking-[.14em] text-sun-500">Admin</span></p></div>
           <p className="mt-0.5 text-xs text-white/60">{me.display_name}</p>
         </div>
         <nav aria-label="Menu admin" className="flex gap-1 overflow-x-auto px-3 pb-3 md:flex-col md:overflow-visible">
