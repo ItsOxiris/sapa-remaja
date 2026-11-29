@@ -211,7 +211,15 @@ body{font-family:var(--font-outfit),ui-sans-serif,system-ui,sans-serif;color:var
 .sapa-premium-shell,.sapa-login{background:linear-gradient(155deg,#f5f1ff 12%,#e9e6fc 56%,#dceaf8 100%);min-height:100dvh}
 .sapa-premium-shell[data-theme="ocean"]{background:linear-gradient(155deg,#f1faff,#dcedf8 65%,#d9e5ff)}
 .sapa-premium-shell[data-theme="dusk"]{background:linear-gradient(155deg,#fff2f7,#f0e3f8 65%,#e0e3fb)}
-.sapa-premium-shell .sapa-editorial{width:min(100% - 2rem,960px)}
+.sapa-premium-shell{overflow-x:clip}
+.sapa-premium-shell .sapa-editorial{width:min(100% - 2rem,960px);min-width:0}
+.sapa-topbar .sapa-header-brand{min-width:0}
+.sapa-topbar .sapa-header-brand img{max-width:100%;object-position:left}
+@media(max-width:359px){
+  .sapa-topbar .sapa-header-brand img{height:2.25rem}
+  .sapa-nav-dock a[aria-current],.sapa-nav-dock a{font-size:.625rem}
+}
+
 .sapa-premium-shell main{padding-top:clamp(24px,4vw,44px)}
 .sapa-premium-shell header.sapa-topbar{background:#fbfaffd9;border:0;box-shadow:0 1px 0 #e4defa,0 8px 24px -18px #5a529866;-webkit-backdrop-filter:blur(18px) saturate(1.4);backdrop-filter:blur(18px) saturate(1.4)}
 .sapa-panel{background:rgba(255,255,255,.88);border-color:rgba(255,255,255,.8);box-shadow:0 12px 36px -24px #4b418e40}
@@ -236,7 +244,7 @@ body{font-family:var(--font-outfit),ui-sans-serif,system-ui,sans-serif;color:var
 @keyframes sapa-float{0%,100%{transform:translateY(0)}50%{transform:translateY(-14px)}}
 .sapa-login-enter{animation:reveal .55s var(--sapa-ease) both}
 .sapa-login-enter-late{animation:reveal .65s .12s var(--sapa-ease) both}
-.sapa-hero-carousel{display:flex;gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;padding:6px 2px 16px;scrollbar-width:thin;scrollbar-color:#c8c0e7 transparent}
+.sapa-hero-carousel{display:flex;min-width:0;max-width:100%;gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;padding:6px 2px 16px;scrollbar-width:thin;scrollbar-color:#c8c0e7 transparent}
 .sapa-hero-carousel>*{flex:0 0 82%;scroll-snap-align:center}
 @media(min-width:768px){.sapa-hero-carousel>*{flex-basis:48%}}
 .sapa-hero-art{position:relative;isolation:isolate;overflow:hidden;min-height:245px;background-size:cover;background-position:center}

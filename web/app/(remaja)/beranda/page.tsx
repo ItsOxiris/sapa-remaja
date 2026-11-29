@@ -33,7 +33,7 @@ export default function Beranda(){
   const activeRef=useRef(0);
   useEffect(()=>{activeRef.current=active;},[active]);
   useEffect(()=>{
-    if(held)return;
+    if(held || window.matchMedia("(prefers-reduced-motion: reduce)").matches)return;
     const id=window.setInterval(()=>{if(!document.hidden)move((activeRef.current+1)%MOMENTS.length);},5000);
     return()=>window.clearInterval(id);
   },[held]);

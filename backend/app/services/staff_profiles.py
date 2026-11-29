@@ -2,7 +2,17 @@
 from datetime import timedelta
 from typing import Literal
 from pydantic import BaseModel, Field, model_validator
-from ..models import StaffProfile, utcnow
+from sqlalchemy import select, update
+from sqlalchemy.orm import Session
+
+from ..models import Organisation, StaffProfile, utcnow
+
+
+def lock_service(db: Session, org_id: str) -> None:
+    if db.get_bind().dialect.name == "sqlite":
+        db.execute(update(Organisation).where(Organisation.id == org_id)
+                   .values(active=Organisation.active).execution_options(synchronize_session=False))
+    db.scalar(select(Organisation).where(Organisation.id == org_id).with_for_update())
 
 TOPICS = ("Akademik", "Pertemanan", "Keluarga", "Kepercayaan diri", "Stres sehari-hari", "Perundungan", "Rencana masa depan", "Kesehatan remaja")
 

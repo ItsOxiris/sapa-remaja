@@ -33,6 +33,8 @@ from ..schemas import (
     StaffStatusIn,
 )
 from ..security import admin_only, revoke_all_sessions
+from ..services.referrals import lock_requester
+from ..services.staff_profiles import lock_service
 
 router = APIRouter(prefix="/api/v1/admin", tags=["admin"])
 
@@ -121,6 +123,9 @@ def set_staff_status(user_id: str, body: StaffStatusIn, request: Request, db: Se
     u = db.get(User, user_id)
     if u is None or u.role not in ("counsellor", "pkpr"):
         raise not_found()
+    if u.org_id:
+        lock_service(db, u.org_id)
+        db.refresh(u)
     u.status = body.status
     if body.status == "disabled":
         revoke_all_sessions(db, u.id)
@@ -184,7 +189,7 @@ def add_partner_contact(body: PartnerContactIn, request: Request, db: Session = 
 def demo_guardian_status(user_id: str, body: GuardianDemoIn, request: Request, db: Session = Depends(get_db),
                          admin: User = Depends(admin_only)):
     """DEMO stand-in for the (not yet approved) verified guardian workflow. Synthetic accounts only."""
-    u = db.get(User, user_id)
+    u = lock_requester(db, user_id)
     if u is None or u.role != "adolescent" or not u.is_synthetic or u.age_band not in ("15-16", "17"):
         raise not_found()
     u.guardian_status = body.status

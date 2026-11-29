@@ -1,0 +1,236 @@
+name: SAPA feature verification
+
+on:
+  push:
+    branches: [feature/premium-ui-v2]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: sapa-feature-verification
+  cancel-in-progress: true
+
+jobs:
+  integration:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_USER: sapa
+          POSTGRES_PASSWORD: synthetic-ci-only
+          POSTGRES_DB: sapa_smoke
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd "pg_isready -U sapa -d sapa_smoke"
+          --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      SAPA_DEMO_MODE: 'true'
+      SAPA_LEGAL_GATE_CLEARED: 'false'
+      NEXT_TELEMETRY_DISABLED: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Install backend
+        run: python -m pip install -r backend/requirements.txt
+      - name: Backend regression tests
+        working-directory: backend
+        run: python -m pytest -q
+      - name: Upgrade a populated synthetic PostgreSQL database
+        working-directory: backend
+        env:
+          SAPA_DATABASE_URL: postgresql+pg8000://sapa:synthetic-ci-only@127.0.0.1:5432/sapa_smoke
+        run: |
+          python -m alembic upgrade 8298a4135590
+          python -m app.seed
+          python -m alembic upgrade head
+          python -m alembic current
+      - name: Frontend tests, lint, typecheck and build
+        working-directory: web
+        run: |
+          npm ci
+          npm test
+          npm run lint
+          npm run typecheck
+          npm run build
+      - name: Browser smoke test against both services
+        env:
+          SAPA_DATABASE_URL: postgresql+pg8000://sapa:synthetic-ci-only@127.0.0.1:5432/sapa_smoke
+        run: |
+          (cd backend && exec python -m uvicorn app.main:app --port 8000) >"$RUNNER_TEMP/sapa-api.log" 2>&1 &
+          (cd web && exec npm run start -- --port 3100) >"$RUNNER_TEMP/sapa-web.log" 2>&1 &
+          trap 'cat "$RUNNER_TEMP/sapa-api.log" "$RUNNER_TEMP/sapa-web.log"' EXIT
+          curl -fsS --retry 30 --retry-all-errors --retry-delay 1 http://localhost:8000/docs >/dev/null
+          curl -fsS --retry 30 --retry-all-errors --retry-delay 1 http://localhost:3100/masuk >/dev/null
+          npm install --prefix "$RUNNER_TEMP/sapa-browser" --no-save playwright
+          "$RUNNER_TEMP/sapa-browser/node_modules/.bin/playwright" install --with-deps chromium
+          node --input-type=module <<'JS'
+          import assert from "node:assert/strict";
+          import { createRequire } from "node:module";
+
+          const require = createRequire(import.meta.url);
+          const { chromium } = require(process.env.RUNNER_TEMP + "/sapa-browser/node_modules/playwright");
+          const browser = await chromium.launch({
+            args: [
+              "--use-fake-device-for-media-stream",
+              "--use-fake-ui-for-media-stream",
+              "--use-gl=angle",
+              "--use-angle=swiftshader",
+              "--enable-unsafe-swiftshader",
+            ],
+          });
+          const baseURL = "http://localhost:3100";
+          const headers = { "X-SAPA-CSRF": "1" };
+
+          async function login(page, account) {
+            const response = await page.request.post("/api/v1/auth/demo-session", { data: { account }, headers });
+            assert.equal(response.status(), 200, account);
+            return response.json();
+          }
+
+          async function checkWidth(page, width) {
+            const layout = await page.evaluate(() => {
+              const width = window.innerWidth;
+              const offenders = [...document.querySelectorAll("main *, header *, nav *")]
+                .filter((node) => !node.closest(".sapa-hero-carousel"))
+                .filter((node) => node.getBoundingClientRect().right > width + 1)
+                .slice(0, 8).map((node) => node.tagName + "." + (node.getAttribute("class") || ""));
+              return { overflow: document.documentElement.scrollWidth - width, offenders };
+            });
+            assert.ok(layout.overflow <= 1 && !layout.offenders.length,
+              page.url() + " overflows at " + width + "px: " + JSON.stringify(layout));
+          }
+
+          try {
+            const student = await browser.newPage({ baseURL, viewport: { width: 320, height: 860 } });
+            await login(student, "siswa18");
+            const profiles = await (await student.request.get("/api/v1/support-profiles")).json();
+            const school = profiles.find((service) => service.staff.some((staff) => staff.role === "counsellor"));
+            assert.ok(school);
+            const counselor = school.staff.find((staff) => staff.role === "counsellor");
+
+            for (const width of [320, 375, 390, 430, 1280]) {
+              await student.setViewportSize({ width, height: 860 });
+              await student.goto("/beranda");
+              await student.getByRole("heading", { name: "Ambil jeda" }).waitFor();
+              await checkWidth(student, width);
+              await student.goto("/dukungan/profil/" + counselor.id);
+              await student.getByRole("heading", { name: counselor.name }).waitFor();
+              await checkWidth(student, width);
+            }
+            for (const moment of ["ocean", "forest", "dusk"]) {
+              const asset = await student.request.get("/moments/" + moment + ".webp");
+              assert.equal(asset.status(), 200);
+              assert.match(asset.headers()["content-type"], /image\/webp/);
+            }
+            await student.getByRole("button", { name: "Akademik", exact: true }).click();
+            await student.getByRole("status").getByText(/sulit di sekolah/).waitFor();
+            await student.getByRole("link", { name: "Ajukan pertemuan" }).click();
+            await student.getByText("Pesan singkat").waitFor();
+
+            await student.getByRole("button", { name: "Tinjau", exact: true }).click();
+            await student.getByRole("checkbox").check();
+            await student.getByRole("button", { name: "Kirim permintaan", exact: true }).click();
+            await student.waitForURL(/\/dukungan\/[^/]+$/);
+            const ref = new URL(student.url()).pathname.split("/").at(-1);
+            const monday = new Date(Date.now() + 2 * 86400000);
+            monday.setUTCDate(monday.getUTCDate() + (8 - monday.getUTCDay()) % 7);
+            await student.getByLabel("Tanggal", { exact: true }).fill(monday.toISOString().slice(0, 10));
+            await student.getByLabel("Waktu WIB", { exact: true }).fill("09:00");
+            await student.getByRole("checkbox", { name: /setuju membagikan waktu/ }).check();
+            await student.getByRole("button", { name: "Ajukan jadwal", exact: true }).click();
+            await student.getByText("Menunggu konfirmasi", { exact: true }).waitFor();
+
+            const teacher = await browser.newPage({ baseURL, viewport: { width: 320, height: 860 } });
+            await login(teacher, "konselor_a");
+            for (const width of [320, 390, 1280]) {
+              await teacher.setViewportSize({ width, height: 860 });
+              for (const path of ["/staff", "/staff/permintaan", "/staff/kalender", "/staff/profil"]) {
+                await teacher.goto(path);
+                await teacher.getByRole("heading", { level: 1 }).first().waitFor();
+                await checkWidth(teacher, width);
+              }
+            }
+            await teacher.goto("/staff/rujukan/" + ref);
+            await teacher.getByLabel("Lokasi pertemuan", { exact: true }).fill("Ruang contoh");
+            await teacher.getByRole("button", { name: "Konfirmasi jadwal", exact: true }).click();
+            await teacher.getByText("Terkonfirmasi", { exact: true }).waitFor();
+            await student.goto("/kalender");
+            await student.getByText(/Terkonfirmasi · Ruang contoh/).waitFor();
+
+            await student.setViewportSize({ width: 320, height: 860 });
+            await student.goto("/check-in");
+            const score = student.getByRole("radio", { name: "3 dari 5", exact: true });
+            await score.focus();
+            await score.press("Space");
+            await student.getByRole("button", { name: "Lanjut" }).click();
+            for (let question = 1; question < 6; question++) {
+              await student.getByRole("button", { name: "Lewati", exact: true }).click();
+            }
+            await student.locator("#note").fill("Catatan check-in sintetis.");
+            await student.getByRole("button", { name: "Lanjut" }).click();
+            await student.getByRole("button", { name: "Simpan check-in" }).click();
+            await student.getByRole("heading", { name: /Tersimpan/ }).waitFor();
+            await student.getByRole("link", { name: "Cari dukungan atau ajukan jadwal" }).waitFor();
+
+            await student.getByRole("button", { name: "Tulis refleksi hari ini" }).click();
+            await student.locator("#journal-title").fill("Catatan sintetis CI");
+            await student.locator("#journal").fill("Isi jurnal untuk pengujian aplikasi.");
+            await student.getByRole("button", { name: "Simpan", exact: true }).click();
+            await student.getByText("Catatan sintetis CI", { exact: true }).first().waitFor();
+            await student.goto("/riwayat");
+            await student.getByText("Catatan sintetis CI", { exact: true }).first().waitFor();
+
+            const cameraContext = await browser.newContext({ baseURL, permissions: ["camera"] });
+            const camera = await cameraContext.newPage();
+            await login(camera, "siswa18");
+            let requestedExpressionModel = false;
+            camera.on("request", (request) => {
+              if (request.url().endsWith("/models/expression.json")) requestedExpressionModel = true;
+            });
+            camera.on("response", (response) => {
+              if (response.url().includes("/mediapipe/")) {
+                console.log("MediaPipe asset", response.status(), new URL(response.url()).pathname);
+              }
+            });
+            camera.on("pageerror", (error) => console.error("Camera page error:", error.message));
+            camera.on("console", (message) => {
+              if (message.type() === "error" || message.type() === "warning") {
+                console.error("Camera browser:", message.text());
+              }
+            });
+            await camera.goto("/refleksi-visual");
+            const consent = camera.getByRole("checkbox", { name: /Saya mengerti/ });
+            await consent.waitFor();
+            await consent.check();
+            await camera.getByRole("button", { name: "Setujui & lanjutkan" }).click();
+            await camera.getByRole("button", { name: "Nyalakan kamera" }).click();
+            try {
+              await camera.getByText("Wajah belum terlihat di bingkai.", { exact: true }).waitFor({ timeout: 12000 });
+            } catch (error) {
+              console.error("Camera page:", await camera.locator("main").innerText());
+              throw error;
+            }
+            await camera.getByRole("button", { name: "Matikan kamera" }).click();
+            assert.equal(requestedExpressionModel, false);
+            await cameraContext.close();
+
+            const minor = await browser.newPage({ baseURL });
+            const minorAccount = await login(minor, "siswa17");
+            assert.equal(minorAccount.capabilities.visual_reflection, "guardian_pending");
+            assert.equal((await minor.request.get("/api/v1/appointments")).status(), 403);
+            await minor.goto("/refleksi-visual");
+            await minor.getByText("Refleksi visual tidak tersedia untuk akunmu", { exact: true }).waitFor();
+            assert.equal(await minor.getByRole("button", { name: "Setujui & lanjutkan" }).count(), 0);
+            console.log("SAPA live browser smoke tests passed.");
+          } finally {
+            await browser.close();
+          }
+          JS

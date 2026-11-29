@@ -41,8 +41,8 @@ export function OwnTrend({
       <div className="relative">
         <svg viewBox={`0 0 ${W} ${H}`} className="mt-3 w-full max-h-64" role="img" aria-label={`Jawaban ${label} dari waktu ke waktu`}>
           <defs><linearGradient id={gradientId}><stop stopColor="#7564c8"/><stop offset="1" stopColor="#398ca9"/></linearGradient></defs>
-          {firstRecent > 0 && (
-            <rect x={x(firstRecent) - 6} y={T - 4} width={W - R - x(firstRecent) + 6} height={H - T - B + 8} rx="6" fill="var(--color-dusk-100)" />
+          {firstRecent >= 0 && (
+            <rect x={Math.max(L, x(firstRecent) - 6)} y={T - 4} width={W - R - Math.max(L, x(firstRecent) - 6)} height={H - T - B + 8} rx="6" fill="var(--color-dusk-100)" />
           )}
           {[1, 3, 5].map((g) => (
             <g key={g}>

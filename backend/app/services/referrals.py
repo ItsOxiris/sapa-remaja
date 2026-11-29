@@ -1,11 +1,12 @@
 """User-initiated referrals with minimal, explicitly selected share packets."""
-from sqlalchemy import select
+from sqlalchemy import select, update
 from sqlalchemy.orm import Session
 
 from .. import audit, flags
 from ..errors import AppError, not_found
 from ..gates import current_version, require_service
 from ..models import (
+    Appointment,
     CheckIn,
     ConsentRecord,
     JournalEntry,
@@ -38,6 +39,24 @@ STAFF_TRANSITIONS = {
 }
 USER_CANCELLABLE = {"submitted", "received"}
 OPEN_STATUSES = ("submitted", "received", "contact_attempted", "follow_up_scheduled", "in_progress")
+
+
+def lock_requester(db: Session, user_id: str) -> User | None:
+    """Serialize support changes for one requester, including across services."""
+    if db.get_bind().dialect.name == "sqlite":
+        # SQLite ignores FOR UPDATE. Acquire its write lock before checking state.
+        db.execute(update(User).where(User.id == user_id).values(status=User.status)
+                   .execution_options(synchronize_session=False))
+    return db.scalar(select(User).where(User.id == user_id).with_for_update()
+                     .execution_options(populate_existing=True))
+
+
+def cancel_future_appointment(db: Session, referral_id: str) -> None:
+    appointment = db.get(Appointment, referral_id)
+    if appointment and appointment.status in ("pending", "confirmed") and appointment.starts_at > utcnow():
+        appointment.status = "cancelled"
+        appointment.location = None
+        appointment.updated_at = utcnow()
 
 
 def open_referral_to(db: Session, user: User, org_id: str) -> Referral | None:
@@ -85,6 +104,7 @@ def support_options(db: Session, user: User) -> list[dict]:
 
 
 def create_referral(db: Session, user: User, data, correlation_id: str | None) -> Referral:
+    lock_requester(db, user.id)
     require_service(db, user)
     if not data.confirm_reviewed:
         raise AppError(422, "review_required", "Periksa dulu data yang akan dibagikan sebelum mengirim.")
@@ -145,19 +165,21 @@ def create_referral(db: Session, user: User, data, correlation_id: str | None) -
 
 
 def own_referral(db: Session, user: User, referral_id: str) -> Referral:
-    r = db.get(Referral, referral_id)
+    r = db.get(Referral, referral_id, populate_existing=True)
     if r is None or r.requester_id != user.id:
         raise not_found()
     return r
 
 
 def cancel_referral(db: Session, user: User, referral_id: str, correlation_id: str | None) -> Referral:
+    lock_requester(db, user.id)
     r = own_referral(db, user, referral_id)
     if r.status not in USER_CANCELLABLE:
         raise AppError(409, "not_cancellable", "Permintaan ini sudah ditindaklanjuti dan tidak bisa dibatalkan di aplikasi.")
     db.add(ReferralEvent(referral_id=r.id, actor_id=user.id, actor_role=user.role, from_status=r.status,
                          to_status="cancelled_by_user"))
     r.status, r.updated_at = "cancelled_by_user", utcnow()
+    cancel_future_appointment(db, r.id)
     audit.record(db, user, "referral.cancel", object_type="referral", object_ref=r.id, org_id=r.target_org_id,
                  correlation_id=correlation_id)
     db.commit()
@@ -177,8 +199,14 @@ def staff_scope_clause(db: Session, staff: User):
     return Referral.id.is_(None)  # deny by default
 
 
-def staff_get(db: Session, staff: User, referral_id: str, correlation_id: str | None, *, action: str) -> Referral:
-    r = db.scalar(select(Referral).where(Referral.id == referral_id, staff_scope_clause(db, staff)))
+def staff_get(db: Session, staff: User, referral_id: str, correlation_id: str | None, *, action: str,
+              lock: bool = False) -> Referral:
+    query = select(Referral).where(Referral.id == referral_id, staff_scope_clause(db, staff))
+    r = db.scalar(query)
+    if r is not None and lock:
+        if r.requester_id:
+            lock_requester(db, r.requester_id)
+        r = db.scalar(query.with_for_update().execution_options(populate_existing=True))
     if r is None:
         audit.record(db, staff, action, object_type="referral", object_ref=referral_id, outcome="denied",
                      correlation_id=correlation_id)
@@ -188,7 +216,7 @@ def staff_get(db: Session, staff: User, referral_id: str, correlation_id: str | 
 
 
 def staff_event(db: Session, staff: User, referral_id: str, data, correlation_id: str | None) -> Referral:
-    r = staff_get(db, staff, referral_id, correlation_id, action="staff.referral.update")
+    r = staff_get(db, staff, referral_id, correlation_id, action="staff.referral.update", lock=True)
     allowed = STAFF_TRANSITIONS.get(r.status, set())
     if data.to_status not in allowed:
         raise AppError(409, "invalid_transition", "Perubahan status ini tidak diizinkan dari status sekarang.")
@@ -197,6 +225,8 @@ def staff_event(db: Session, staff: User, referral_id: str, data, correlation_id
     audit.record(db, staff, "staff.referral.update", object_type="referral", object_ref=r.id,
                  org_id=r.target_org_id, detail=f"{r.status}->{data.to_status}", correlation_id=correlation_id)
     r.status, r.updated_at = data.to_status, utcnow()
+    if r.status not in OPEN_STATUSES:
+        cancel_future_appointment(db, r.id)
     db.commit()
     return r
 
