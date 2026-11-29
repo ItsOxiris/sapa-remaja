@@ -6,7 +6,7 @@ import {Backdrop, C, F, sp} from '../lib';
 // Laid out for 8.5 s (255 frames at 30 fps); Main stretches it to the narration.
 const TEAM = [
   {tab: 'FARREL', name: 'Muhammad Farrel Krisnanegara', role: 'Team Lead', img: 'farrel', color: '#6C5FD6', text: '#fff'},
-  {tab: 'FALZ', name: 'Naufalziyadh Alif Bintang Shaeky', role: 'AI Engineer', img: 'falz', color: '#8A7FE3', text: '#fff'},
+  {tab: 'FALZI', name: 'Naufalziyadh Alif Bintang Shaeky', role: 'AI Engineer', img: 'falz', color: '#8A7FE3', text: '#fff'},
   {tab: 'TETAH', name: 'Tetah', role: 'Full-Stack Developer', img: 'tetah', color: '#A99FEC', text: '#141B35'},
   {tab: 'ISMAIL', name: 'Muhammad Ismail Rizky', role: 'UI/UX Designer', img: 'ismail', color: '#C9C1F5', text: '#141B35'},
 ];
