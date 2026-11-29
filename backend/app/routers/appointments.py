@@ -15,6 +15,7 @@ from ..gates import require_service, service_block_reason
 from ..models import Appointment, Organisation, Referral, User, utcnow
 from ..security import adolescent_only, staff_only
 from ..services import referrals as svc
+from ..services import staff_profiles as sp
 
 router = APIRouter(prefix="/api/v1", tags=["appointments"])
 
@@ -55,8 +56,25 @@ def profiles(db: Session = Depends(get_db), user: User = Depends(adolescent_only
                        "service_hours": option["response_expectation"],
                        "contact_verified": option["contact_verified"],
                        "open_referral_id": option["open_referral_id"],
-                       "staff": [{"name": m.display_name, "role": m.role} for m in members]})
+                       "staff": [sp.data(db, m) for m in members]})
     return result
+
+
+@router.get("/staff/profile")
+def own_profile(db: Session = Depends(get_db), staff: User = Depends(staff_only)):
+    demo_only(staff)
+    return sp.data(db, staff)
+
+
+@router.patch("/staff/profile")
+def update_profile(body: sp.ProfileIn, db: Session = Depends(get_db), staff: User = Depends(staff_only)):
+    demo_only(staff)
+    if staff.org_id:
+        db.scalar(select(Organisation).where(Organisation.id == staff.org_id).with_for_update())
+    sp.save(db, staff, body)
+    audit.record(db, staff, "staff.profile.update", object_type="staff_profile", object_ref=staff.id, org_id=staff.org_id)
+    db.commit()
+    return sp.data(db, staff)
 
 
 def listed(db, clause, staff=False):
@@ -96,6 +114,11 @@ def propose(referral_id: str, body: Proposal, db: Session = Depends(get_db), use
         raise AppError(422, "invalid_time", "Pilih waktu mendatang dalam 90 hari, pada menit 00 atau 30.")
     # Serialize writes for the same service; confirmation also checks conflicts.
     db.scalar(select(Organisation).where(Organisation.id == r.target_org_id).with_for_update())
+    role = "counsellor" if r.recipient_kind == "school_counsellor" else "pkpr"
+    members = db.scalars(select(User).where(User.org_id == r.target_org_id, User.role == role,
+                         User.status == "active", User.is_synthetic.is_(True))).all()
+    if not any(sp.available(db, m, start) for m in members):
+        raise AppError(422, "outside_hours", "Pilih waktu dalam jam layanan yang tercantum di profil petugas.")
     a = db.get(Appointment, r.id)
     if a is None:
         a = Appointment(referral_id=r.id, starts_at=start, status="pending")
@@ -133,6 +156,8 @@ def decide(referral_id: str, body: Decision, db: Session = Depends(get_db), staf
     if body.action == "confirm":
         if service_block_reason(db, requester) or requester.status != "active" or a.status != "pending" or a.starts_at <= utcnow() or not (body.location or "").strip():
             raise AppError(409, "invalid_appointment", "Jadwal tidak dapat dikonfirmasi; periksa waktu, lokasi, dan status.")
+        if not sp.available(db, staff, a.starts_at):
+            raise AppError(409, "outside_hours", "Waktu di luar ketersediaan Anda. Minta usulan baru.")
         conflict = db.scalar(select(Appointment.referral_id).join(Referral, Appointment.referral_id == Referral.id)
             .where(Appointment.referral_id != r.id, Appointment.status == "confirmed",
                    Referral.status.in_(svc.OPEN_STATUSES), Appointment.starts_at == a.starts_at,
