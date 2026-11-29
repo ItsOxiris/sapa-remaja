@@ -151,7 +151,7 @@ export const Solution: React.FC = () => {
   const lp = sp(f, 4, {damping: 13, stiffness: 110});
   const up = ease(f, sec(3.2), sec(4.2), 0, 1);
   const steps: [string, string, string][] = [
-    ['01', 'Check in', 'Six skippable questions, about one minute, once a day'],
+    ['01', 'Check in', 'Six quick questions, about one minute, once a day'],
     ['02', 'See your own pattern', "AI compares recent check-ins with the student's own baseline"],
     ['03', 'Reach a human, if you choose', 'Guru BK or the Puskesmas PKPR team, with only what you share'],
   ];

@@ -6,21 +6,21 @@ import {Backdrop, C, F, FPS, Kinetic, Tag, W, ease, sp} from '../lib';
 // (390-wide phone pages, 1440-wide staff pages), measured from the running app.
 type Rect = [number, number, number, number];
 type Ring = {r: Rect; at: number; until: number; label: string; tone?: string};
-type Part = {from: number; src: string; h: number; scroll?: [number, number][]; rings?: Ring[]; tap?: {at: number; x: number; y: number}};
+type Part = {from: number; src: string; h: number; chrome?: string; scroll?: [number, number][]; rings?: Ring[]; tap?: {at: number; x: number; y: number}};
 type Seg = {start: number; end: number; device: 'phone' | 'laptop'; num: string; title: string; text: string; parts: Part[]};
 
 const R = (r: Rect, at: number, until: number, label: string, tone?: string): Ring => ({r, at, until, label, tone});
 
 const SEGS: Seg[] = [
   {start: 0, end: 7, device: 'phone', num: '01', title: 'Home', text: 'A short pause first, then one tap to check in.', parts: [
-    {from: 0, src: 'p-beranda-full', h: 1407, scroll: [[0, 0], [3.4, 0], [4.6, 150]], rings: [R([16, 261, 374, 528], 0.8, 3.4, 'TAKE A PAUSE'), R([16, 588, 374, 660], 3.8, 6.8, 'ONE-TAP CHECK-IN', C.sky)]},
+    {from: 0, src: 'p-beranda-full', chrome: 'p-beranda', h: 1407, scroll: [[0, 0], [3.4, 0], [4.6, 150]], rings: [R([16, 261, 374, 528], 0.8, 3.4, 'TAKE A PAUSE'), R([16, 588, 374, 660], 3.8, 6.8, 'ONE-TAP CHECK-IN', C.sky)]},
   ]},
-  {start: 7, end: 14, device: 'phone', num: '02', title: 'Daily check-in', text: 'Six questions on a 1-5 scale. Skippable, once a day, no streaks.', parts: [
-    {from: 0, src: 'p-checkin-0', h: 844, rings: [R([32, 398, 358, 460], 1.0, 6.8, 'SKIPPABLE · 1 TO 5')]},
-    {from: 3.0, src: 'p-checkin-1', h: 844, rings: [R([32, 398, 358, 460], 0, 3.8, 'SKIPPABLE · 1 TO 5')], tap: {at: -0.2, x: 124, y: 429}},
+  {start: 7, end: 14, device: 'phone', num: '02', title: 'Daily check-in', text: 'Six questions on a 1-5 scale. Once a day, no streaks.', parts: [
+    {from: 0, src: 'p-checkin-0', h: 844, rings: [R([32, 398, 358, 460], 1.0, 6.8, 'ONE TAP · 1 TO 5')]},
+    {from: 3.0, src: 'p-checkin-1', h: 844, rings: [R([32, 398, 358, 460], 0, 3.8, 'ONE TAP · 1 TO 5')], tap: {at: -0.2, x: 124, y: 429}},
   ]},
   {start: 14, end: 23, device: 'phone', num: '03', title: 'Pattern reflection', text: "Isolation Forest compares recent check-ins with the student's own baseline.", parts: [
-    {from: 0, src: 'p-refleksi-full', h: 1742, scroll: [[0, 0], [1.8, 0], [2.8, 330], [5.6, 330], [6.6, 700]], rings: [
+    {from: 0, src: 'p-refleksi-full', chrome: 'p-refleksi', h: 1742, scroll: [[0, 0], [1.8, 0], [2.8, 330], [5.6, 330], [6.6, 700]], rings: [
       R([16, 146, 374, 262], 0.6, 2.2, '18 CHECK-INS'),
       R([33, 510, 357, 699], 2.9, 5.6, 'OWN BASELINE ONLY', C.sky),
       R([16, 796, 374, 1244], 6.7, 8.8, 'NOT A DIAGNOSIS', C.amber),
@@ -31,10 +31,10 @@ const SEGS: Seg[] = [
   ]},
   {start: 29, end: 37, device: 'phone', num: '05', title: 'Ask for support', text: 'The student chooses a Guru BK or the Puskesmas PKPR team.', parts: [
     {from: 0, src: 'p-dukungan', h: 844, rings: [R([16, 248, 374, 598], 0.5, 1.8, 'SCHOOL COUNSELLOR'), R([37, 337, 353, 417], 1.9, 3.9, 'MEET THE COUNSELLOR', C.sky)]},
-    {from: 4.0, src: 'p-profil-full', h: 1422, scroll: [[0, 0], [2.0, 0], [3.0, 260]], rings: [R([16, 120, 374, 384], 0.3, 2.0, 'PROFILE'), R([16, 582, 374, 832], 2.6, 4.0, 'TOPICS TO START', C.sky)], tap: {at: -0.35, x: 195, y: 377}},
+    {from: 4.0, src: 'p-profil-full', chrome: 'p-profil', h: 1422, scroll: [[0, 0], [2.0, 0], [3.0, 260]], rings: [R([16, 120, 374, 384], 0.3, 2.0, 'PROFILE'), R([16, 582, 374, 832], 2.6, 4.0, 'TOPICS TO START', C.sky)], tap: {at: -0.35, x: 195, y: 377}},
   ]},
   {start: 37, end: 44, device: 'phone', num: '06', title: 'Share on your terms', text: 'Pick exactly what to share, then review it before sending.', parts: [
-    {from: 0, src: 'p-share-full', h: 1793, scroll: [[0, 0], [0.6, 300], [3.2, 300], [4.2, 650]], rings: [R([16, 343, 374, 661], 0.9, 3.2, 'YOU CHOOSE HOW'), R([16, 677, 374, 1365], 3.6, 6.8, 'ONLY WHAT YOU TICK', C.sky)]},
+    {from: 0, src: 'p-share-full', chrome: 'p-share', h: 1793, scroll: [[0, 0], [0.6, 300], [3.2, 300], [4.2, 650]], rings: [R([16, 343, 374, 661], 0.9, 3.2, 'YOU CHOOSE HOW'), R([16, 677, 374, 1365], 3.6, 6.8, 'ONLY WHAT YOU TICK', C.sky)]},
   ]},
   {start: 44, end: 56, device: 'laptop', num: '07', title: 'Staff follow-up', text: '', parts: [
     {from: 0, src: 'd-staff-home', h: 900, rings: [R([338, 301, 1336, 521], 0.6, 3.8, "TODAY'S AGENDA")]},
@@ -83,6 +83,12 @@ const Page: React.FC<{part: Part; t: number; lw: number; vh: number; scale: numb
           return <div style={{position: 'absolute', left: part.tap!.x - 40, top: part.tap!.y - 40, width: 80, height: 80, borderRadius: '50%', border: `4px solid ${C.violet}`, opacity: 1 - k, transform: `scale(${0.4 + k * 0.9})`, background: 'rgba(108,95,214,.18)'}} />;
         })()}
       </div>
+      {part.chrome && (
+        <>
+          <Img src={staticFile(`shots/${part.chrome}-head.png`)} style={{position: 'absolute', left: 0, top: 0, width: lw * scale, height: 72 * scale}} />
+          <Img src={staticFile(`shots/${part.chrome}-nav.png`)} style={{position: 'absolute', left: 0, bottom: 0, width: lw * scale, height: 96 * scale}} />
+        </>
+      )}
     </div>
   );
 };

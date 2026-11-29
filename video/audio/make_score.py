@@ -1,11 +1,14 @@
 """Synthesise the SAPA video score: a calm pad + soft plucks + light SFX on the 116 s timeline.
 Every sound is generated here with numpy (no third-party samples, nothing to license).
 Run: python audio/make_score.py  ->  public/audio/score.wav (48 kHz stereo)"""
-import os, wave
+import os, wave, json
 import numpy as np
 
+TL = json.load(open(os.path.join(os.path.dirname(__file__), "..", "src", "timeline.json")))
+SC = {x["key"]: x for x in TL["scenes"]}
+
 SR = 48000
-TOTAL = 116.0
+TOTAL = TL['total']
 N = int(SR * TOTAL)
 rng = np.random.default_rng(7)
 t_all = np.arange(N) / SR
@@ -53,14 +56,14 @@ for k in range(int(TOTAL / CH) + 1):
 
 # Plucks: gentle arpeggio on eighth notes from 0:26 (solution) to 1:48, quieter under the demo narration captions.
 step = CH / 8
-for k in range(int(26 / step), int(108 / step)):
+for k in range(int(SC['solution']['start'] / step), int(SC['end']['start'] / step)):
     tt = k * step
     ch = CHORDS[int(tt // CH) % 4]
     m = ch[[0, 2, 1, 3, 2, 1, 3, 2][k % 8]] + 24
     n = int(0.9 * SR)
     t = np.arange(n) / SR
     s = (np.sin(2 * np.pi * note(m) * t) + 0.3 * np.sin(2 * np.pi * note(m) * 2 * t)) * np.exp(-t * 6)
-    g = 0.05 if 36 <= tt < 92 else 0.07
+    g = 0.06
     add(s, tt, pan=0.35 if k % 2 else -0.35, gain=g)
 
 
@@ -91,30 +94,38 @@ def tick():
 
 
 W = whoosh()
-for c in (7, 19, 26, 36, 92, 108):
+for c in [x['start'] for x in TL['scenes'][1:]]:
     add(W, c - 0.35, gain=0.55)
 # hook beats and the turn
 for at in (0.25, 0.9, 1.55):
     add(tick(), at, gain=0.25)
-add(chime(76), 4.2, gain=0.22)
+add(chime(76), 4.6, gain=0.22)
 # big numbers, logo reveal, end card
-add(chime(79), 8.4, gain=0.18)
-add(chime(83), 9.4, gain=0.18)
-add(chime(72), 26.2, gain=0.25)
-add(chime(84), 108.2, gain=0.25)
+add(chime(79), SC['problem']['start'] + 1.6, gain=0.18)
+add(chime(83), SC['problem']['start'] + 2.6, gain=0.18)
+add(chime(72), SC['solution']['start'] + 0.2, gain=0.25)
+add(chime(84), SC['end']['start'] + 0.2, gain=0.25)
 # demo chapter changes and taps (local demo times + 36 s)
-for s in (0, 7, 14, 23, 29, 37, 44):
-    add(tick(), 36 + s + 0.05, gain=0.18)
-for tap in (7 + 2.8, 29 + 3.65):
-    add(tick(), 36 + tap, gain=0.3)
+for sg in SC['demo']['segs']:
+    add(tick(), sg['start'] + 0.05, gain=0.18)
 
 mix = np.stack([L, R], axis=1)
+# duck the music under the narration (about -9 dB, 0.25 s ramps)
+duck = np.ones(N)
+for v in TL['voice']:
+    a, b = int((v['at'] - 0.25) * SR), int((v['at'] + v['len'] + 0.3) * SR)
+    duck[max(0, a):min(N, b)] = 0.35
+k = int(0.25 * SR)
+cs = np.concatenate([[0.0], np.cumsum(duck)])
+idx = np.clip(np.arange(N) + k // 2, k, N)
+duck = (cs[idx] - cs[idx - k]) / k
+mix *= duck[:, None]
 fade = np.ones(N)
 fade[: int(1.0 * SR)] = np.linspace(0, 1, int(1.0 * SR))
 fade[-int(3.0 * SR):] = np.linspace(1, 0, int(3.0 * SR))
 mix *= fade[:, None]
 peak = np.max(np.abs(mix))
-mix *= 0.75 / peak  # about -2.5 dBFS peak
+mix *= 0.42 / peak  # music bed sits under the voice
 os.makedirs(os.path.join(os.path.dirname(__file__), '..', 'public', 'audio'), exist_ok=True)
 out = os.path.join(os.path.dirname(__file__), '..', 'public', 'audio', 'score.wav')
 with wave.open(out, 'wb') as w:

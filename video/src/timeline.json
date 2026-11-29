@@ -1,0 +1,159 @@
+{
+ "total": 118.627,
+ "tempo": 1.04,
+ "scenes": [
+  {
+   "key": "hook",
+   "start": 0,
+   "end": 7.908,
+   "nominal": 7
+  },
+  {
+   "key": "problem",
+   "start": 7.908,
+   "end": 23.323,
+   "nominal": 12
+  },
+  {
+   "key": "team",
+   "start": 23.323,
+   "end": 30.354,
+   "nominal": 7
+  },
+  {
+   "key": "solution",
+   "start": 30.354,
+   "end": 42.692,
+   "nominal": 10
+  },
+  {
+   "key": "demo",
+   "start": 42.692,
+   "end": 96.192,
+   "nominal": 56,
+   "segs": [
+    {
+     "id": "5-home",
+     "start": 42.692,
+     "end": 48.315,
+     "nominal": 7
+    },
+    {
+     "id": "6-checkin",
+     "start": 48.315,
+     "end": 55.892,
+     "nominal": 7
+    },
+    {
+     "id": "7-pattern",
+     "start": 55.892,
+     "end": 64.162,
+     "nominal": 9
+    },
+    {
+     "id": "8-visual",
+     "start": 64.162,
+     "end": 72.354,
+     "nominal": 6
+    },
+    {
+     "id": "9-support",
+     "start": 72.354,
+     "end": 79.354,
+     "nominal": 8
+    },
+    {
+     "id": "10-share",
+     "start": 79.354,
+     "end": 84.854,
+     "nominal": 7
+    },
+    {
+     "id": "11-staff",
+     "start": 84.854,
+     "end": 96.192,
+     "nominal": 12
+    }
+   ]
+  },
+  {
+   "key": "status",
+   "start": 96.192,
+   "end": 111.658,
+   "nominal": 16
+  },
+  {
+   "key": "end",
+   "start": 111.658,
+   "end": 118.627,
+   "nominal": 8
+  }
+ ],
+ "voice": [
+  {
+   "id": "1-hook",
+   "at": 0.25,
+   "len": 7.308
+  },
+  {
+   "id": "2-problem",
+   "at": 8.258,
+   "len": 14.615
+  },
+  {
+   "id": "3-team",
+   "at": 23.673,
+   "len": 6.231
+  },
+  {
+   "id": "4-solution",
+   "at": 30.704,
+   "len": 11.538
+  },
+  {
+   "id": "5-home",
+   "at": 43.092,
+   "len": 4.923
+  },
+  {
+   "id": "6-checkin",
+   "at": 48.515,
+   "len": 7.077
+  },
+  {
+   "id": "7-pattern",
+   "at": 56.092,
+   "len": 7.769
+  },
+  {
+   "id": "8-visual",
+   "at": 64.362,
+   "len": 7.692
+  },
+  {
+   "id": "9-support",
+   "at": 72.554,
+   "len": 5.308
+  },
+  {
+   "id": "10-share",
+   "at": 79.554,
+   "len": 4.385
+  },
+  {
+   "id": "11-staff",
+   "at": 85.154,
+   "len": 10.538
+  },
+  {
+   "id": "12-status",
+   "at": 96.542,
+   "len": 14.615
+  },
+  {
+   "id": "13-end",
+   "at": 111.958,
+   "len": 5.769
+  }
+ ]
+}

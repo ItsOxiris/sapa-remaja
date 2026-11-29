@@ -1,0 +1,168 @@
+[
+ {
+  "id": "1-hook",
+  "at": 0.2,
+  "lines": [
+   [
+    "Sleep slips.",
+    "Sleep slips."
+   ],
+   [
+    "Energy fades.",
+    "Energy fades."
+   ],
+   [
+    "Friends feel far.",
+    "Friends feel far."
+   ],
+   [
+    "Most teens never say it out loud.",
+    "Most teens never say it out loud."
+   ]
+  ]
+ },
+ {
+  "id": "2-problem",
+  "at": 7.3,
+  "lines": [
+   [
+    "In twenty twenty-six, a national screening of seven million children found anxiety symptoms in four point four percent, and depressive symptoms in four point eight.",
+    "In 2026, a national screening of seven million children found anxiety symptoms in 4.4%, and depressive symptoms in 4.8%."
+   ],
+   [
+    "One screening sees one day. Change happens over weeks.",
+    "One screening sees one day. Change happens over weeks."
+   ]
+  ]
+ },
+ {
+  "id": "3-team",
+  "at": 19.3,
+  "lines": [
+   [
+    "We are team P. K. S. M. W., building SAPA Remaja A.I. for STACK twenty twenty-six.",
+    "We are team PKSMW, building SAPA Remaja AI for STACK 2026."
+   ]
+  ]
+ },
+ {
+  "id": "4-solution",
+  "at": 26.3,
+  "lines": [
+   [
+    "SAPA Remaja A.I. is a calm space for teens to notice their own patterns.",
+    "SAPA Remaja AI is a calm space for teens to notice their own patterns."
+   ],
+   [
+    "A.I. compares each student only with their own past, and the student decides whether to reach out.",
+    "AI compares each student only with their own past, and the student decides whether to reach out."
+   ]
+  ]
+ },
+ {
+  "id": "5-home",
+  "at": 36.4,
+  "lines": [
+   [
+    "Every day starts at home: a short pause, and one tap to check in.",
+    "Every day starts at home: a short pause, and one tap to check in."
+   ]
+  ]
+ },
+ {
+  "id": "6-checkin",
+  "at": 43.2,
+  "lines": [
+   [
+    "Six quick questions on sleep, mood, energy, focus, interest and connection, once a day.",
+    "Six quick questions on sleep, mood, energy, focus, interest and connection, once a day."
+   ]
+  ]
+ },
+ {
+  "id": "7-pattern",
+  "at": 50.3,
+  "lines": [
+   [
+    "After a few weeks, an Isolation Forest compares recent check-ins",
+    "After a few weeks, an Isolation Forest compares recent check-ins"
+   ],
+   [
+    "with the student's own baseline, never with other students.",
+    "with the student's own baseline, never with other students."
+   ]
+  ]
+ },
+ {
+  "id": "8-visual",
+  "at": 59.3,
+  "lines": [
+   [
+    "Visual reflection is optional, for eighteen and over only. The face model runs on the phone, and no image is uploaded.",
+    "Visual reflection is optional, for 18+ only. The face model runs on the phone, and no image is uploaded."
+   ]
+  ]
+ },
+ {
+  "id": "9-support",
+  "at": 65.4,
+  "lines": [
+   [
+    "When a student wants to talk, they choose a school counsellor or the Puskesmas youth team.",
+    "When a student wants to talk, they choose a school counsellor or the Puskesmas youth team."
+   ]
+  ]
+ },
+ {
+  "id": "10-share",
+  "at": 73.4,
+  "lines": [
+   [
+    "They pick exactly what to share, and review it before anything is sent.",
+    "They pick exactly what to share, and review it before anything is sent."
+   ]
+  ]
+ },
+ {
+  "id": "11-staff",
+  "at": 80.4,
+  "lines": [
+   [
+    "Staff see only what the student shared, record the follow-up, and confirm a meeting.",
+    "Staff see only what the student shared, record the follow-up, and confirm a meeting."
+   ],
+   [
+    "A.I. never refers anyone on its own, and every access is audited.",
+    "AI never refers anyone on its own, and every access is audited."
+   ]
+  ]
+ },
+ {
+  "id": "12-status",
+  "at": 92.4,
+  "lines": [
+   [
+    "Done: a working prototype for students, staff and admins, with consent gates and forty-seven automated tests.",
+    "Done: a working prototype for students, staff and admins, with consent gates and 47 automated tests."
+   ],
+   [
+    "Next: measure the pattern model, test with real users, and partner with schools after legal review.",
+    "Next: measure the pattern model, test with real users, and partner with schools after legal review."
+   ]
+  ]
+ },
+ {
+  "id": "13-end",
+  "at": 109,
+  "lines": [
+   [
+    "SAPA Remaja A.I.",
+    "SAPA Remaja AI."
+   ],
+   [
+    "Kenali diri. Rawat diri. Tumbuh bersama.",
+    "Kenali diri. Rawat diri. Tumbuh bersama."
+   ]
+  ]
+ }
+]
