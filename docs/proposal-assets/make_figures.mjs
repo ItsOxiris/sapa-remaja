@@ -13,10 +13,10 @@ const raka = JSON.parse(fs.readFileSync(process.argv[2], "utf8"));
 // SAPA Remaja preset: lavender / periwinkle / violet / sky / midnight. Key names kept so the chart code is unchanged.
 const C = { bg: "#F3F0FF", navy: "#141B35", lime: "#9C91E8", green: "#6C5FD6", mantis: "#59BBD4", blue: "#247A93",
   greenLight: "#C9C1F5", grid: "#E2DDF7", muted: "#626A86", blueBand: "#D9DFFC" };
-const FONT = `'Plus Jakarta Sans', 'Segoe UI', system-ui, sans-serif`;
+const FONT = `'Outfit', 'Segoe UI', system-ui, sans-serif`;
 
 const page = (w, body) => `<!doctype html><html><head><meta charset="utf-8">
-<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
 *{box-sizing:border-box}
 body{margin:0;background:#fff;font-family:${FONT};color:${C.navy}}
@@ -147,9 +147,9 @@ function figArchitecture() {
   const body = `<div style="display:flex;align-items:stretch">
     ${box("Student &amp; staff device", ["Next.js PWA, mobile-first", "<b>Computer vision on-device:</b> MediaPipe Face Landmarker (478 points, 52 blendshapes)", "<b>ML on-device:</b> expression MLP (~120 KB)", "No images leave the device"], C.navy, "#fff")}
     ${arrow("HTTPS<br>session cookie")}
-    ${box("FastAPI service", ["Consent &amp; age gates (PP 17/2025)", "Server-side feature flags", "Scoped access: own data / own school / own Puskesmas", "<b>Isolation Forest</b> on the student's own baseline", "Audit log without sensitive content"], C.lime)}
+    ${box("FastAPI service", ["Consent &amp; age gates (PP 17/2025)", "Server-side feature flags", "Scoped access: own data / own school / own Puskesmas", "<b>Isolation Forest</b> on the student's own baseline", "Meeting requests linked to a referral", "Audit log without sensitive content"], C.lime)}
     ${arrow("SQL")}
-    ${box("PostgreSQL", ["Check-ins &amp; journal (owner only)", "Referral snapshots (selected items only)", "Versioned consent records", "Audit events"], C.bg)}
+    ${box("PostgreSQL", ["Check-ins &amp; journal (owner only)", "Referral snapshots (selected items only)", "Appointments &amp; service profiles", "Versioned consent records", "Audit events"], C.bg)}
   </div>
   <div style="display:flex;gap:16px;margin-top:24px;font-size:13px;line-height:1.55">
     <div style="flex:1;border-radius:16px;border:1.5px dashed ${C.green};padding:14px 16px"><b>Never automatic:</b> AI output cannot create a referral, alert staff or restrict access.</div>
@@ -160,7 +160,7 @@ function figArchitecture() {
 
 // ---------- 6. User journey ----------
 function figJourney() {
-  const steps = [["1", "Check-in", "6 questions · ~1 min · skippable · once a day"], ["2", "Private journal", "Only the student can read it"], ["3", "Pattern reflection", "ML vs the student's own baseline; the student confirms"], ["4", "Visual reflection", "Optional · 18+ · on-device · the student validates"], ["5", "Ask for support", "Chooses the recipient and exactly what to share"], ["6", "Human follow-up", "Guru BK / PKPR record status; every access is audited"]];
+  const steps = [["1", "Check-in", "6 questions · ~1 min · skippable · once a day"], ["2", "Private journal", "Only the student can read it"], ["3", "Pattern reflection", "ML vs the student's own baseline; the student confirms"], ["4", "Visual reflection", "Optional · 18+ · on-device · the student validates"], ["5", "Ask for support", "Chooses the recipient and exactly what to share"], ["6", "Human follow-up", "Guru BK / PKPR record status and confirm a meeting; every access is audited"]];
   const style = (i) => i === 2 ? { bg: C.navy, fg: "#fff", dotBg: C.lime, dotFg: C.navy } : i >= 4 ? { bg: C.lime, fg: C.navy, dotBg: C.navy, dotFg: "#fff" } : { bg: C.bg, fg: C.navy, dotBg: C.navy, dotFg: "#fff" };
   const cards = steps.map(([n, t, d], i) => {
     const st = style(i);
@@ -178,7 +178,7 @@ function figJourney() {
 
 // ---------- 7. Key numbers ----------
 function figNumbers() {
-  const tiles = [["45.5%", "expression model accuracy on unseen people (chance 14.3%)"], ["98.6%", "faces detected across 17,633 dataset images"], ["478", "facial landmarks tracked live, on-device"], ["0", "images uploaded or stored"], ["38", "automated tests passing (consent, access, privacy)"], ["1×/day", "check-in limit · no streaks, no ranking"]];
+  const tiles = [["45.5%", "expression model accuracy on unseen people (chance 14.3%)"], ["98.6%", "faces detected across 17,633 dataset images"], ["478", "facial landmarks tracked live, on-device"], ["0", "images uploaded or stored"], ["43", "automated tests passing (32 backend + 11 frontend)"], ["1×/day", "check-in limit · no streaks, no ranking"]];
   const body = `<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:16px">${tiles.map(([v, l], i) => `<div style="border-radius:20px;padding:22px 22px 24px;background:${i === 0 ? C.navy : C.bg};color:${i === 0 ? "#fff" : C.navy}">
     <div style="font-size:34px;line-height:1.1;font-weight:800;color:${i === 0 ? C.lime : C.green}">${v}</div>
     <div style="font-size:13px;line-height:1.5;margin-top:10px">${l}</div></div>`).join("")}</div>`;
