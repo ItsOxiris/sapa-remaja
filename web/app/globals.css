@@ -213,7 +213,7 @@ body{font-family:var(--font-outfit),ui-sans-serif,system-ui,sans-serif;color:var
 .sapa-premium-shell[data-theme="dusk"]{background:linear-gradient(155deg,#fff2f7,#f0e3f8 65%,#e0e3fb)}
 .sapa-premium-shell .sapa-editorial{width:min(100% - 2rem,960px)}
 .sapa-premium-shell main{padding-top:clamp(24px,4vw,44px)}
-.sapa-premium-shell header.sapa-topbar{background:transparent;border:0}
+.sapa-premium-shell header.sapa-topbar{background:#fbfaffd9;border:0;box-shadow:0 1px 0 #e4defa,0 8px 24px -18px #5a529866;-webkit-backdrop-filter:blur(18px) saturate(1.4);backdrop-filter:blur(18px) saturate(1.4)}
 .sapa-panel{background:rgba(255,255,255,.88);border-color:rgba(255,255,255,.8);box-shadow:0 12px 36px -24px #4b418e40}
 .sapa-primary{background:linear-gradient(110deg,#7565cb,#257e9b);color:white;box-shadow:0 8px 20px -8px #655ac778}
 .sapa-primary:hover{background:linear-gradient(110deg,#6958be,#206f8b)}
