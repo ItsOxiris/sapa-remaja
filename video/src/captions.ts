@@ -12,82 +12,82 @@ export const CAPTIONS: [number, number, string][] = [
  ],
  [
   23.67,
-  30.08,
-  "We are team PKSMW, building SAPA Remaja AI for STACK 2026."
+  29.61,
+  "We are team PKSMW, building SAPA Remaja for STACK 2026."
  ],
  [
-  30.63,
-  35.88,
-  "SAPA Remaja AI is a calm space for teens to notice their own patterns."
+  30.16,
+  34.79,
+  "SAPA Remaja is a calm space for teens to notice their own patterns."
  ],
  [
-  35.93,
-  41.95,
+  34.84,
+  40.86,
   "AI compares each student only with their own past, and the student decides whether to reach out."
  ],
  [
-  42.55,
-  47.73,
+  41.46,
+  46.63,
   "Every day starts at home: a short pause, and one tap to check in."
  ],
  [
-  47.98,
-  55.3,
+  46.88,
+  54.21,
   "Six quick questions on sleep, mood, energy, focus, interest and connection, once a day."
  ],
  [
-  55.55,
-  59.43,
+  54.46,
+  58.33,
   "After a few weeks, an Isolation Forest compares recent check-ins"
  ],
  [
-  59.48,
-  63.57,
+  58.38,
+  62.48,
   "with the student's own baseline, never with other students."
  ],
  [
-  63.82,
-  71.77,
+  62.73,
+  70.67,
   "Visual reflection is optional, for 18+ only. The face model runs on the phone, and no image is uploaded."
  ],
  [
-  72.02,
-  77.57,
+  70.92,
+  76.48,
   "When a student wants to talk, they choose a school counsellor or the Puskesmas youth team."
  ],
  [
-  79.02,
-  83.65,
+  77.92,
+  82.55,
   "They pick exactly what to share, and review it before anything is sent."
  ],
  [
-  84.62,
-  89.63,
+  83.52,
+  88.54,
   "Staff see only what the student shared, record the follow-up, and confirm a meeting."
  ],
  [
-  89.85,
-  95.4,
+  88.75,
+  94.31,
   "AI never refers anyone on its own, and every access is audited."
  ],
  [
-  96,
-  103.95,
+  94.91,
+  102.85,
   "Done: a working prototype for students, staff and admins, with consent gates and 47 automated tests."
  ],
  [
-  104,
-  110.87,
+  102.91,
+  109.77,
   "Next: measure the pattern model, test with real users, and partner with schools after legal review."
  ],
  [
-  111.42,
-  113.11,
-  "SAPA Remaja AI."
+  110.44,
+  111.48,
+  "SAPA Remaja."
  ],
  [
-  113.16,
-  117.1,
+  111.76,
+  115.37,
   "Kenali diri. Rawat diri. Tumbuh bersama."
  ]
 ];
