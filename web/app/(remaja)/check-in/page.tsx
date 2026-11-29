@@ -37,8 +37,8 @@ function ScaleInput({ domain, value, onChange }: { domain: Domain; value: number
           return (
             <label
               key={n}
-              className={`sapa-mood-choice flex min-w-0 cursor-pointer flex-col items-center justify-center rounded-[18px] font-medium ring-1 transition-all duration-200 hover:-translate-y-1 active:scale-95 has-[:focus-visible]:outline has-[:focus-visible]:outline-3 has-[:focus-visible]:outline-dusk-500 ${
-                checked ? "is-picked bg-white text-sea-900 ring-2 ring-dusk-500" : "bg-white/90 text-ink-700 ring-white hover:bg-sea-50 hover:ring-sea-300"
+              className={`sapa-mood-choice relative flex min-w-0 cursor-pointer flex-col items-center justify-center rounded-[18px] font-medium ring-1 transition-all duration-200 hover:-translate-y-1 active:scale-95 has-[:focus-visible]:outline has-[:focus-visible]:outline-3 has-[:focus-visible]:outline-dusk-500 ${
+                checked ? "is-picked bg-[#ECE8FF] text-sea-900 ring-[3px] ring-[#6C5FD6]" : "bg-white/90 text-ink-700 ring-white hover:bg-sea-50 hover:ring-sea-300"
               }`}
             >
               <input
@@ -52,6 +52,7 @@ function ScaleInput({ domain, value, onChange }: { domain: Domain; value: number
               />
               <span className="check-face text-[clamp(1.5rem,5vw,2.7rem)] leading-none" aria-hidden>{FACES[n-1]}</span>
               <span className="sr-only">{LEVELS[n-1]}</span>
+              {checked && <span className="sapa-mood-check" aria-hidden>✓</span>}
             </label>
           );
         })}
