@@ -62,7 +62,7 @@ export const Team: React.FC = () => {
         .map((i) => {
           const s = INTRO + i * SLOT;
           const rise = lerp(f, s - 16, s + 10, 0, 1);
-          const fall = i === TEAM.length - 1 ? 0 : lerp(f, s + SLOT + 14, s + SLOT + 24, 0, 1); // drop only after the next folder covers it
+          const fall = 0; // opened folders stay; their tabs line up behind the newest one (no pop when a folder drops)
           const open = rise * (1 - fall);
           const stackIn = lerp(f, 4 + i * 4, 20 + i * 4, 1, 0);
           return {i, open, started: f >= s - 16 ? 1 : 0, top: REST(i) + (UP - REST(i)) * open + stackIn * 260};
