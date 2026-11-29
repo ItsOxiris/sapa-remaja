@@ -13,7 +13,7 @@ const ACCOUNTS: { id: string; name: string; desc: string; group: "Siswa" | "Petu
   { id: "siswa17", name: "Dimas Aditya", desc: "Siswa · 17 th · menunggu konfirmasi wali", group: "Siswa" },
   { id: "siswa19", name: "Sari Lestari", desc: "Siswa · 19 th · SMA Mitra 2", group: "Siswa" },
   { id: "konselor_a", name: "Bu Rina Wulandari", desc: "Guru BK · SMA Mitra 1", group: "Petugas" },
-  { id: "konselor_b", name: "Pak Hendra Saputra", desc: "Guru BK · SMA Mitra 2", group: "Petugas" },
+  { id: "konselor_b", name: "Bu Dewi Lestari", desc: "Guru BK · SMA Mitra 2", group: "Petugas" },
   { id: "pkpr", name: "Tim PKPR", desc: "Puskesmas Mitra Bandung", group: "Petugas" },
   { id: "admin", name: "Admin SAPA", desc: "Pengelola sistem", group: "Pengelola" },
 ];

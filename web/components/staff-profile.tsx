@@ -3,6 +3,7 @@ import {useState} from "react";
 import {Card} from "./ui";
 import {Icon} from "./icons";
 import type {StaffProfile} from "@/lib/types";
+import { StaffAvatar } from "./staff-avatar";
 export const DAYS=["Senin","Selasa","Rabu","Kamis","Jumat","Sabtu","Minggu"];
 export const TOPICS=["Akademik","Pertemanan","Keluarga","Kepercayaan diri","Stres sehari-hari","Perundungan","Rencana masa depan","Kesehatan remaja"];
 const guidance:Record<string,string>={
@@ -19,7 +20,7 @@ export function StaffProfileView({profile:p,org}:{profile:StaffProfile;org:strin
  const [selected,setSelected]=useState<string|null>(null);
  return <div className="space-y-4">
  <section className="rounded-[32px] bg-gradient-to-br from-[#e0d7fa] via-[#f4f0ff] to-[#d9ecf8] p-7 text-center shadow-card">
- <span className="mx-auto flex h-24 w-24 items-center justify-center rounded-full bg-white/80 text-3xl font-semibold text-[#5143a8] shadow-card">{p.name.split(" ").map(x=>x[0]).slice(0,2).join("")}</span>
+ <StaffAvatar name={p.name} className="mx-auto h-28 w-28"/>
  <p className="mt-4 text-xs font-medium uppercase tracking-widest text-sea-700">{p.role==="counsellor"?"Guru BK":"Tim PKPR"}</p><h1 className="mt-1 text-3xl font-semibold tracking-tight">{p.name}</h1><p className="mt-1 text-sm text-ink-500">{org}</p>{p.is_example&&<p className="mt-3 text-xs text-ink-500">Profil contoh · data sintetis</p>}</section>
  <Card><h2 className="text-xl font-semibold">Tentang saya</h2><p className="mt-3 whitespace-pre-wrap text-sm leading-7 text-ink-700">{p.bio}</p></Card>
  <Card><h2 className="text-xl font-semibold">Apa yang bisa kita bicarakan?</h2><p className="mt-2 text-sm text-ink-500">Pilih topik untuk melihat ide memulai percakapan.</p><div className="mt-4 flex flex-wrap gap-2">{p.topics.map(t=><button key={t} aria-pressed={selected===t} onClick={()=>setSelected(v=>v===t?null:t)} className={`rounded-full px-4 py-2.5 text-sm font-medium transition active:scale-95 ${selected===t?"sapa-primary":"bg-[#eee9fa] text-[#51457b] hover:bg-[#dfd8f4]"}`}>{t}</button>)}</div>{selected&&<div key={selected} className="sapa-page-enter mt-4 rounded-[20px] bg-[#f1edfc] p-4" role="status"><p className="font-medium">{selected}</p><p className="mt-1 text-sm text-ink-700">{guidance[selected]}</p></div>}</Card>

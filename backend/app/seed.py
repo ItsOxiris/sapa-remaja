@@ -89,7 +89,7 @@ def seed(db: Session) -> None:
     dimas = user("siswa17", "Dimas Aditya", "adolescent", school_b, "17", "pending")
     sari = user("siswa19", "Sari Lestari", "adolescent", school_b, "18-19")
     user("konselor_a", "Bu Rina Wulandari", "counsellor", school_a)
-    user("konselor_b", "Pak Hendra Saputra", "counsellor", school_b)
+    user("konselor_b", "Bu Dewi Lestari", "counsellor", school_b)
     user("pkpr", "Tim PKPR Puskesmas", "pkpr", pusk)
     user("admin", "Admin SAPA", "admin", None)
 
