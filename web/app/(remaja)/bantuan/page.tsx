@@ -13,7 +13,7 @@ const FAQ = [
 export default function Bantuan() {
   return (
     <div className="space-y-5">
-      <PageTitle title="Bantuan" subtitle="Kamu tidak harus menghadapi semuanya sendiri." />
+      <PageTitle title="Bantuan" />
 
       <section className="relative overflow-hidden rounded-[28px] bg-ink-900 p-6 text-white shadow-lift">
         <div className="pointer-events-none absolute -right-20 -top-20 h-36 w-36 rounded-full border-[18px] border-sun-500/90" aria-hidden />

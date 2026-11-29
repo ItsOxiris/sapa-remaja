@@ -69,7 +69,7 @@ export default function Refleksi() {
     <div className="space-y-5 mx-auto max-w-3xl">
       <PageTitle
         title="Refleksi pola"
-        subtitle="SAPA membandingkan check-in terbarumu dengan polamu sendiri sebelumnya, tidak pernah dengan orang lain."
+       
       />
       {error && <ErrorBox message={error} onRetry={load} />}
       {!data && !error && <Loading label="Menyiapkan refleksi…" />}
@@ -116,7 +116,7 @@ export default function Refleksi() {
         <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-dusk-100 text-dusk-700"><Icon name="heart" size={22} /></span>
         <div>
           <p className="font-bold">Tidak pernah menghubungi siapa pun otomatis</p>
-          <p className="mt-1 text-sm text-ink-500">Kalau kamu ingin ngobrol, kamu sendiri yang memilih kepada siapa dan apa yang dibagikan.</p>
+          
           <LinkButton href="/dukungan" variant="secondary" className="mt-3">Minta dukungan</LinkButton>
         </div>
       </Card>

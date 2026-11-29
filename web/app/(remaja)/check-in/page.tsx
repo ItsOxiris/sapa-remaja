@@ -89,7 +89,7 @@ function AlreadyToday({ today, onEdit }: { today: CheckIn; onEdit: () => void })
           <Link href="/riwayat" className="py-2 text-sm font-semibold text-sea-700">Lihat riwayat</Link>
         </div>
       </Card>
-      <p className="text-center text-xs text-ink-500">Besok kamu bisa check-in lagi, kalau mau. Tidak ada target, tidak apa-apa kalau terlewat.</p>
+      <p className="text-center text-xs text-ink-500">Besok kamu bisa check-in lagi, kalau mau.</p>
     </div>
   );
 }
@@ -144,7 +144,7 @@ export default function CheckInPage() {
           <Icon name="check" size={30} />
         </span>
         <h1 className="relative mt-4 text-xl font-bold">{done === "created" ? "Tersimpan. Terima kasih sudah meluangkan waktu." : "Jawaban hari ini sudah diperbarui."}</h1>
-        <p className="mt-2 text-sm text-ink-500">Check-in ini hanya bisa kamu lihat sendiri.</p>
+        
         <div className="mt-6 flex flex-col gap-2">
           {me.capabilities?.journal && <Button onClick={() => router.push("/jurnal?from=check-in")}>Tulis refleksi hari ini</Button>}
           <Button variant="secondary" onClick={() => router.push("/refleksi")}>Lihat refleksi pola</Button>
@@ -209,7 +209,7 @@ export default function CheckInPage() {
               <span className="block text-[11px] font-bold uppercase tracking-wider opacity-80">Pemantik hari ini</span>
               {todayNotePrompt()}
             </p>
-            <p className="mt-2 text-xs text-ink-500">Boleh dijawab, boleh menulis hal lain. Catatan ini hanya untukmu.</p>
+            <p className="mt-2 text-xs text-ink-500">Boleh dijawab, boleh menulis hal lain.</p>
             <textarea id="note" value={note} onChange={(e) => setNote(e.target.value)} maxLength={1000} rows={4}
               className="mt-4 w-full rounded-2xl border border-sand-300 bg-[#faf9ff] p-4 text-[15px] leading-7 transition focus:border-sea-500 focus:bg-white focus:outline-none focus:ring-4 focus:ring-sea-50" />
           </div>
@@ -218,7 +218,7 @@ export default function CheckInPage() {
         {step === "review" && (
           <div>
             <h2 className="text-xl font-bold">Periksa sebelum disimpan</h2>
-            <p className="mt-1 text-sm text-ink-500">Ini catatan refleksi pribadi, bukan tes kesehatan.</p>
+            
             <ul className="mt-4 space-y-2">
               {DOMAINS.map((d, idx) => (
                 <li key={d} className="flex items-center gap-3 rounded-2xl bg-sand-50 p-3">
@@ -245,15 +245,12 @@ export default function CheckInPage() {
             {isDomain(step) && (
               <Button variant="ghost" onClick={() => { setVals((s) => ({ ...s, [step]: null })); setI((x) => x + 1); }}>Lewati</Button>
             )}
-            <Button onClick={() => setI((x) => x + 1)} disabled={needsAnswer} aria-describedby={needsAnswer ? "pick-hint" : undefined}>
+            <Button onClick={() => setI((x) => x + 1)} disabled={needsAnswer}>
               Lanjut <Icon name="arrow" size={16} />
             </Button>
           </div>
         )}
       </div>
-      {needsAnswer && (
-        <p id="pick-hint" className="mt-3 text-center text-xs text-ink-500">Pilih satu ekspresi, atau tekan Lewati kalau tidak ingin menjawab.</p>
-      )}
     </div>
   );
 }

@@ -85,7 +85,7 @@ export default function Privasi() {
 
   return (
     <div className="space-y-5">
-      <PageTitle title="Privasi & Persetujuan" subtitle="Kamu yang mengendalikan datamu. Tidak ada pilihan yang tersembunyi." />
+      <PageTitle title="Privasi & Persetujuan" />
       <Notice tone="sea" title="Ringkasnya">
         <ul className="list-disc space-y-1 pl-4">
           <li>Check-in dan jurnal hanya bisa kamu lihat sendiri.</li>

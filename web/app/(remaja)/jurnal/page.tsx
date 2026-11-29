@@ -117,7 +117,7 @@ export default function JurnalPage() {
 
   return (
     <div className="space-y-7">
-      <div className="max-w-2xl"><p className="sapa-eyebrow">Ruang pribadi</p><PageTitle title="Jurnal" subtitle="Opsional. Tulis apa saja, kapan saja." /></div>
+      <div className="max-w-2xl"><p className="sapa-eyebrow">Ruang pribadi</p><PageTitle title="Jurnal" /></div>
       <Notice tone="sea" title="Siapa yang bisa membaca?">
         Hanya kamu. Isinya tidak dibagikan kepada konselor, Puskesmas, sekolah, atau orang tua, kecuali kamu sendiri
         memilih entri tertentu saat membuat permintaan dukungan. Admin sistem pun tidak bisa membacanya.

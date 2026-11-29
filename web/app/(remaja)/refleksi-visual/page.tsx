@@ -300,7 +300,7 @@ export default function RefleksiVisual() {
     setPhase("intro");
   }
 
-  const header = <PageTitle title="Refleksi visual" subtitle="Kamera mengamati gerakan wajahmu, kamu yang menentukan artinya." />;
+  const header = <PageTitle title="Refleksi visual" />;
 
   if (state !== "allowed" && state !== "allowed_simulated" && state !== "consent_required") {
     return (
@@ -351,7 +351,6 @@ export default function RefleksiVisual() {
         <Card className="reveal text-center">
           <span className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-sea-600 text-white"><Icon name="check" size={28} /></span>
           <p className="mt-3 text-lg font-bold">Refleksimu tersimpan di jurnal</p>
-          <p className="mt-1 text-sm text-ink-500">Yang disimpan hanya tulisan. Tidak ada gambar atau data wajah.</p>
           <div className="mt-5 flex flex-col gap-2">
             <Link href="/jurnal" className="font-semibold text-sea-700">Buka jurnal</Link>
             <button onClick={restart} className="text-sm text-ink-500 underline">Coba lagi</button>
@@ -504,7 +503,6 @@ export default function RefleksiVisual() {
               <label htmlFor="refl" className="font-bold">Tulis refleksimu <span className="font-normal text-ink-500">(opsional)</span></label>
               <textarea id="refl" rows={4} maxLength={2000} value={text} onChange={(e) => setText(e.target.value)}
                 className="mt-2 w-full rounded-2xl border border-sand-300 bg-sand-50 p-3 text-sm" placeholder="Tulis dengan kata-katamu sendiri…" />
-              <p className="mt-1 text-xs text-ink-500">Disimpan ke jurnal pribadimu. Hanya kamu yang bisa membacanya.</p>
               {error && <div className="mt-3"><ErrorBox message={error} /></div>}
               <div className="mt-3 flex justify-between gap-2">
                 <Button variant="quiet" onClick={restart}>Ulangi</Button>
@@ -559,7 +557,6 @@ export default function RefleksiVisual() {
             <div className="absolute inset-0 flex flex-col items-center justify-center p-8 text-center text-white">
               <span className={`flex h-16 w-16 items-center justify-center rounded-full bg-white/10 ring-1 ring-white/20 ${phase === "loading" ? "soft-pulse" : ""}`}><Icon name="target" size={30} /></span>
               <p className="mt-4 text-lg font-bold">{phase === "loading" ? "Menyiapkan model di perangkatmu…" : "Siap ketika kamu siap"}</p>
-              <p className="mt-1 max-w-xs text-sm text-white/70">Model berjalan di browser. Tidak ada gambar yang diunggah.</p>
             </div>
           )}
           {live && (
@@ -616,7 +613,6 @@ export default function RefleksiVisual() {
           <Button className="flex-1" onClick={start} disabled={phase === "loading"}>{phase === "loading" ? "Memuat…" : "Nyalakan kamera"}</Button>
         )}
       </div>
-      <p className="text-center text-xs text-ink-500">Kamera mati otomatis setelah pengamatan atau saat kamu meninggalkan halaman ini.</p>
     </div>
   );
 }

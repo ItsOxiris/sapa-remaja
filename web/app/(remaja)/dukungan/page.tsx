@@ -173,7 +173,7 @@ export default function Dukungan() {
 
   return (
     <div className="space-y-5">
-      <PageTitle title="Cari dukungan" subtitle="Bicara dengan manusia: guru BK atau tim PKPR Puskesmas. Petugas yang menentukan tindak lanjut, bukan AI." />
+      <PageTitle title="Cari dukungan" />
       <ServiceBlocked me={me} />
       {error && <ErrorBox message={error} />}
       {!opts && !error && <Loading />}

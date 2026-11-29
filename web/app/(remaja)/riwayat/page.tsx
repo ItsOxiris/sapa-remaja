@@ -106,7 +106,7 @@ export default function Riwayat() {
 
   return (
     <div className="space-y-4">
-      <PageTitle title="Perjalananmu" subtitle="Semua catatanmu, dari yang terbaru. Hanya kamu yang bisa melihatnya." />
+      <PageTitle title="Perjalananmu" />
 
       <Link href="/refleksi" className="flex items-center gap-3 rounded-[22px] bg-ink-900 p-4 text-white shadow-lift">
         <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-sun-500 text-ink-900"><Icon name="chart" size={20} /></span>
