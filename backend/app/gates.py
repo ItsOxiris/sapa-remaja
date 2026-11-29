@@ -105,8 +105,9 @@ def visual_available(db: Session, user: User) -> AIGate:
     """On-device MediaPipe landmark overlay (no emotion/mental-state inference; no upload). Consent not checked here."""
     if user.role != "adolescent":
         return AIGate(False, False, "not_applicable")
-    if service_block_reason(db, user):
-        return AIGate(False, False, "consent_required")
+    block = service_block_reason(db, user)
+    if block:
+        return AIGate(False, False, block)
     if is_under_18(user):
         # ALLOW_MEDIAPIPE_VISUAL_REFLECTION is hard-locked; minors stay excluded pending legal/ethics review.
         return AIGate(False, False, "under18_legal_gate")

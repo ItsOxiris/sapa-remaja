@@ -77,7 +77,7 @@ jobs:
 
           const require = createRequire(import.meta.url);
           const { chromium } = require(process.env.RUNNER_TEMP + "/sapa-browser/node_modules/playwright");
-          const browser = await chromium.launch();
+          const browser = await chromium.launch({ args: ["--use-fake-device-for-media-stream"] });
           const baseURL = "http://localhost:3100";
           const headers = { "X-SAPA-CSRF": "1" };
 
@@ -157,11 +157,54 @@ jobs:
             await student.goto("/kalender");
             await student.getByText(/Terkonfirmasi · Ruang contoh/).waitFor();
 
+            await student.setViewportSize({ width: 320, height: 860 });
+            await student.goto("/check-in");
+            const score = student.getByRole("radio", { name: "3 dari 5", exact: true });
+            await score.focus();
+            await score.press("Space");
+            await student.getByRole("button", { name: "Lanjut" }).click();
+            for (let question = 1; question < 6; question++) {
+              await student.getByRole("button", { name: "Lewati", exact: true }).click();
+            }
+            await student.locator("#note").fill("Catatan check-in sintetis.");
+            await student.getByRole("button", { name: "Lanjut" }).click();
+            await student.getByRole("button", { name: "Simpan check-in" }).click();
+            await student.getByRole("heading", { name: /Tersimpan/ }).waitFor();
+            await student.getByRole("link", { name: "Cari dukungan atau ajukan jadwal" }).waitFor();
+
+            await student.getByRole("button", { name: "Tulis refleksi hari ini" }).click();
+            await student.locator("#journal-title").fill("Catatan sintetis CI");
+            await student.locator("#journal").fill("Isi jurnal untuk pengujian aplikasi.");
+            await student.getByRole("button", { name: "Simpan", exact: true }).click();
+            await student.getByText("Catatan sintetis CI", { exact: true }).first().waitFor();
+            await student.goto("/riwayat");
+            await student.getByText("Catatan sintetis CI", { exact: true }).first().waitFor();
+
+            const cameraContext = await browser.newContext({ baseURL, permissions: ["camera"] });
+            const camera = await cameraContext.newPage();
+            await login(camera, "siswa18");
+            let requestedExpressionModel = false;
+            camera.on("request", (request) => {
+              if (request.url().endsWith("/models/expression.json")) requestedExpressionModel = true;
+            });
+            await camera.goto("/refleksi-visual");
+            const consent = camera.getByRole("checkbox", { name: /Saya mengerti/ });
+            await consent.waitFor();
+            await consent.check();
+            await camera.getByRole("button", { name: "Setujui & lanjutkan" }).click();
+            await camera.getByRole("button", { name: "Nyalakan kamera" }).click();
+            await camera.getByText("Wajah belum terlihat di bingkai.", { exact: true }).waitFor();
+            await camera.getByRole("button", { name: "Matikan kamera" }).click();
+            assert.equal(requestedExpressionModel, false);
+            await cameraContext.close();
+
             const minor = await browser.newPage({ baseURL });
-            await login(minor, "siswa17");
+            const minorAccount = await login(minor, "siswa17");
+            assert.equal(minorAccount.capabilities.visual_reflection, "guardian_pending");
             assert.equal((await minor.request.get("/api/v1/appointments")).status(), 403);
             await minor.goto("/refleksi-visual");
             await minor.getByText("Refleksi visual tidak tersedia untuk akunmu", { exact: true }).waitFor();
+            assert.equal(await minor.getByRole("button", { name: "Setujui & lanjutkan" }).count(), 0);
             console.log("SAPA live browser smoke tests passed.");
           } finally {
             await browser.close();
