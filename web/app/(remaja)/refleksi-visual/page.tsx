@@ -100,6 +100,24 @@ function VisualSession({ canJournal }: { canJournal: boolean }) {
     setPhase("loading");
 
     try {
+      const video = videoRef.current;
+      const canvas = canvasRef.current;
+      const context = canvas?.getContext("2d");
+      if (!video || !canvas || !context) throw new Error("Preview unavailable");
+
+      const stream = await navigator.mediaDevices.getUserMedia({
+        video: { facingMode: "user", width: 640, height: 480 }, audio: false,
+      });
+      if (run !== runRef.current) {
+        stream.getTracks().forEach((track) => track.stop());
+        return;
+      }
+      streamRef.current = stream;
+      video.muted = true;
+      video.srcObject = stream;
+      await video.play();
+      if (run !== runRef.current) return;
+
       const { DrawingUtils, FaceLandmarker, FilesetResolver } = await import("@mediapipe/tasks-vision");
       const fileset = await FilesetResolver.forVisionTasks("/mediapipe/runtime");
       if (run !== runRef.current) return;
@@ -115,21 +133,6 @@ function VisualSession({ canJournal }: { canJournal: boolean }) {
         return;
       }
       landmarkerRef.current = landmarker;
-      const stream = await navigator.mediaDevices.getUserMedia({
-        video: { facingMode: "user", width: 640, height: 480 }, audio: false,
-      });
-      if (run !== runRef.current) {
-        stream.getTracks().forEach((track) => track.stop());
-        return;
-      }
-      streamRef.current = stream;
-      const video = videoRef.current;
-      const canvas = canvasRef.current;
-      const context = canvas?.getContext("2d");
-      if (!video || !canvas || !context) throw new Error("Preview unavailable");
-      video.srcObject = stream;
-      await video.play();
-      if (run !== runRef.current) return;
 
       const drawing = new DrawingUtils(context);
       let lastVideoTime = -1;
@@ -184,10 +187,13 @@ function VisualSession({ canJournal }: { canJournal: boolean }) {
       drawFrame();
     } catch (err) {
       if (run !== runRef.current) return;
+      const modelUnavailable = streamRef.current !== null;
       stopCamera();
       setError(err instanceof Error && err.name === "NotAllowedError"
         ? "Izin kamera ditolak. Kamu tetap bisa menulis refleksi."
-        : "Kamera belum bisa dimulai di perangkat ini. Kamu tetap bisa menulis refleksi.");
+        : modelUnavailable
+          ? "Pratinjau titik wajah belum bisa dimulai. Kamu tetap bisa menulis refleksi."
+          : "Kamera belum bisa dimulai di perangkat ini. Kamu tetap bisa menulis refleksi.");
     }
   }
 

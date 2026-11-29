@@ -77,7 +77,15 @@ jobs:
 
           const require = createRequire(import.meta.url);
           const { chromium } = require(process.env.RUNNER_TEMP + "/sapa-browser/node_modules/playwright");
-          const browser = await chromium.launch({ args: ["--use-fake-device-for-media-stream"] });
+          const browser = await chromium.launch({
+            args: [
+              "--use-fake-device-for-media-stream",
+              "--use-fake-ui-for-media-stream",
+              "--use-gl=angle",
+              "--use-angle=swiftshader",
+              "--enable-unsafe-swiftshader",
+            ],
+          });
           const baseURL = "http://localhost:3100";
           const headers = { "X-SAPA-CSRF": "1" };
 
@@ -193,6 +201,11 @@ jobs:
               }
             });
             camera.on("pageerror", (error) => console.error("Camera page error:", error.message));
+            camera.on("console", (message) => {
+              if (message.type() === "error" || message.type() === "warning") {
+                console.error("Camera browser:", message.text());
+              }
+            });
             await camera.goto("/refleksi-visual");
             const consent = camera.getByRole("checkbox", { name: /Saya mengerti/ });
             await consent.waitFor();
