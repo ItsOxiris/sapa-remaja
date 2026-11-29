@@ -1,4 +1,4 @@
-# SAPA Remaja AI - narration script (English, voiced with ElevenLabs v4, 1:58)
+# SAPA Remaja AI - narration script (English, voiced with ElevenLabs v4, 1:57)
 
 Times are positions in the final video, taken from the generated voice. The spoken wording (numbers written out) is in audio/voice_lines.json.
 

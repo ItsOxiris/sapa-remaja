@@ -63,7 +63,7 @@ export const Problem: React.FC = () => {
   const f = useCurrentFrame();
   const count = (to: number, at: number) => (to * ease(f, at, at + 40, 0, 1)).toFixed(1);
   const part2 = sec(8.2);
-  const a = ease(f, part2 - 8, part2 + 8, 1, 0);
+  const a = ease(f, part2 - 14, part2 - 2, 1, 0); // first half is fully gone before the gap appears
   return (
     <AbsoluteFill>
       <Backdrop offset={300} />
@@ -88,15 +88,15 @@ export const Problem: React.FC = () => {
         </div>
         <div style={{marginTop: 40, fontFamily: F, fontSize: 22, color: C.mute}}>Source: Ministry of Health of Indonesia (2026), CKG mental health screening report.</div>
       </AbsoluteFill>
-      {f > part2 - 10 && (
+      {f >= part2 && (
         <AbsoluteFill style={{padding: '0 170px 110px', flexDirection: 'row', alignItems: 'center', gap: 80}}>
           <div style={{width: 640}}>
             <Tag text="THE GAP" />
             <div style={{marginTop: 24}}>
-              <Kinetic text="One screening sees one day." size={70} delay={part2} weight={800} />
+              <Kinetic text="One screening sees one day." size={70} delay={part2 + 4} weight={800} />
             </div>
             <div style={{marginTop: 18}}>
-              <Kinetic text="Change happens over weeks." size={70} delay={part2 + 20} weight={800} grad />
+              <Kinetic text="Change happens over weeks." size={70} delay={part2 + 22} weight={800} grad />
             </div>
           </div>
           <div style={{borderRadius: 40, background: C.white, padding: '40px 40px 24px', boxShadow: '0 40px 90px -40px rgba(60,50,140,.45)', opacity: sp(f, part2 + 6)}}>

@@ -79,9 +79,9 @@ Done: a working prototype for students, staff and admins, with consent gates and
 Next: measure the pattern model, test with real users, and partner with schools after legal review.
 
 21
-00:01:51,420 --> 00:01:53,210
+00:01:51,420 --> 00:01:53,130
 SAPA Remaja AI.
 
 22
-00:01:53,420 --> 00:01:57,440
+00:01:53,340 --> 00:01:57,280
 Kenali diri. Rawat diri. Tumbuh bersama.
