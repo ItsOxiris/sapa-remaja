@@ -51,9 +51,7 @@ function ScaleInput({ domain, value, onChange }: { domain: Domain; value: number
                 aria-label={`${n} dari 5${n === 1 ? ` (${c.low})` : n === 5 ? ` (${c.high})` : ""}`}
               />
               <span className="check-face text-[clamp(1.5rem,5vw,2.7rem)] leading-none" aria-hidden>{FACES[n-1]}</span>
-              <span className="sr-only">{LEVELS[n-1]}</span>
-              {checked && <span className="sapa-mood-check" aria-hidden>✓</span>}
-            </label>
+              <span className="sr-only">{LEVELS[n-1]}</span>            </label>
           );
         })}
       </div>

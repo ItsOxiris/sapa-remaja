@@ -224,7 +224,6 @@ body{font-family:var(--font-outfit),ui-sans-serif,system-ui,sans-serif;color:var
 .sapa-mood-choice .check-face{transition:transform .2s ease,filter .2s ease,opacity .2s ease}
 .sapa-mood-choice.is-picked .check-face{transform:scale(1.18)}
 .sapa-mood-grid:has(.is-picked) .sapa-mood-choice:not(.is-picked) .check-face{opacity:.45;filter:grayscale(.7)}
-.sapa-mood-check{position:absolute;top:-8px;right:-6px;display:flex;height:22px;width:22px;align-items:center;justify-content:center;border-radius:999px;background:#6C5FD6;color:#fff;font-size:12px;font-weight:700;box-shadow:0 2px 6px #6c5fd666}
 @media (prefers-reduced-motion: reduce){.sapa-mood-choice.is-picked{transform:none}.sapa-mood-choice.is-picked .check-face{transform:none}}
 .sapa-checkin-panel{background:transparent!important;box-shadow:none!important;border:none!important}
 .sapa-nav-dock{position:relative;isolation:isolate}
