@@ -16,78 +16,78 @@ export const CAPTIONS: [number, number, string][] = [
   "We are team PKSMW, building SAPA Remaja AI for STACK 2026."
  ],
  [
-  30.63,
-  35.88,
+  32.17,
+  37.43,
   "SAPA Remaja AI is a calm space for teens to notice their own patterns."
  ],
  [
-  35.93,
-  41.95,
+  37.48,
+  43.5,
   "AI compares each student only with their own past, and the student decides whether to reach out."
  ],
  [
-  42.55,
-  47.73,
+  44.1,
+  49.27,
   "Every day starts at home: a short pause, and one tap to check in."
  ],
  [
-  47.98,
-  55.3,
+  49.52,
+  56.85,
   "Six quick questions on sleep, mood, energy, focus, interest and connection, once a day."
  ],
  [
-  55.55,
-  59.43,
+  57.1,
+  60.97,
   "After a few weeks, an Isolation Forest compares recent check-ins"
  ],
  [
-  59.48,
-  63.57,
+  61.02,
+  65.12,
   "with the student's own baseline, never with other students."
  ],
  [
-  63.82,
-  71.77,
+  65.37,
+  73.31,
   "Visual reflection is optional, for 18+ only. The face model runs on the phone, and no image is uploaded."
  ],
  [
-  72.02,
-  77.57,
+  73.56,
+  79.12,
   "When a student wants to talk, they choose a school counsellor or the Puskesmas youth team."
  ],
  [
-  79.02,
-  83.65,
+  80.56,
+  85.2,
   "They pick exactly what to share, and review it before anything is sent."
  ],
  [
-  84.62,
-  89.63,
+  86.16,
+  91.18,
   "Staff see only what the student shared, record the follow-up, and confirm a meeting."
  ],
  [
-  89.85,
-  95.4,
+  91.39,
+  96.95,
   "AI never refers anyone on its own, and every access is audited."
  ],
  [
-  96,
-  103.95,
+  97.55,
+  105.49,
   "Done: a working prototype for students, staff and admins, with consent gates and 47 automated tests."
  ],
  [
-  104,
-  110.87,
+  105.55,
+  112.42,
   "Next: measure the pattern model, test with real users, and partner with schools after legal review."
  ],
  [
-  111.42,
-  113.11,
+  112.97,
+  114.66,
   "SAPA Remaja AI."
  ],
  [
-  113.16,
-  117.1,
+  114.71,
+  118.65,
   "Kenali diri. Rawat diri. Tumbuh bersama."
  ]
 ];

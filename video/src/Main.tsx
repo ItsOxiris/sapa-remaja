@@ -1,7 +1,8 @@
 import React from 'react';
 import {AbsoluteFill, Audio, Freeze, Sequence, staticFile, useCurrentFrame} from 'remotion';
 import {C, Captions, FPS, Wipe, sec} from './lib';
-import {Hook, Problem, Team, Solution} from './scenes/Intro';
+import {Hook, Problem, Solution} from './scenes/Intro';
+import {Team} from './scenes/Team';
 import {Demo} from './scenes/Demo';
 import {Status, End} from './scenes/Outro';
 import TL from './timeline.json';

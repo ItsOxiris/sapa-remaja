@@ -14,7 +14,7 @@ const speechLen = (id) => align(id).alignment.character_end_times_seconds.at(-1)
 const PLAN = [
   ['hook', 7, [['1-hook', 0.25, 0.35, 0]]],
   ['problem', 12, [['2-problem', 0.35, 0.45, 0]]],
-  ['team', 7, [['3-team', 0.35, 0.45, 0]]],
+  ['team', 8.5, [['3-team', 0.35, 0.45, 8.5]]],
   ['solution', 10, [['4-solution', 0.35, 0.45, 0]]],
   ['demo', 56, [
     ['5-home', 0.4, 0.3, 5.5], ['6-checkin', 0.2, 0.3, 6], ['7-pattern', 0.2, 0.3, 7.5], ['8-visual', 0.2, 0.3, 5.5],

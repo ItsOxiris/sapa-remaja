@@ -109,11 +109,12 @@ export const Problem: React.FC = () => {
   );
 };
 
-const TEAM: [string, string][] = [
-  ['Muhammad Farrel Krisnanegara', 'Team leader'],
-  ['Naufalziyadh Alif Bintang Shaeky', 'Member'],
-  ['Muhammad Ismail Rizky', 'Member'],
-  ['Tetah', 'Member'],
+// [name, role, photo, crop: background-size % (0 = cover), focus x %, focus y %]
+const TEAM: [string, string, string, number, number, number][] = [
+  ['Muhammad Farrel Krisnanegara', 'Team Lead', 'farrel', 0, 50, 55],
+  ['Naufalziyadh Alif Bintang Shaeky', 'AI Engineer', 'falz', 0, 50, 0],
+  ['Tetah', 'Full-Stack Developer', 'tetah', 200, 51, 40],
+  ['Muhammad Ismail Rizky', 'UI/UX Designer', 'ismail', 0, 50, 100],
 ];
 
 /** 0:19-0:26 Team. */
@@ -125,17 +126,21 @@ export const Team: React.FC = () => {
       <AbsoluteFill style={{padding: '0 170px 120px', justifyContent: 'center'}}>
         <Tag text="STACK 2026 · CASE 2: STRONGER COMMUNITIES AND EVERYDAY SERVICES" />
         <div style={{marginTop: 26, display: 'flex', alignItems: 'baseline', gap: 28}}>
-          <Kinetic text="Team PKSMW" size={110} delay={4} />
+          <Kinetic text="Team PKSMW" size={96} delay={4} />
         </div>
-        <div style={{display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: 28, marginTop: 70}}>
-          {TEAM.map(([n, r], i) => {
-            const p = sp(f, 18 + i * 7);
-            const initials = n.split(' ').filter((w) => w !== 'Muhammad').map((w) => w[0]).slice(0, 2).join('');
+        <div style={{display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: 26, marginTop: 34}}>
+          {TEAM.map(([n, r, img, zoom, fx, fy], i) => {
+            const p = sp(f, 16 + i * 6);
+            const kb = 1 + 0.04 * Math.min(1, f / 200);
             return (
-              <div key={n} style={{borderRadius: 34, background: i === 0 ? C.ink : C.white, color: i === 0 ? '#fff' : C.ink, padding: '34px 30px', boxShadow: '0 30px 70px -40px rgba(60,50,140,.5)', transform: `translateY(${(1 - p) * 70}px)`, opacity: Math.min(1, p * 2)}}>
-                <div style={{width: 92, height: 92, borderRadius: '50%', background: GRAD, display: 'flex', alignItems: 'center', justifyContent: 'center', fontFamily: F, fontWeight: 800, fontSize: 36, color: '#fff'}}>{initials}</div>
-                <div style={{fontFamily: F, fontWeight: 700, fontSize: 30, lineHeight: 1.2, marginTop: 26, minHeight: 72}}>{n}</div>
-                <div style={{fontFamily: F, fontWeight: 600, fontSize: 22, marginTop: 10, color: i === 0 ? C.violetSoft : C.violet, letterSpacing: 1}}>{r}</div>
+              <div key={n} style={{borderRadius: 34, overflow: 'hidden', background: i === 0 ? C.ink : C.white, color: i === 0 ? '#fff' : C.ink, boxShadow: '0 30px 70px -40px rgba(60,50,140,.5)', transform: `translateY(${(1 - p) * 70}px)`, opacity: Math.min(1, p * 2)}}>
+                <div style={{height: 410, overflow: 'hidden', background: C.lilac}}>
+                  <div style={{width: '100%', height: '100%', backgroundImage: `url(${staticFile(`team/${img}.jpg`)})`, backgroundSize: zoom ? `${zoom}%` : 'cover', backgroundPosition: `${fx}% ${fy}%`, backgroundRepeat: 'no-repeat', transform: `scale(${kb})`}} />
+                </div>
+                <div style={{padding: '22px 26px 26px'}}>
+                  <div style={{fontFamily: F, fontWeight: 600, fontSize: 18, letterSpacing: 2.5, textTransform: 'uppercase', color: i === 0 ? C.violetSoft : C.violet}}>{r}</div>
+                  <div style={{fontFamily: F, fontWeight: 700, fontSize: 27, lineHeight: 1.2, marginTop: 8, minHeight: 66}}>{n}</div>
+                </div>
               </div>
             );
           })}
