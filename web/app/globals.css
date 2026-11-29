@@ -262,6 +262,4 @@ body{font-family:var(--font-outfit),ui-sans-serif,system-ui,sans-serif;color:var
 @media(prefers-reduced-motion:reduce){.sapa-staff-shell a,.sapa-staff-shell button,.sapa-staff-shell nav a svg{transition:none!important;transform:none!important}}
 .sapa-landing-art{padding:18px}
 .sapa-landing-art::before{content:"";position:absolute;inset:4% 2% 0;border-radius:50%;background:radial-gradient(circle at 40% 40%,#cfc5ff 0,#d6f0f8 55%,transparent 72%);filter:blur(18px);opacity:.9}
-.sapa-landing-chip{position:absolute;z-index:20;display:inline-flex;align-items:center;gap:6px;white-space:nowrap;border-radius:999px;background:#ffffffe6;padding:8px 14px;font-size:.8rem;font-weight:600;color:#141b35;box-shadow:0 10px 26px -12px #5a529866;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
-.sapa-landing-chip svg{color:#6c5fd6}
 @media(prefers-reduced-motion:no-preference){.sapa-landing-art img{animation:sapa-float 6s ease-in-out infinite}}

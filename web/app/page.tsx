@@ -32,8 +32,6 @@ export default function Welcome() {
     <div className="order-1 flex justify-center md:order-2">
      <div className="sapa-landing-art relative">
       <Image src="/brand/sapa-mark.png" alt="" width={342} height={332} priority className="relative z-10 h-auto w-[min(62vw,340px)]"/>
-      <span className="sapa-landing-chip left-[-6%] top-[14%]"><Icon name="sun" size={16}/> Check-in 1 menit</span>
-      <span className="sapa-landing-chip bottom-[12%] right-[-8%]"><Icon name="heart" size={16}/> Guru BK & Puskesmas</span>
      </div>
     </div>
    </section>
