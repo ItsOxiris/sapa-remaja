@@ -71,10 +71,6 @@ export default function StaffReferral() {
                 <option value="">—</option>
                 {Object.entries(NOTE_CATEGORIES).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
               </select>
-              <p className="mt-2 text-[11px] text-ink-500">
-                Catatan teks bebas dan diagnosis tidak tersedia di aplikasi ini. Catatan klinis mengikuti sistem dan
-                kebijakan layanan Anda.
-              </p>
               <Button className="mt-3 w-full" onClick={update} disabled={!to || saving}>
                 {saving ? "Menyimpan…" : "Simpan status"}
               </Button>

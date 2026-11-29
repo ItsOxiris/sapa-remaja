@@ -24,7 +24,7 @@ export default function StaffInbox() {
 
   return (
     <div>
-      <p className="sapa-eyebrow mb-2">Ruang kerja petugas</p><PageTitle title="Permintaan dukungan" subtitle="Hanya permintaan yang ditujukan ke layanan Anda, berisi data yang dipilih sendiri oleh remaja." />
+      <p className="sapa-eyebrow mb-2">Ruang kerja petugas</p><PageTitle title="Permintaan dukungan" />
       {summary && (
         <div className="mb-5 grid grid-cols-2 gap-4 sm:max-w-xl">
           <div className="rounded-[26px] bg-gradient-to-br from-[#e8e2fb] to-[#faf8ff] p-6 ring-1 ring-white shadow-card">
@@ -35,7 +35,6 @@ export default function StaffInbox() {
             <p className="text-3xl font-bold">{summary.total}</p>
             <p className="text-xs text-ink-500">Total dalam lingkup Anda</p>
           </div>
-          <p className="col-span-2 text-[11px] text-ink-500">{summary.notice}</p>
         </div>
       )}
       <div className="mb-4 flex flex-wrap gap-2" role="group" aria-label="Filter status">

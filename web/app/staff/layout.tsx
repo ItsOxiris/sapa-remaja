@@ -27,12 +27,6 @@ function Shell({ children }: { children: ReactNode }) {
           </div>
         </div>
       </header>
-      <div className="border-b border-dusk-100 bg-dusk-100/70">
-        <p className="mx-auto max-w-5xl px-5 py-2 text-xs text-dusk-700" role="note">
-          <strong>AI tidak mendiagnosis dan tidak membuat keputusan.</strong> Semua permintaan di sini dibuat sendiri oleh
-          remaja. Tindak lanjut adalah tanggung jawab profesional. Setiap akses tercatat di audit.
-        </p>
-      </div>
       <main id="main" className="mx-auto max-w-5xl px-5 py-10 sapa-page-enter">{children}</main>
     </div>
   );
