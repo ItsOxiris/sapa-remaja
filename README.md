@@ -13,7 +13,7 @@ SAPA Remaja AI helps adolescents (15–19) reflect on changes in their **own** s
 | Frontend | Next.js 16 (App Router, TypeScript), Tailwind CSS 4, installable PWA (static-only service worker) |
 | Backend | Python 3.12, FastAPI, Pydantic v2, SQLAlchemy 2, Alembic |
 | Database | PostgreSQL 17 (Docker) · SQLite for automated tests |
-| AI | scikit-learn Isolation Forest + robust-deviation check (own baseline only, fitted per user at request time) · keyword journal-theme prototype behind an IndoBERT interface · MediaPipe Face Landmarker **on-device** (landmark overlay + framing only; no emotion inference) |
+| AI | scikit-learn Isolation Forest + robust-deviation check (own baseline only, fitted per user at request time) · keyword journal-theme prototype behind an IndoBERT interface · MediaPipe Face Landmarker + a small expression-resemblance MLP, both **on-device** (the student confirms or corrects the estimate; nothing is uploaded or stored) |
 
 ## Run locally
 
@@ -38,7 +38,11 @@ npm install
 npm run dev -- -p 3100                       # or: npm run build && npm start -- -p 3100
 ```
 
-Open **http://localhost:3100** → *Masuk ke demo* → pick an account.
+Open **http://localhost:3100** → *Masuk* → pick an account.
+
+On Windows, `start-sapa.bat` (repo root) does steps 2–3 in one go and prints the LAN address; run `start-sapa.bat rebuild` after frontend changes.
+
+**Phone on the same Wi-Fi:** the camera needs HTTPS, so also run `cd web && npm run lan:https` and open `https://<laptop-IP>:3443` (accept the self-signed certificate warning once).
 
 > Windows note: this machine's Application Control policy blocks some native binaries (venv `.exe` launchers, `psycopg`'s libpq DLL, Git's `libcurl`). That is why the commands use `python -m …` and the pure-Python `pg8000` Postgres driver.
 
@@ -46,30 +50,31 @@ Open **http://localhost:3100** → *Masuk ke demo* → pick an account.
 
 | Account | Who | What it demonstrates |
 |---|---|---|
-| `siswa18` | Raka Pratama, 18–19, SMA Mitra 1 | Full consent; 10 weeks of check-ins with a recent drop in sleep/energy/mood → **simulated** reflection |
+| `siswa18` | Raka Pratama, 18–19, SMA Mitra 1 | Full consent; 10 weeks of check-ins with a recent drop in sleep/energy/mood → pattern reflection |
 | `siswa16` | Nadia Putri, 15–16 | Guardian confirmed; AI reflection **blocked by the under-18 legal gate** |
 | `siswa17` | Dimas Aditya, 17 | Guardian confirmation **pending** → recording blocked (Art. 9 pathway) |
 | `siswa19` | Sari Lestari, 18–19, SMA Mitra 2 | Little history → no trend is fabricated |
-| `konselor_a` / `konselor_b` | School counsellors | See only their own school's referrals |
+| `konselor_a` / `konselor_b` | Bu Rina Wulandari / Bu Dewi Lestari, Guru BK | See only their own school's referrals; agenda, profile and meeting confirmation |
 | `pkpr` | Puskesmas PKPR team | Sees only PKPR referrals from schools in its catchment |
 | `admin` | Project operator | Flags, orgs, staff, consent versions, contacts, audit — **no journal access** |
 
 ### Suggested 2-minute demo path
 
-1. `siswa18` → **Check-in** (6 skippable questions → review → save).
-2. **Refleksi** → simulated observation: plain language, own-baseline chart, uncertainty, "Ya, sesuai / Tidak sesuai / Sembunyikan".
-3. **Jurnal** → private by default → optional theme suggestion (labelled *machine-generated · SIMULASI*), accept/reject.
-4. **Dukungan** → pick Guru BK → select one journal entry → review the exact share packet → send.
-5. Sign in as `konselor_a` → the referral shows only the selected items → *Diterima* → status visible to Raka.
-6. `siswa18` → **Refleksi → Coba refleksi visual**: consent → camera → live 478-point MediaPipe face mesh + framing checks (on-device, nothing uploaded) → user-written reflection saved to the journal.
-7. `siswa16` → **Refleksi** shows the legal-gate state (also for visual reflection); `admin` → **Feature Flags** shows under-18 profiling 🔒 locked.
+1. `siswa18` → **Beranda** → tap the centre **Check-in** button → six questions → review → save.
+2. **Perjalanan → Refleksi pola** → plain-language reflection with date range, uncertainty and own-baseline chart → *Ya, sesuai / Tidak sesuai / Sembunyikan*.
+3. **Refleksi visual** → separate consent → camera → 478-point face mesh → 2 s relaxed + 3 s expression → "ekspresimu tampak mirip …" with confidence → the student confirms or corrects → optional note saved to the journal.
+4. **Dukungan** → Bu Rina's profile → *Minta dukungan* → tick what to share → review the exact packet → send → propose a meeting time.
+5. Sign in as `konselor_a` → home agenda → open the request (only the ticked items) → record status, confirm the meeting.
+6. `siswa16` shows the under-18 legal gate; `admin` → **Feature Flags** shows under-18 profiling 🔒 locked.
+
+The 2-minute semifinal video of this path is built in [`video/`](video/README.md).
 
 ## Tests
 
 ```bash
-cd backend && .venv/Scripts/python -m pytest -q        # 26 tests: consent/age gates, AI gates, IDOR, staff scope,
-                                                        # payload minimisation, withdrawal/deletion, audit, caching, migrations
-cd web && npm run lint && npm run typecheck && npm test # + service-worker cache-exclusion tests
+cd backend && .venv/Scripts/python -m pytest -q        # 36 tests: consent/age gates, AI gates, IDOR, staff scope,
+                                                        # payload minimisation, withdrawal/deletion, appointments, audit
+cd web && npm run lint && npx tsc --noEmit && npm test  # 11 tests: service-worker cache exclusion, face patterns, expression model
 ```
 
 ## Repository map
@@ -81,7 +86,10 @@ backend/tests/      MASTER_PROMPT §14 scenarios
 web/app/            (remaja)/ adolescent PWA · staff/ · admin/ · masuk/ (demo sign-in)
 web/lib/            typed API client + contracts, Indonesian copy
 web/public/sw.js    static-only service worker
+ml/expression/      expression-model extraction, training and REPORT.md
+video/              Remotion project for the semifinal video (voice, captions, score)
 docs/               architecture, decisions, model cards, security & privacy, release gates, PRD, master prompt
+docs/proposal-assets/  figures, phone mockups, logo elements, development plan text
 ```
 
 ## Documentation
@@ -91,6 +99,7 @@ docs/               architecture, decisions, model cards, security & privacy, re
 - [docs/AI_MODEL_CARDS.md](docs/AI_MODEL_CARDS.md) — intended and prohibited use, limitations
 - [docs/SECURITY_PRIVACY.md](docs/SECURITY_PRIVACY.md) — threat model, data map, retention
 - [docs/RELEASE_GATES.md](docs/RELEASE_GATES.md) — feature-flag matrix, blockers, approvals still needed
+- [ml/expression/REPORT.md](ml/expression/REPORT.md) — expression-model data, results and limits (45.5% external-test accuracy, chance 14.3%)
 - [AGENTS.md](AGENTS.md) · [docs/PRD.md](docs/PRD.md) · [docs/MASTER_PROMPT.md](docs/MASTER_PROMPT.md) — source specifications
 
 ## Rules worth showing in the demo
