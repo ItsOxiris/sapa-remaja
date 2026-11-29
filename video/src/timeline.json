@@ -1,5 +1,5 @@
 {
- "total": 118.627,
+ "total": 118.088,
  "tempo": 1.04,
  "scenes": [
   {
@@ -17,75 +17,75 @@
   {
    "key": "team",
    "start": 23.323,
-   "end": 30.354,
+   "end": 30.277,
    "nominal": 7
   },
   {
    "key": "solution",
-   "start": 30.354,
-   "end": 42.692,
+   "start": 30.277,
+   "end": 42.154,
    "nominal": 10
   },
   {
    "key": "demo",
-   "start": 42.692,
-   "end": 96.192,
+   "start": 42.154,
+   "end": 95.654,
    "nominal": 56,
    "segs": [
     {
      "id": "5-home",
-     "start": 42.692,
-     "end": 48.315,
+     "start": 42.154,
+     "end": 47.777,
      "nominal": 7
     },
     {
      "id": "6-checkin",
-     "start": 48.315,
-     "end": 55.892,
+     "start": 47.777,
+     "end": 55.354,
      "nominal": 7
     },
     {
      "id": "7-pattern",
-     "start": 55.892,
-     "end": 64.162,
+     "start": 55.354,
+     "end": 63.623,
      "nominal": 9
     },
     {
      "id": "8-visual",
-     "start": 64.162,
-     "end": 72.354,
+     "start": 63.623,
+     "end": 71.815,
      "nominal": 6
     },
     {
      "id": "9-support",
-     "start": 72.354,
-     "end": 79.354,
+     "start": 71.815,
+     "end": 78.815,
      "nominal": 8
     },
     {
      "id": "10-share",
-     "start": 79.354,
-     "end": 84.854,
+     "start": 78.815,
+     "end": 84.315,
      "nominal": 7
     },
     {
      "id": "11-staff",
-     "start": 84.854,
-     "end": 96.192,
+     "start": 84.315,
+     "end": 95.654,
      "nominal": 12
     }
    ]
   },
   {
    "key": "status",
-   "start": 96.192,
-   "end": 111.658,
+   "start": 95.654,
+   "end": 111.119,
    "nominal": 16
   },
   {
    "key": "end",
-   "start": 111.658,
-   "end": 118.627,
+   "start": 111.119,
+   "end": 118.088,
    "nominal": 8
   }
  ],
@@ -103,56 +103,56 @@
   {
    "id": "3-team",
    "at": 23.673,
-   "len": 6.231
+   "len": 6.154
   },
   {
    "id": "4-solution",
-   "at": 30.704,
-   "len": 11.538
+   "at": 30.627,
+   "len": 11.077
   },
   {
    "id": "5-home",
-   "at": 43.092,
+   "at": 42.554,
    "len": 4.923
   },
   {
    "id": "6-checkin",
-   "at": 48.515,
+   "at": 47.977,
    "len": 7.077
   },
   {
    "id": "7-pattern",
-   "at": 56.092,
+   "at": 55.554,
    "len": 7.769
   },
   {
    "id": "8-visual",
-   "at": 64.362,
+   "at": 63.823,
    "len": 7.692
   },
   {
    "id": "9-support",
-   "at": 72.554,
+   "at": 72.015,
    "len": 5.308
   },
   {
    "id": "10-share",
-   "at": 79.554,
+   "at": 79.015,
    "len": 4.385
   },
   {
    "id": "11-staff",
-   "at": 85.154,
+   "at": 84.615,
    "len": 10.538
   },
   {
    "id": "12-status",
-   "at": 96.542,
+   "at": 96.004,
    "len": 14.615
   },
   {
    "id": "13-end",
-   "at": 111.958,
+   "at": 111.419,
    "len": 5.769
   }
  ]

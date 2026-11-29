@@ -26,8 +26,10 @@ const SEGS: Seg[] = [
       R([16, 796, 374, 1244], 6.7, 8.8, 'NOT A DIAGNOSIS', C.amber),
     ]},
   ]},
-  {start: 23, end: 29, device: 'phone', num: '04', title: 'Visual reflection', text: 'Optional and 18+ only. Face landmarks run on the phone; nothing is uploaded.', parts: [
-    {from: 0, src: 'p-visual', h: 844, rings: [R([16, 156, 374, 342], 0.6, 5.6, 'ON-DEVICE · 18+')]},
+  {start: 23, end: 29, device: 'phone', num: '04', title: 'Visual reflection', text: 'Optional and 18+. Face points and the expression model run on the phone; the student confirms or corrects the estimate.', parts: [
+    {from: 0, src: 'p-visual-live', h: 844, rings: [R([30, 171, 272, 191], 0.2, 1.0, 'ON-DEVICE', C.sky), R([112, 248, 266, 443], 1.0, 2.1, '478 FACE POINTS')]},
+    {from: 2.2, src: 'p-visual-cap', h: 844, rings: [R([33, 534, 358, 615], 0.1, 1.4, 'RELAXED, THEN EXPRESS')]},
+    {from: 3.7, src: 'p-visual-result', h: 844, rings: [R([20, 157, 370, 290], 0.2, 1.2, 'RESEMBLANCE, NOT EMOTION'), R([60, 331, 330, 555], 1.2, 2.3, '7 EXPRESSIONS', C.sky)]},
   ]},
   {start: 29, end: 37, device: 'phone', num: '05', title: 'Ask for support', text: 'The student chooses a Guru BK or the Puskesmas PKPR team.', parts: [
     {from: 0, src: 'p-dukungan', h: 844, rings: [R([16, 248, 374, 598], 0.5, 1.8, 'SCHOOL COUNSELLOR'), R([37, 337, 353, 417], 1.9, 3.9, 'MEET THE COUNSELLOR', C.sky)]},
