@@ -252,3 +252,6 @@ body{font-family:var(--font-outfit),ui-sans-serif,system-ui,sans-serif;color:var
 @media(hover:hover) and (prefers-reduced-motion:no-preference){.sapa-row-action:hover{transform:translateY(-2px);box-shadow:0 9px 24px -14px #55458570}.sapa-login button:not(:disabled):hover{transform:translateY(-2px)}.sapa-hero-art:hover{transform:translateY(-2px)}}
 .sapa-login button,.sapa-hero-art{transition:transform .22s var(--sapa-ease),box-shadow .22s}
 @media(prefers-reduced-motion:reduce){.sapa-login-art::before,.sapa-login-art::after,.sapa-login-enter,.sapa-login-enter-late{animation:none!important}.sapa-nav-indicator{transition:none}}
+
+.sapa-landing{background:radial-gradient(ellipse at 10% 0%,#e5ddff 0,transparent 48%),radial-gradient(ellipse at 100% 18%,#d9eef9 0,transparent 45%),#f8f6ff}
+.sapa-landing-accent{background:linear-gradient(110deg,#7565cb,#257e9b);-webkit-background-clip:text;background-clip:text;color:transparent}
