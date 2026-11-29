@@ -1,5 +1,6 @@
 "use client";
 import Link from "next/link";
+import {SupportAfterCheckin} from "@/components/appointments";
 import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
 import { ServiceBlocked } from "@/components/blocked";
@@ -90,7 +91,7 @@ function AlreadyToday({ today, onEdit }: { today: CheckIn; onEdit: () => void })
           <Link href="/riwayat" className="py-2 text-sm font-semibold text-sea-700">Lihat riwayat</Link>
         </div>
       </Card>
-      <p className="text-center text-xs text-ink-500">Besok kamu bisa check-in lagi, kalau mau. Tidak ada target, tidak apa-apa kalau terlewat.</p>
+      <SupportAfterCheckin/><p className="text-center text-xs text-ink-500">Besok kamu bisa check-in lagi, kalau mau. Tidak ada target, tidak apa-apa kalau terlewat.</p>
     </div>
   );
 }
@@ -139,7 +140,7 @@ export default function CheckInPage() {
 
   if (done) {
     return (
-      <Card className="relative overflow-hidden text-center">
+      <div className="space-y-4"><Card className="relative overflow-hidden text-center">
         <div className="absolute inset-x-0 top-0 h-24 bg-gradient-to-b from-sea-50 to-transparent" aria-hidden />
         <span className="relative mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-sea-600 text-white shadow-lg shadow-sea-600/30">
           <Icon name="check" size={30} />
@@ -151,7 +152,7 @@ export default function CheckInPage() {
           <Button variant="secondary" onClick={() => router.push("/refleksi")}>Lihat refleksi pola</Button>
           <Button variant="ghost" onClick={() => router.push("/beranda")}>Kembali ke beranda</Button>
         </div>
-      </Card>
+      </Card><SupportAfterCheckin/></div>
     );
   }
 

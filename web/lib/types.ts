@@ -269,3 +269,6 @@ export interface PartnerContact {
   verified_by: string | null;
   verified_at: string | null;
 }
+
+export interface Appointment { referral_id:string; starts_at:string; status:"pending"|"confirmed"|"declined"|"cancelled"; location:string|null; organisation:string; requester_label:string|null }
+export interface SupportProfile { org_id:string; label:string; service_hours:string|null; contact_verified:boolean; open_referral_id:string|null; staff:{name:string;role:string}[] }
