@@ -1,0 +1,95 @@
+1
+00:00:00,200 --> 00:00:01,500
+Sleep slips.
+
+2
+00:00:01,500 --> 00:00:02,800
+Energy fades.
+
+3
+00:00:02,800 --> 00:00:04,100
+Friends feel far.
+
+4
+00:00:04,200 --> 00:00:06,900
+Most teens never say it out loud.
+
+5
+00:00:07,300 --> 00:00:11,600
+In March 2026, Indonesia's free health check screened about seven million children.
+
+6
+00:00:11,800 --> 00:00:15,200
+4.4% showed anxiety symptoms, and 4.8% showed depressive symptoms.
+
+7
+00:00:15,400 --> 00:00:18,800
+A one-time screening sees a single day. Change happens over weeks.
+
+8
+00:00:19,300 --> 00:00:25,600
+We are team PKSMW, building SAPA Remaja AI for STACK 2026.
+
+9
+00:00:26,300 --> 00:00:29,800
+SAPA Remaja AI is a calm space for teens to notice their own patterns.
+
+10
+00:00:30,000 --> 00:00:35,600
+AI compares each student only with their own past, and the student decides whether to reach out.
+
+11
+00:00:36,400 --> 00:00:42,400
+Every day starts at home: a short pause, and one tap to check in.
+
+12
+00:00:43,200 --> 00:00:49,400
+Six questions on sleep, mood, energy, focus, interest and connection. Any of them can be skipped.
+
+13
+00:00:50,300 --> 00:00:54,400
+After a few weeks, an Isolation Forest compares recent check-ins
+
+14
+00:00:54,500 --> 00:00:58,600
+with the student's own baseline, never with other students.
+
+15
+00:00:59,300 --> 00:01:04,600
+Visual reflection is optional, for 18+ only. The face model runs on the phone, and no image is uploaded.
+
+16
+00:01:05,400 --> 00:01:12,400
+When a student wants to talk, they choose a school counsellor or the Puskesmas youth team.
+
+17
+00:01:13,400 --> 00:01:19,600
+They pick exactly what to share, and review it before anything is sent.
+
+18
+00:01:20,400 --> 00:01:25,600
+Staff see only what the student shared, record the follow-up, and confirm a meeting.
+
+19
+00:01:25,800 --> 00:01:31,400
+AI never refers anyone on its own, and every access is audited.
+
+20
+00:01:32,400 --> 00:01:37,600
+Done: the student, staff and admin prototype, server-side consent and age gates, and 47 automated tests.
+
+21
+00:01:37,800 --> 00:01:41,800
+Our expression model reaches 45.5% on unseen people, against 14.3% chance.
+
+22
+00:01:42,000 --> 00:01:47,600
+Next: evaluate the pattern model, test with users, and partner with schools and a Puskesmas after legal review.
+
+23
+00:01:49,000 --> 00:01:51,400
+SAPA Remaja AI.
+
+24
+00:01:51,600 --> 00:01:54,800
+Kenali diri. Rawat diri. Tumbuh bersama.

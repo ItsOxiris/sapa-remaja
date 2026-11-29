@@ -1,0 +1,23 @@
+// [start s, end s, text] on the final 116 s timeline. Same lines as NARRATION_SCRIPT.md and the .srt.
+export const CAPTIONS: [number, number, string][] = [
+  [7.3, 11.6, "In March 2026, Indonesia's free health check screened about seven million children."],
+  [11.8, 15.2, '4.4% showed anxiety symptoms, and 4.8% showed depressive symptoms.'],
+  [15.4, 18.8, 'A one-time screening sees a single day. Change happens over weeks.'],
+  [19.3, 25.6, 'We are team PKSMW, building SAPA Remaja AI for STACK 2026.'],
+  [26.3, 29.8, 'SAPA Remaja AI is a calm space for teens to notice their own patterns.'],
+  [30.0, 35.6, 'AI compares each student only with their own past, and the student decides whether to reach out.'],
+  [36.4, 42.4, 'Every day starts at home: a short pause, and one tap to check in.'],
+  [43.2, 49.4, 'Six questions on sleep, mood, energy, focus, interest and connection. Any of them can be skipped.'],
+  [50.3, 54.4, 'After a few weeks, an Isolation Forest compares recent check-ins'],
+  [54.5, 58.6, "with the student's own baseline, never with other students."],
+  [59.3, 64.6, 'Visual reflection is optional, for 18+ only. The face model runs on the phone, and no image is uploaded.'],
+  [65.4, 72.4, 'When a student wants to talk, they choose a school counsellor or the Puskesmas youth team.'],
+  [73.4, 79.6, 'They pick exactly what to share, and review it before anything is sent.'],
+  [80.4, 85.6, 'Staff see only what the student shared, record the follow-up, and confirm a meeting.'],
+  [85.8, 91.4, 'AI never refers anyone on its own, and every access is audited.'],
+  [92.4, 97.6, 'Done: the student, staff and admin prototype, server-side consent and age gates, and 47 automated tests.'],
+  [97.8, 101.8, 'Our expression model reaches 45.5% on unseen people, against 14.3% chance.'],
+  [102.0, 107.6, 'Next: evaluate the pattern model, test with users, and partner with schools and a Puskesmas after legal review.'],
+  [109.0, 111.4, 'SAPA Remaja AI.'],
+  [111.6, 114.8, 'Kenali diri. Rawat diri. Tumbuh bersama.'],
+];
