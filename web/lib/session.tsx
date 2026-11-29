@@ -1,4 +1,5 @@
 "use client";
+import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { createContext, useCallback, useContext, useEffect, useState, type ReactNode } from "react";
 import { api, ApiError } from "./api";
@@ -64,7 +65,7 @@ export function SessionProvider({ roles, children }: { roles: Role[]; children: 
     );
   if (!me)
     return (
-      <div className="sapa-splash" role="status"><span className="sapa-loading-orb sapa-splash-orb" aria-hidden/><strong className="text-2xl tracking-tight text-ink-900">SAPA Remaja</strong><span className="text-sm text-ink-500">Menyiapkan ruangmu…</span></div>
+      <div className="sapa-splash" role="status"><Image src="/brand/sapa-full.png" alt="SAPA Remaja" width={894} height={334} priority className="sapa-splash-logo h-auto w-[min(72vw,320px)]"/><span className="sr-only">Menyiapkan ruangmu…</span></div>
     );
   return <Ctx.Provider value={{ me, refresh, logout }}>{children(me)}</Ctx.Provider>;
 }

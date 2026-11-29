@@ -271,3 +271,7 @@ body{font-family:var(--font-outfit),ui-sans-serif,system-ui,sans-serif;color:var
 .sapa-landing-art{padding:18px}
 .sapa-landing-art::before{content:"";position:absolute;inset:4% 2% 0;border-radius:50%;background:radial-gradient(circle at 40% 40%,#cfc5ff 0,#d6f0f8 55%,transparent 72%);filter:blur(18px);opacity:.9}
 @media(prefers-reduced-motion:no-preference){.sapa-landing-art img{animation:sapa-float 6s ease-in-out infinite}}
+
+.sapa-splash-logo{animation:sapa-breathe 2.4s ease-in-out infinite}
+@keyframes sapa-breathe{0%,100%{transform:scale(1);opacity:1}50%{transform:scale(1.04);opacity:.86}}
+@media(prefers-reduced-motion:reduce){.sapa-splash-logo{animation:none}}
