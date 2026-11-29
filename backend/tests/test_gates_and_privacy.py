@@ -419,5 +419,7 @@ def test_guardian_pending_does_not_offer_visual_consent(as_user):
     student = as_user("siswa17")
     capabilities = student.get("/api/v1/me").json()["capabilities"]
     assert capabilities["visual_reflection"] == "guardian_pending"
-    response = student.post("/api/v1/me/consents", headers={"X-SAPA-CSRF": "1"}, json={"purpose": "visual_processing"})
+    response = student.post("/api/v1/me/consents", headers=H, json={
+        "purpose": "visual_processing", "action": "grant",
+    })
     assert response.status_code == 403
