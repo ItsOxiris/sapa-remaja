@@ -10,7 +10,7 @@ export const metadata: Metadata = {
   title: "SAPA Remaja",
   description: "Refleksi kesejahteraan remaja dan dukungan dari guru BK & Puskesmas. Bukan diagnosis.",
   manifest: "/manifest.webmanifest",
-  icons: { icon: "/icon.svg", apple: "/icon.svg" },
+  icons: { icon: [{ url: "/brand/sapa-icon-32.png", sizes: "32x32" }, { url: "/brand/sapa-icon-192.png", sizes: "192x192" }], apple: "/brand/sapa-icon-180.png" },
 };
 
 export const viewport: Viewport = { themeColor: "#f3f0ff", width: "device-width", initialScale: 1 };

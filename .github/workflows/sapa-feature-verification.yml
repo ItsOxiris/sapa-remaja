@@ -115,6 +115,19 @@ jobs:
             await student.getByRole("link", { name: "Ajukan pertemuan" }).click();
             await student.getByText("Pesan singkat").waitFor();
 
+            await student.getByRole("button", { name: "Tinjau", exact: true }).click();
+            await student.getByRole("checkbox").check();
+            await student.getByRole("button", { name: "Kirim permintaan", exact: true }).click();
+            await student.waitForURL(/\/dukungan\/[^/]+$/);
+            const ref = new URL(student.url()).pathname.split("/").at(-1);
+            const monday = new Date(Date.now() + 2 * 86400000);
+            monday.setUTCDate(monday.getUTCDate() + (8 - monday.getUTCDay()) % 7);
+            await student.getByLabel("Tanggal", { exact: true }).fill(monday.toISOString().slice(0, 10));
+            await student.getByLabel("Waktu WIB", { exact: true }).fill("09:00");
+            await student.getByRole("checkbox", { name: /setuju membagikan waktu/ }).check();
+            await student.getByRole("button", { name: "Ajukan jadwal", exact: true }).click();
+            await student.getByText("Menunggu konfirmasi", { exact: true }).waitFor();
+
             const teacher = await browser.newPage({ baseURL, viewport: { width: 320, height: 860 } });
             await login(teacher, "konselor_a");
             for (const width of [320, 390, 1280]) {
@@ -125,6 +138,13 @@ jobs:
                 await checkWidth(teacher, width);
               }
             }
+            await teacher.goto("/staff/rujukan/" + ref);
+            await teacher.getByLabel("Lokasi pertemuan", { exact: true }).fill("Ruang contoh");
+            await teacher.getByRole("button", { name: "Konfirmasi jadwal", exact: true }).click();
+            await teacher.getByText("Terkonfirmasi", { exact: true }).waitFor();
+            await student.goto("/kalender");
+            await student.getByText(/Terkonfirmasi · Ruang contoh/).waitFor();
+
             const minor = await browser.newPage({ baseURL });
             await login(minor, "siswa17");
             assert.equal((await minor.request.get("/api/v1/appointments")).status(), 403);
