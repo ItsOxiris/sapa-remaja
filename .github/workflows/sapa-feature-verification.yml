@@ -7,6 +7,10 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  group: sapa-feature-verification
+  cancel-in-progress: true
+
 jobs:
   integration:
     runs-on: ubuntu-latest
@@ -84,8 +88,16 @@ jobs:
           }
 
           async function checkWidth(page, width) {
-            const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
-            assert.ok(overflow <= 1, page.url() + " overflows at " + width + "px");
+            const layout = await page.evaluate(() => {
+              const width = window.innerWidth;
+              const offenders = [...document.querySelectorAll("main *, header *, nav *")]
+                .filter((node) => !node.closest(".sapa-hero-carousel"))
+                .filter((node) => node.getBoundingClientRect().right > width + 1)
+                .slice(0, 8).map((node) => node.tagName + "." + (node.getAttribute("class") || ""));
+              return { overflow: document.documentElement.scrollWidth - width, offenders };
+            });
+            assert.ok(layout.overflow <= 1 && !layout.offenders.length,
+              page.url() + " overflows at " + width + "px: " + JSON.stringify(layout));
           }
 
           try {

@@ -55,8 +55,8 @@ function Shell({ children }: { children: ReactNode }) {
     <div className="sapa-premium-shell" data-theme={theme}>
       <header className="sapa-topbar sticky top-0 z-20 backdrop-blur-xl">
         <div className="sapa-editorial flex items-center justify-between py-3.5">
-          <Link href="/beranda" aria-label="Beranda" className="rounded-xl"><Logo className="text-xl" /></Link>
-          <div className="flex items-center gap-3">
+          <Link href="/beranda" aria-label="Beranda" className="sapa-header-brand rounded-xl"><Logo className="text-xl" /></Link>
+          <div className="flex shrink-0 items-center gap-2 sm:gap-3">
             <Link href="/bantuan" aria-label="Bantuan" className="inline-flex h-11 items-center gap-2 rounded-full bg-white px-3 text-sm font-semibold text-sea-900 shadow-[0_2px_10px_-4px_#5a52984d] ring-1 ring-[#e4defa] transition hover:bg-[#f4f1ff]">
               <Icon name="lifebuoy" size={18} /><span className="hidden sm:inline">Bantuan</span>
             </Link>
