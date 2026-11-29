@@ -82,12 +82,12 @@ export const CAPTIONS: [number, number, string][] = [
  ],
  [
   111.42,
-  113.13,
+  113.11,
   "SAPA Remaja AI."
  ],
  [
-  113.34,
-  117.28,
+  113.16,
+  117.1,
   "Kenali diri. Rawat diri. Tumbuh bersama."
  ]
 ];

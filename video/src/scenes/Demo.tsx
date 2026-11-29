@@ -20,7 +20,7 @@ const SEGS: Seg[] = [
     {from: 3.0, src: 'p-checkin-1', h: 844, rings: [R([32, 398, 358, 460], 0, 3.8, 'ONE TAP · 1 TO 5')], tap: {at: -0.2, x: 124, y: 429}},
   ]},
   {start: 14, end: 23, device: 'phone', num: '03', title: 'Pattern reflection', text: "Isolation Forest compares recent check-ins with the student's own baseline.", parts: [
-    {from: 0, src: 'p-refleksi-full', chrome: 'p-refleksi', h: 1742, scroll: [[0, 0], [1.8, 0], [2.8, 330], [5.6, 330], [6.6, 700]], rings: [
+    {from: 0, src: 'p-refleksi-full', chrome: 'p-refleksi', h: 1742, scroll: [[0, 0], [1.8, 0], [2.8, 330], [5.6, 330], [6.6, 630]], rings: [
       R([16, 146, 374, 262], 0.6, 2.2, '18 CHECK-INS'),
       R([33, 510, 357, 699], 2.9, 5.6, 'OWN BASELINE ONLY', C.sky),
       R([16, 796, 374, 1244], 6.7, 8.8, 'NOT A DIAGNOSIS', C.amber),
@@ -36,7 +36,7 @@ const SEGS: Seg[] = [
     {from: 4.0, src: 'p-profil-full', chrome: 'p-profil', h: 1422, scroll: [[0, 0], [2.0, 0], [3.0, 260]], rings: [R([16, 120, 374, 384], 0.3, 2.0, 'PROFILE'), R([16, 582, 374, 832], 2.6, 4.0, 'TOPICS TO START', C.sky)], tap: {at: -0.35, x: 195, y: 377}},
   ]},
   {start: 37, end: 44, device: 'phone', num: '06', title: 'Share on your terms', text: 'Pick exactly what to share, then review it before sending.', parts: [
-    {from: 0, src: 'p-share-full', chrome: 'p-share', h: 1793, scroll: [[0, 0], [0.6, 300], [3.2, 300], [4.2, 650]], rings: [R([16, 343, 374, 661], 0.9, 3.2, 'YOU CHOOSE HOW'), R([16, 677, 374, 1365], 3.6, 6.8, 'ONLY WHAT YOU TICK', C.sky)]},
+    {from: 0, src: 'p-share-full', chrome: 'p-share', h: 1793, scroll: [[0, 0], [0.6, 210], [3.2, 210], [4.2, 550]], rings: [R([16, 343, 374, 661], 0.9, 3.2, 'YOU CHOOSE HOW'), R([16, 677, 374, 1365], 3.6, 6.8, 'ONLY WHAT YOU TICK', C.sky)]},
   ]},
   {start: 44, end: 56, device: 'laptop', num: '07', title: 'Staff follow-up', text: '', parts: [
     {from: 0, src: 'd-staff-home', h: 900, rings: [R([338, 301, 1336, 521], 0.6, 3.8, "TODAY'S AGENDA")]},
