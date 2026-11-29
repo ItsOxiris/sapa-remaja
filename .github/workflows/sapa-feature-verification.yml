@@ -187,13 +187,24 @@ jobs:
             camera.on("request", (request) => {
               if (request.url().endsWith("/models/expression.json")) requestedExpressionModel = true;
             });
+            camera.on("response", (response) => {
+              if (response.url().includes("/mediapipe/")) {
+                console.log("MediaPipe asset", response.status(), new URL(response.url()).pathname);
+              }
+            });
+            camera.on("pageerror", (error) => console.error("Camera page error:", error.message));
             await camera.goto("/refleksi-visual");
             const consent = camera.getByRole("checkbox", { name: /Saya mengerti/ });
             await consent.waitFor();
             await consent.check();
             await camera.getByRole("button", { name: "Setujui & lanjutkan" }).click();
             await camera.getByRole("button", { name: "Nyalakan kamera" }).click();
-            await camera.getByText("Wajah belum terlihat di bingkai.", { exact: true }).waitFor();
+            try {
+              await camera.getByText("Wajah belum terlihat di bingkai.", { exact: true }).waitFor({ timeout: 12000 });
+            } catch (error) {
+              console.error("Camera page:", await camera.locator("main").innerText());
+              throw error;
+            }
             await camera.getByRole("button", { name: "Matikan kamera" }).click();
             assert.equal(requestedExpressionModel, false);
             await cameraContext.close();

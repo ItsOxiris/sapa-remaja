@@ -101,7 +101,7 @@ function VisualSession({ canJournal }: { canJournal: boolean }) {
 
     try {
       const { DrawingUtils, FaceLandmarker, FilesetResolver } = await import("@mediapipe/tasks-vision");
-      const fileset = await FilesetResolver.forVisionTasks("/mediapipe/wasm");
+      const fileset = await FilesetResolver.forVisionTasks("/mediapipe/runtime");
       if (run !== runRef.current) return;
       const landmarker = await FaceLandmarker.createFromOptions(fileset, {
         baseOptions: { modelAssetPath: "/mediapipe/face_landmarker.task", delegate: "CPU" },
