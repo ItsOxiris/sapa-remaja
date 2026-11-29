@@ -30,6 +30,7 @@ export default function ExplorePage(){
     // Remaining is captured at the start of each session; changing it must not restart the timer.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   },[running]);
+  useEffect(()=>{const m=new URLSearchParams(window.location.search).get("moment");const hit=ACTIVITIES.find(a=>a.id===m);if(hit)setSelected(hit.id);},[]);
   function choose(id:typeof selected){setRunning(false);setRemaining(duration);setStep(0);setSelected(id);}
   const activity=ACTIVITIES.find(a=>a.id===selected)!;
   return <div className="space-y-8">

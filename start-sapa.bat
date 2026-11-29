@@ -104,7 +104,7 @@ echo.
 echo Tips:
 echo   - If another device on Wi-Fi/LAN cannot connect, allow port 3100 ^(Node.js^)
 echo     in Windows Defender Firewall for Private networks.
-echo   - Optional camera reflection ^(/refleksi-visual^) requires localhost or HTTPS.
+echo   - Camera ^(/refleksi-visual^) on a phone needs HTTPS: run "npm run lan:https" in web and open https://^<IP^>:3443 ^(accept the certificate warning^).
 echo   - Run "start-sapa.bat rebuild" after editing frontend files.
 echo.
 pause
