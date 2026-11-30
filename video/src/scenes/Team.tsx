@@ -5,10 +5,10 @@ import {Backdrop, C, F, sp} from '../lib';
 // "Meet our team" with polaroids, then folder cards that rise from a tabbed stack, one per member.
 // Laid out for 8.5 s (255 frames at 30 fps); Main stretches it to the narration.
 const TEAM = [
-  {tab: 'FARREL', name: 'Muhammad Farrel Krisnanegara', role: 'Team Lead', img: 'farrel', color: '#6C5FD6', text: '#fff'},
-  {tab: 'FALZI', name: 'Naufalziyadh Alif Bintang Shaeky', role: 'AI Engineer', img: 'falz', color: '#8A7FE3', text: '#fff'},
-  {tab: 'TETAH', name: 'Tetah', role: 'Full-Stack Developer', img: 'tetah', color: '#A99FEC', text: '#141B35'},
-  {tab: 'ISMAIL', name: 'Muhammad Ismail Rizky', role: 'UI/UX Designer', img: 'ismail', color: '#C9C1F5', text: '#141B35'},
+  {tab: 'FARREL', name: 'Muhammad Farrel Krisnanegara', role: 'Team Leader, Idea Initiator & Concept Developer', img: 'farrel', color: '#6C5FD6', text: '#fff'},
+  {tab: 'FALZI', name: 'Naufalziyadh Alif Bintang Shaeky', role: 'Backend Developer', img: 'falz', color: '#8A7FE3', text: '#fff'},
+  {tab: 'TETAH', name: 'Tetah', role: 'Quality Assurance & Documentation', img: 'tetah', color: '#A99FEC', text: '#141B35'},
+  {tab: 'ISMAIL', name: 'Muhammad Ismail Rizky', role: 'UI/UX & Proposal Designer', img: 'ismail', color: '#C9C1F5', text: '#141B35'},
 ];
 const INTRO = 72; // frames before the first folder
 const SLOT = 41; // frames per member
@@ -81,7 +81,7 @@ export const Team: React.FC = () => {
                   <>
                     <Img src={staticFile(`team/${m.img}-cut.png`)} style={{position: 'absolute', left: 120, bottom: 0, height: 830, width: 'auto', transform: `translateY(${(1 - inner) * 120}px)`, opacity: inner}} />
                     <div style={{position: 'absolute', left: 860, top: 220, width: 820, color: m.text, opacity: nameP, transform: `translateX(${(1 - nameP) * 80}px)`}}>
-                      <div style={{fontFamily: F, fontWeight: 700, fontSize: 30, letterSpacing: 5, textTransform: 'uppercase', opacity: 0.85}}>{m.role}</div>
+                      <div style={{fontFamily: F, fontWeight: 700, fontSize: m.role.length > 32 ? 24 : 30, lineHeight: 1.3, letterSpacing: 4, textTransform: 'uppercase', opacity: 0.85}}>{m.role}</div>
                       <div style={{fontFamily: F, fontWeight: 800, fontSize: m.name.length > 24 ? 84 : 120, lineHeight: 1.02, letterSpacing: -2, marginTop: 18}}>{m.name}</div>
                       <div style={{marginTop: 26, fontFamily: F, fontWeight: 600, fontSize: 26, letterSpacing: 2, opacity: 0.75}}>TEAM PKSMW · {String(i + 1).padStart(2, '0')} / 04</div>
                     </div>
